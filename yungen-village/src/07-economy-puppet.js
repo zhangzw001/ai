@@ -13,7 +13,7 @@ function takeSubStone14(req){if(!canSubStone14(req))return false;G.stoneWallet14
 
 // 非战斗弟子驻守灵脉（加速冷却、提升成功率与产量，仍保持灵脉采集为唯一灵石来源）
 function veinGuardBusy14(h){return !!h&&(G.veinGuards14||[]).includes(h.i)}
-function canGuard14(h){return !!h&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
+function canGuard14(h){return !!h&&G.pendingRift17?.i!==h.i&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
 function placeGuard14(h){G.queue=G.queue.filter(i=>i!==h.i);G.focus=G.focus.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.mode='灵脉驻守';}
 function guardAutoQuota14(){return Math.max(0,Math.min(G.veinGuardTarget14||0,Math.max(1,G.people.filter(h=>!h.fallen).length-3)))}
 function reconcileGuards14(){
@@ -22,6 +22,7 @@ function reconcileGuards14(){
  let target=guardAutoQuota14(),before=G.veinGuards14.slice();G.veinGuardManual14??=before.slice();
  G.veinGuards14=[...new Set(before)].filter(i=>canGuard14(G.people[i])).slice(0,4);G.veinGuardManual14=G.veinGuardManual14.filter(i=>G.veinGuards14.includes(i));
  for(let i of before)if(!G.veinGuards14.includes(i)){let h=G.people[i];if(h&&!h.fallen&&h.mode==='灵脉驻守')lifeStart(h)}
+ if(G.veinAuto14!==false&&G.veinGuards14.length>target){let excess=G.veinGuards14.filter(i=>!G.veinGuardManual14.includes(i)).sort((a,b)=>G.people[b].bio.grade-G.people[a].bio.grade);for(let i of excess){if(G.veinGuards14.length<=target)break;G.veinGuards14=G.veinGuards14.filter(id=>id!==i);lifeStart(G.people[i]);log('灵脉 · 人手紧缺，'+names(i)+' 自动返峰')}}
  if(G.veinAuto14!==false&&G.veinGuards14.length<target){
    let pool=G.people.filter(h=>canGuard14(h)&&!veinGuardBusy14(h)&&!G.focus.includes(h.i)).sort((a,b)=>a.bio.grade-b.bio.grade||(a.bio.bone+a.bio.mind)-(b.bio.bone+b.bio.mind)||a.lv-b.lv||remaining(b)-remaining(a));
    for(let h of pool){if(G.veinGuards14.length>=target)break;G.veinGuards14.push(h.i);placeGuard14(h);log('灵脉 · '+names(h.i)+' 自动补任驻守')}
@@ -71,7 +72,7 @@ function startPuppet14(tier){
   let {h:maker,skill:hasSkill,total,extra}=eligible[0];
   G.ore-=t.ore;G.core-=t.core;
   G.puppetJob14={tier,hero:maker.i,done:0,total,extra,extraPaid:0,lastYear:G.year,hasSkill};
-  G.queue=G.queue.filter(i=>i!==maker.i);maker.path=[];maker.pending=null;maker.delay=maker.anim=0;maker.mode='铸造傀儡';
+  G.queue=G.queue.filter(i=>i!==maker.i);G.focus=G.focus.filter(i=>i!==maker.i);maker.path=[];maker.pending=null;maker.delay=maker.anim=0;maker.mode='铸造傀儡';
   log('机关阁 · '+names(maker.i)+' 开始铸造「'+t.name+'」');save(true);puppetMenu14();
 }
 function advancePuppet14(){
@@ -114,8 +115,8 @@ function takePeakMats14(req){Object.entries(req).forEach(([k,v])=>G[k]=Math.max(
 const materialCatalog14=[
   {name:'初品灵石',src:'灵脉采集（浅层，开局即开）',use:'炼气/筑基小境界突破、日常购买与建筑升级',rate:'基础 92% · 50～80 枚',go:'veinMenu14()'},
   {name:'中品灵石',src:'灵脉采集（中层，宗门 1 阶开放）',use:'金丹小境界突破（12/22 枚），1 中品 = 10 初品',rate:'基础 66% · 8～12 枚',go:'veinMenu14()'},
-  {name:'高品灵石',src:'灵脉采集（深层，宗门 3 阶+贯通灵脉）',use:'元婴小境界突破（6/12 枚），1 高品 = 10 中品',rate:'基础 38% · 2～4 枚',go:'veinMenu14()'},
-  {name:'极品灵石',src:'灵脉采集（核心，宗门 5 阶+贯通灵脉）',use:'化神及以上突破，1 极品 = 10 高品',rate:'基础 18% · 1～2 枚',go:'veinMenu14()'},
+  {name:'高品灵石',src:'灵脉采集（深层，元婴或宗门 3 阶+贯通灵脉）',use:'元婴小境界突破（6/12 枚），1 高品 = 10 中品',rate:'基础 38% · 2～4 枚',go:'veinMenu14()'},
+  {name:'极品灵石',src:'灵脉采集（核心，化神或宗门 5 阶+贯通灵脉）',use:'化神及以上突破，1 极品 = 10 高品',rate:'基础 18% · 1～2 枚',go:'veinMenu14()'},
   {name:'太初露',src:'宗门商店专售（500 灵石/瓶）',use:'人界未贯通前赐予元婴修士冲击化神',rate:'商店直购（秘境不掉落）',go:'sectShop14()'},
   {name:'裂界石',src:'星坠峡 · 镇境兽巢 / 旧秘境通层',use:'合成定界盘（需 4 枚）',rate:'星坠峡 14%（首通必得，保底 8）',go:'openRiftMap14()'},
   {name:'空痕砂',src:'星坠峡 · 灵泉窟 / 山野奇遇',use:'合成定界盘（需 3 枚）',rate:'星坠峡 22%（首通必得，保底 6）',go:'openRiftMap14()'},

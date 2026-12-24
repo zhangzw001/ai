@@ -7,6 +7,8 @@ const riftZones14=[
 function riftState14(){G.riftMap14??={zone:0,team:[],pity:[0,0,0],wins:[0,0,0],log:[]};let r=G.riftMap14;r.zone=Math.max(0,Math.min(2,r.zone||0));r.team??=[];r.pity??=[0,0,0];r.wins??=[0,0,0];r.log??=[];r.readyAt??=[0,0,0];return r}
 function riftEligible14(h){return !!h&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)&&!veinGuardBusy14(h)}
 function riftAlive14(){return G.people.filter(riftEligible14)}
+function riftZoneEligible14(h,zone){return riftEligible14(h)&&h.lv>=riftZones14[zone].baseLv}
+function riftZoneParty14(r){return riftAlive14().filter(h=>riftZoneEligible14(h,r.zone))}
 function resumeRift14(){riftActive14=false;$('riftWorld').hidden=true;document.body.classList.remove('rift-open');closePanel();save(true);home()}
 const riftCooldown14=[6,12,18];
 function riftEnemyStats14(team,zone){
@@ -19,19 +21,19 @@ function riftEnemyStats14(team,zone){
  return {enemyHp,enemyAtk,enemyLv:z.baseLv,partyPower,rounds,tag};
 }
 function openRiftMap14(){
- closePanel();let r=riftState14(),alivePeople=riftAlive14();
+ closePanel();let r=riftState14(),alivePeople=riftZoneParty14(r);
  r.team=r.team.filter(i=>alivePeople.some(h=>h.i===i));
  if(!r.team.length)r.team=alivePeople.slice().sort((a,b)=>hitPower13(b)-hitPower13(a)||b.lv-a.lv).slice(0,Math.min(3,alivePeople.length)).map(h=>h.i);
  riftActive14=true;document.body.classList.add('rift-open');$('riftWorld').hidden=false;renderRiftMap14();save(true);
 }
-function closeRiftMap14(){ riftActive14=false;$('riftWorld').hidden=true;document.body.classList.remove('rift-open');save(true);node14(); }
-function riftLeave14(){ riftActive14=false;$('riftWorld').hidden=true;document.body.classList.remove('rift-open');save(true);note('已撤离星坠峡，已获得材料全部保留');node14(); }
-function riftSetZone14(i){let r=riftState14();r.zone=Math.max(0,Math.min(2,i));renderRiftMap14()}
-function riftToggleHero14(i){let r=riftState14(),h=G.people[i];if(!riftEligible14(h))return note('该修士当前无法出战');let at=r.team.indexOf(i);if(at>=0)r.team.splice(at,1);else if(r.team.length<6)r.team.push(i);else return note('最多选择六名修士');save();renderRiftMap14()}
-function riftBestTeam14(){let r=riftState14(),alivePeople=riftAlive14();r.team=alivePeople.slice().sort((a,b)=>hitPower13(b)-hitPower13(a)||b.lv-a.lv).slice(0,Math.min(3,alivePeople.length)).map(h=>h.i);save();renderRiftMap14();note('已编入当前最强 '+r.team.length+' 人')}
-function riftHealTeam14(){let r=riftState14(),team=r.team.map(i=>G.people[i]).filter(riftEligible14);if(!team.length)return note('请先编入出战修士');if((G.herb||0)<3)return note('灵草不足 3 株');G.herb-=3;team.forEach(h=>h.hp=Math.min(hpmax(h),h.hp+Math.round(hpmax(h)*.45)));save(true);renderRiftMap14();note('已耗 3 灵草整备出战队伍气血')}
+function closeRiftMap14(){resumeRift14()}
+function riftLeave14(){resumeRift14();note('已撤离星坠峡，材料保留，宗门时间继续')}
+function riftSetZone14(i){let r=riftState14();r.zone=Math.max(0,Math.min(2,i));r.team=r.team.filter(id=>riftZoneEligible14(G.people[id],r.zone));if(!r.team.length)riftBestTeam14();else{save();renderRiftMap14()}}
+function riftToggleHero14(i){let r=riftState14(),h=G.people[i];if(!riftZoneEligible14(h,r.zone))return note('该修士忙碌或低于区域大境界，无法出战');let at=r.team.indexOf(i);if(at>=0)r.team.splice(at,1);else if(r.team.length<6)r.team.push(i);else return note('最多选择六名修士');save();renderRiftMap14()}
+function riftBestTeam14(){let r=riftState14(),alivePeople=riftZoneParty14(r);r.team=alivePeople.slice().sort((a,b)=>hitPower13(b)-hitPower13(a)||b.lv-a.lv).slice(0,Math.min(3,alivePeople.length)).map(h=>h.i);save();renderRiftMap14();note('已编入当前最强 '+r.team.length+' 人')}
+function riftHealTeam14(){let r=riftState14(),team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone));if(!team.length)return note('请先编入出战修士');if((G.herb||0)<3)return note('灵草不足 3 株');G.herb-=3;team.forEach(h=>h.hp=Math.min(hpmax(h),h.hp+Math.round(hpmax(h)*.45)));save(true);renderRiftMap14();note('已耗 3 灵草整备出战队伍气血')}
 function renderRiftMap14(){
- let r=riftState14(),z=riftZones14[r.zone],alivePeople=riftAlive14(),team=r.team.map(i=>G.people[i]).filter(riftEligible14);
+ let r=riftState14(),z=riftZones14[r.zone],alivePeople=riftZoneParty14(r),team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone));
  let st=team.length?riftEnemyStats14(team,r.zone):null;
  $('riftZones14').innerHTML=riftZones14.map((v,i)=>'<button class="'+(i===r.zone?'on':'')+'" onclick="riftSetZone14('+i+')">'+v.name+'<small style="display:block;opacity:.8">'+v.enemy+' · '+realm[v.baseLv]+' · 掉率 '+v.rate+'% · 保底'+v.pity+'</small></button>').join('');
  $('riftRoster14').innerHTML=alivePeople.map(h=>'<button class="'+(r.team.includes(h.i)?'on':'')+'" onclick="riftToggleHero14('+h.i+')">'+(r.team.includes(h.i)?'✓ ':'＋ ')+names(h.i)+'<small style="display:block">'+stage(h)+' · 血'+Math.round(h.hp/Math.max(1,hpmax(h))*100)+'%</small></button>').join('')||'<p>暂无可出战修士</p>';
@@ -53,8 +55,8 @@ function drawRiftMap14(){
  c.fillStyle='#fff0c8';c.font='bold 32px serif';c.textAlign='center';c.fillText(z.name,450,65);c.font='18px sans-serif';c.fillStyle='#d4e6d9';c.fillText('独立探索 · 击败妖兽即时结算材料/修为/参悟',450,105);
 }
 function riftChallenge14(){
- let r=riftState14(),z=riftZones14[r.zone],team=r.team.map(i=>G.people[i]).filter(riftEligible14);
- if(!team.length)return note('先选择至少一名可出战修士');if(team.length!==r.team.length){r.team=team.map(h=>h.i);renderRiftMap14()}
+ let r=riftState14(),z=riftZones14[r.zone],team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone));
+ if(!team.length)return note(riftZoneParty14(r).length?'先选择至少一名可出战修士':'至少需同境界修士，低阶弟子不可越大境界挑战');if(team.length!==r.team.length){r.team=team.map(h=>h.i);renderRiftMap14()}
  if(r.readyAt[r.zone]>G.time)return note('妖兽尚未刷新，请回宗门推进游戏时间');
  if(!team.some(h=>h.lv>=z.baseLv))return note('至少需一名同境界修士坐镇，低阶弟子不可越大境界挑战');
  r.readyAt[r.zone]=G.time+riftCooldown14[r.zone];
@@ -65,7 +67,7 @@ function riftChallenge14(){
  if(!won){let msg='遭遇 '+z.enemy+'（'+st.tag+'），鏖战 '+round+' 回合后退回；建议补满人数、使用回春整队或突破境界后再战。';r.log.push(msg);r.log=r.log.slice(-12);save(true);renderRiftMap14();note('挑战未胜，重伤弟子须回宗静养，材料保留');return}
  let firstClear=!(r.wins[r.zone]>0);
  r.wins[r.zone]=(r.wins[r.zone]||0)+1;
- team.forEach(h=>gain(h,z.xp));G.insight=(G.insight||0)+z.insight;let gotVoid14=false;if(r.zone===2&&Math.random()*100<2){G.voidCrystal14=(G.voidCrystal14||0)+1;gotVoid14=true;log('星坠峡 · 极稀有掉落「太虚晶」×1（当前 '+(G.voidCrystal14||0)+'）')}
+ team.forEach((h,j)=>{if(hp[j]>0)gain(h,z.xp)});G.insight=(G.insight||0)+z.insight;let gotVoid14=false;if(r.zone===2&&Math.random()*100<2){G.voidCrystal14=(G.voidCrystal14||0)+1;gotVoid14=true;log('星坠峡 · 极稀有掉落「太虚晶」×1（当前 '+(G.voidCrystal14||0)+'）')}
  let idx=z.drop,need=counts14[idx],got=false;
  if(G.pieces[idx]<need){
    if(firstClear){got=true;r.pity[r.zone]=0;}
@@ -73,6 +75,6 @@ function riftChallenge14(){
    if(got)G.pieces[idx]++;
  }
  let reward=got?(firstClear?'首通必得 ':'获得 ')+pieces14[idx]+' ×1（已入库）':G.pieces[idx]>=need?'目标材料已满，可换区域':'未出材料（保底 '+r.pity[r.zone]+'/'+z.pity+'）';
- let msg='击败 '+z.enemy+' · '+round+' 回合 · 修为 +'+z.xp+'/人 · 参悟 +'+z.insight+' · '+reward;r.log.push(msg);r.log=r.log.slice(-12);log('星坠峡 · '+msg);save(true);renderRiftMap14();note(got?'材料已入库：'+pieces14[idx]:'胜利！参悟 +'+z.insight);
+ let msg='击败 '+z.enemy+' · '+round+' 回合 · 修为 +'+z.xp+'/存活且未重伤修士 · 参悟 +'+z.insight+' · '+reward;r.log.push(msg);r.log=r.log.slice(-12);log('星坠峡 · '+msg);save(true);renderRiftMap14();note(got?'材料已入库：'+pieces14[idx]:'胜利！参悟 +'+z.insight);
 }
 

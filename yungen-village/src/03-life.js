@@ -30,7 +30,7 @@ resetSoul(h);h.mp=maxi15(h);h.sp=mind15(h);auto14(h,true);h.hp=hpmax(h);h.x=180;
 if(!v){h.life.friends={};for(let u of G.people)delete u.life.friends[i]}
 h.lineage.push(old+(v?' 夺舍重修':' 转世为 '+b.name));log(h.lineage.at(-1));save();profile(i)}
 function descend(i){let h=G.people[i];panel('血脉传承',card('<b>'+names(i)+' · '+clans[h.blood]+'</b>'+para('花费 120 灵石迎入一位后人，必定继承本族血脉及一项天命。若已有道侣，后人从双亲各继承一项天命，血脉随机随一方。每世一人。')+group(btn('返回','fateBook('+i+')')+btn('迎入后人','heir('+i+')',true))))}
-function heir(i){let h=G.people[i],mate=G.people[h.mate];if(h.fallen||h.childAt===h.rounds||mate&&mate.childAt===mate.rounds)return note('此世已传承');if(G.novices.length>=limitPeople())return note('需提升宗门等级');if(!pay(120,0))return
+function heir(i){let h=G.people[i],mate=G.people[h.mate];if(h.fallen||h.childAt===h.rounds||mate&&mate.childAt===mate.rounds)return note('此世已传承');if(occupiedNovices14()>=limitPeople())return note('需提升宗门等级');if(!pay(120,0))return
 let {id,bio}=birth();bio.name=names(i)[0]+bio.name.slice(1);bio.age=18;bio.origin='世家';bio.luck=[...new Set([h.bio.luck[0],...(mate?[mate.bio.luck[0]]:[]),...bio.luck])].slice(0,5)
 let p={id,bio,gift:id%3,teacher:i,job:id%3,xp:0,rank:0};G.novices.push(p);addFighter(p);let u=person(G.people.at(-1),bio);birthGem(u);initBag15(u);auto14(u,true);u.blood=mate&&roll(2)?mate.blood:h.blood;u.hp=hpmax(u);h.childAt=h.rounds;u.lineage.push('传自 '+names(i)+(mate?' 与 '+names(mate.i):''));h.lineage.push('后人 · '+bio.name);if(mate)mate.childAt=mate.rounds;if(mate)mate.lineage.push('后人 · '+bio.name)
 log(bio.name+' 承袭'+clans[u.blood]+'血脉入宗');save();profile(u.i)}
@@ -85,6 +85,7 @@ let next=attention(),dew=G.people.find(needsDew14);panel('宗门事务',(next?ca
 ['管理',['宗门升级','sect()'],['任务奖励','sect(3)'],['分灵', "openPanel(\'qi\')"],['记录存档',"openPanel(\'log\')"]]
 ].map(([s,...items])=>'<h3>'+s+'</h3>'+group(items.map(([name,fn])=>btn(name,fn)).join(''))).join(''))}
 function attention(){
+if(!G.people.some(h=>!h.fallen)&&G.people.some(h=>h.departed))return ['宗门无人 · 立即转世重修','family()'];
 if(G.hunt16&&!plane())return ['追杀令 · '+sects14[G.hunt16.d],'ledger16()']
 if(G.bags16?.length&&G.bags16.some(b=>!b.expire))return ['遗落储物袋 ×'+G.bags16.length,'ledger16()']
 
