@@ -2,7 +2,7 @@
 function toggleVeinAuto14(){G.veinAuto14=(G.veinAuto14===false);save(true);veinMenu14();note(G.veinAuto14?'已开启灵脉驻守自动采集':'已关闭自动采集，仅保留手动')}
 function autoMineTick14(){
   if(!G||G.veinAuto14===false)return;
-  let gv=(G.veinGuards14||[]).filter(id=>riftEligible14(G.people?.[id])).length;
+  let gv=(G.veinGuards14||[]).filter(id=>canGuard14(G.people?.[id])).length;
   let gp=(G.puppets14||[]).filter(p=>p.job==='vein').length;
   if(!gv&&!gp)return;
   syncStoneWallet14();
@@ -29,35 +29,19 @@ function autoMineTick14(){
   if(did)save();
 }
 function autoRecruit14(rounds=10,minGrade=3){
-  if(G.novices.length>=limitPeople())return note('弟子已满，请先提升宗门等级');
-  let done=0,got=[],stopReason='';
-  for(let r=0;r<rounds;r++){
-    if(G.novices.length>=limitPeople()){stopReason='名额已满';break}
-    if(r>0||!G.batch){
-      if(!pay(10,0)){stopReason='灵石不足（刷新需 10）';break}
-      G.batch=[birth(),birth(),birth()];
-    }
-    done++;
-    let bestIdx=-1,bestG=-1;
-    for(let i=0;i<G.batch.length;i++){
-      let b=G.batch[i]?.bio;
-      if(b&&b.grade>=minGrade&&b.grade>bestG){bestG=b.grade;bestIdx=i}
-    }
-    if(bestIdx>=0){
-      if((G.cash||0)<45){stopReason='发现天骄但灵石不足 45，已保留当前候选';break}
-      let candName=G.batch[bestIdx].bio.name,candGrade=gradesR[bestG];
-      hire(bestIdx);
-      got.push(candName+'（'+candGrade+'）');
-      if(minGrade>=4)break;
-    }
-  }
-  save(true);
-  if(got.length){
-    log('自动寻访 · '+done+' 轮召得：'+got.join('、'));
-    panel('自动寻访战果',card('<b>完成 '+done+' 轮 · 召得 '+got.length+' 人</b>'+para(got.join('、'))+(stopReason?para('结束原因：'+stopReason):''))+group(btn('返回寻访','recruit()',true)+btn('弟子名册','roster()')));
-  }else{
-    recruit();
-    note('自动寻访 '+done+' 轮未遇'+(minGrade>=4?'天灵根':'天骄')+(stopReason?'（'+stopReason+'）':''));
-  }
+ let required=minGrade>=4?2:1,cost=required===2?200:50,done=0,got=[],stopReason='';
+ for(let r=0;r<Math.min(20,rounds);r++){
+   if(G.novices.length>=limitPeople()){stopReason='名额已满';break}
+   if(G.cash<45){stopReason='灵石不足 45，保留候选';break}
+   let candidates=(G.batch||[]).map((x,i)=>({i,t:geniusTier14(x.bio),sum:x.bio.bone+x.bio.mind})).filter(x=>x.t>=required).sort((a,b)=>b.t-a.t||b.sum-a.sum);
+   // 已经出现的合格候选不重复收取气运；每次新的定向寻访只使用原50/200气运机制。
+   if(!candidates.length){if(G.fortune19<cost){stopReason='气运不足 '+cost;break}seek19(cost);candidates=(G.batch||[]).map((x,i)=>({i,t:geniusTier14(x.bio),sum:x.bio.bone+x.bio.mind})).filter(x=>x.t>=required).sort((a,b)=>b.t-a.t||b.sum-a.sum)}
+   if(!candidates.length){stopReason='未得到合格候选';break}
+   let idx=candidates[0].i,b=G.batch[idx].bio,old=G.people.length;
+   hire(idx);if(G.people.length<=old){stopReason='纳徒失败';break}
+   done++;got.push(b.name+'（'+(geniusTier14(b)===2?'极品天骄':'天骄')+' · '+(b.bone+b.mind)+'）');
+ }
+ save(true);
+ if(got.length){log('自动纳徒 · '+got.join('、'));panel('自动寻访战果',card('<b>召得 '+done+' 人</b>'+para(got.join('、'))+para('定向寻访每次 '+cost+' 气运；纳徒另需 45 灵石。')+(stopReason?para('停止：'+stopReason):''))+group(btn('返回寻访','recruit()',true)+btn('弟子名册','roster()')))}
+ else{recruit();note(stopReason||'暂未寻得合格候选')}
 }
-

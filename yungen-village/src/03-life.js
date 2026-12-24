@@ -77,7 +77,7 @@ else{c.beginPath();c.moveTo(-14,-3);c.lineTo(14,-2);c.lineTo(25,0);c.lineTo(14,2
 c.restore();if(light)label(names(h.i),x,y-23,9,f)}
 
 function hub(){
-panel('宗门事务',group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()',true))+group(btn('闭关 · '+G.people.filter(h=>h.deep19).length,'deepMenu19()',true)+btn('寻访 · '+G.fortune19+' 气运','recruit()'))+links16()+rankLinks15()+group(btn('妖兽图鉴 · 分境界','bestiary15()'))+group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()')+btn('六州论道','provinces14()',true)+btn('空间节点','node14()')+btn('藏经阁','manual(0)'))+gateStrip()+group(btn('掌门令','ordersMenu()',true)+btn('宗门仙史','historyPage()',true))+card('<b>'+G.sect+' · '+grades[G.grade]+'</b>　声望 '+G.fame+para('典籍 '+G.scroll+'　仙晶 '+G.over.shard+'　灵草 '+G.herb+'　灵石 '+G.cash+'（'+stoneSummary14()+'）'))+[
+let next=attention(),dew=G.people.find(needsDew14);panel('宗门事务',(next?card('<b>掌门当前目标</b>'+para(next[0])+btn('前往处理',next[1],true)):'')+(dew&&next?.[1]!=='dewGuide14('+dew.i+')'?card('<b>化神机缘 · '+names(dew.i)+'</b>'+btn('准备太初露','dewGuide14('+dew.i+')',true)):'')+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()',true))+group(btn('闭关 · '+G.people.filter(h=>h.deep19).length,'deepMenu19()',true)+btn('寻访 · '+G.fortune19+' 气运','recruit()'))+links16()+rankLinks15()+group(btn('妖兽图鉴 · 分境界','bestiary15()'))+group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()')+btn('六州论道','provinces14()',true)+btn('空间节点','node14()')+btn('藏经阁','manual(0)'))+gateStrip()+group(btn('掌门令','ordersMenu()',true)+btn('宗门仙史','historyPage()',true))+card('<b>'+G.sect+' · '+grades[G.grade]+'</b>　声望 '+G.fame+para('典籍 '+G.scroll+'　仙晶 '+G.over.shard+'　灵草 '+G.herb+'　灵石 '+G.cash+'（'+stoneSummary14()+'）'))+[
 ['经营',['三峰议事','summits17()'],['异虫榜','bugs17()'],['百业工坊','industry()'],['听涛钓鱼台','fishingMenu()'],['行会订单','orderBoard()'],['珍材炼化','resources()']],
 ['修士',['开山收徒','recruit()'],['道侣','ties()'],['轮回殿','family()'],['御行','mountMenu()']],
 ['修炼',['渡劫','work(4)'],['飞升台','sky()'],['功法','manual(0)'],['驯兽','work(3)']],
@@ -88,8 +88,10 @@ function attention(){
 if(G.hunt16&&!plane())return ['追杀令 · '+sects14[G.hunt16.d],'ledger16()']
 if(G.bags16?.length&&G.bags16.some(b=>!b.expire))return ['遗落储物袋 ×'+G.bags16.length,'ledger16()']
 
+if(G.veinAuto14!==false&&guardAutoQuota14()>G.veinGuards14.length&&!(G.puppets14||[]).some(p=>p.job==='vein'))return ['灵脉缺驻守 · 正等待空闲弟子','veinGuardMenu14()']
 if(!G.cash)return ['灵石告罄 · 前往灵脉采集','veinMenu14()']
-if(G.grade===0&&G.fame>=9&&G.novices.length&&G.cash>=80)return ['可晋升山门 · 开启淬炼','sect()']
+let readyDew=G.people.find(needsDew14);if(readyDew)return [names(readyDew.i)+' · 元婴圆满 '+(G.seeds?'可赐太初露':G.cash>=taichuPrice14?'可购买太初露':'太初露缺 '+(taichuPrice14-G.cash)+' 灵石'),'dewGuide14('+readyDew.i+')']
+if(rankRequirements14().ready)return ['宗门条件已达成 · 可晋升','sect()']
 if(G.newUnlock)return ['新解锁 · '+grades[G.grade]+'特权','unlocks()']
 
 let living=G.people.filter(h=>!h.fallen),old=living.find(h=>remaining(h)<=10),next=living.find(h=>normal(h)||borrowable(h)),n=living.filter(trialReady).length
@@ -214,7 +216,7 @@ function odds(h){let v=[87,74,68,57,50,44,39,34,28,23,17][h.lv]??0
 return Math.min(97,v+sectBuff13(h,10)-Math.ceil((h.sigil?.loss||0)/2)+(wearing(h,107)?8:0)+Math.floor((h.bio.bone-60)/6)+Math.min(12,(h.scars||0)*3)+Math.min(5,G.lv[4])+(G.pills[2]>0?10:0))}
 function trialInfo(h){return injured(h)?'养伤中 · 剩 '+leftYears(h)+' 年':h.rolling?'正在渡劫':sealed(h)?block14(h):'雷劫 '+odds(h)+'%'+(G.pills[2]?'（含护劫丹）':'')+(h.lv==2?' · 另判结婴 '+chance(h)+'%':'')+' · '+warning(h)}
 function destiny(i){let h=G.people[i];if(normal(h)||borrowable(h))return sky()
-panel('天劫 · '+names(i),card('<b>'+stage(h)+'</b>'+track(h.xp,limit(h))+para(trialInfo(h))+para('自动渡劫'+(!G.opts.storm?'已关闭':G.safeStorm&&h.lv>=2?'需手动确认':'已开启')+'，失败保留六成修为。每个游戏年为 6 秒，养伤期间停止修炼、工作和出征。')+group(injured(h)?btn('疗伤减一年 · 血菩丹 1','medicate('+i+')',true):trialReady(h)?btn('引动天劫','checkRisk('+i+')',true):btn('服丹','work(1,'+i+')')))+group(btn('掌门令','ordersMenu()')+btn('回人物','profile('+i+')')))}
+panel('天劫 · '+names(i),card('<b>'+stage(h)+'</b>'+track(h.xp,limit(h))+para(trialInfo(h))+para('自动渡劫'+(!G.opts.storm?'已关闭':G.safeStorm&&h.lv>=2?'需手动确认':'已开启')+'，失败保留六成修为。每个游戏年为 6 秒，养伤期间停止修炼、工作和出征。')+group(injured(h)?btn('疗伤减一年 · 血菩丹 1','medicate('+i+')',true):trialReady(h)?btn('引动天劫','checkRisk('+i+')',true):needsDew14(h)?btn('化神机缘 · 太初露','dewGuide14('+i+')',true):btn('服丹','work(1,'+i+')')))+group(btn('掌门令','ordersMenu()')+btn('回人物','profile('+i+')')))}
 function medicate(i){let h=G.people[i];if(!injured(h)||!G.pills[1])return note('需一枚血菩丹');G.pills[1]--;h.restUntil=Math.max(G.time,h.restUntil-6);if(!injured(h))healStorm(h);save();if(trail.length>1)stepBack();else profile(i,1)}
 function beginStorm(i){let h=G.people[i];if(h.deep19||h.rolling||h.line!=null||h.path.length||h.mode=='做工')return note('请等修士完成当前任务')
 if(!trialReady(h))return note('尚未圆满');rollTrial(h);closePanel();zoom=1.35;cam=340+(h.y-340)*compact-280/zoom;left=180+(h.x-180)*compact-180/zoom;draw()}
@@ -460,12 +462,13 @@ function pending(e){return !!e?.try11||Object.values(e?.rolls||{}).some(a=>a?.le
 
 const arms=splitWords('剑 拳套 法杖 符笔 阵盘 驭铃 药鼎 魔镰')
 function roots11(b){
-if(b.elements)return b.elements
+if(b.elements){if(b.elements.length===1&&b.grade>=3)b.grade=b.bone+b.mind>=165?4:3;return b.elements}
 if(b.grade>=3)b.grade=b.bone+b.mind>=165?4:3
 let a=[b.root],pool=[0,1,2,3,4].filter(j=>j!==b.root)
 while(a.length<Math.max(1,4-b.grade))a.push(pool.splice(roll(pool.length),1)[0])
 return b.elements=a}
-function badge11(b){roots11(b);return b.grade===4?'<span class="glint g4">✦'+(b.bone+b.mind>=182?'极品天骄':'天骄')+'</span> ':''}
+function geniusTier14(b){if(!b)return 0;let e=roots11(b),sum=(b.bone||0)+(b.mind||0);return e.length===1&&b.grade>=3?(sum>=182?2:sum>=165?1:0):0}
+function badge11(b){let t=geniusTier14(b);return t?'<span class="glint g4">✦'+(t===2?'极品天骄':'天骄')+'</span> ':''}
 function rootLine(b){return roots11(b).map(n=>roots[n]).join('')+' · '+gradesR[b.grade]}
 function rootExplain(b){return '<b>'+badge11(b)+rootLine(b)+'</b>'+para('潜力 '+(b.bone+b.mind)+'/200　修炼倍率 ×'+[.085,.65,1,1.42,1.7][b.grade])+para('单属性天灵根，根骨与悟性合计 165 为天骄、182 为极品天骄，只可在同一大境界内越一个小境界。四属性伪灵根修行缓慢，止于筑基后期。')}
 function fitWeapon(e,k){return convert15(e)}
@@ -952,7 +955,7 @@ if(h.restUntil>G.time)h.restUntil=G.time+(h.restUntil-G.time)/10
 if(h.lv>=4)h.seed14=true
 }}
 G.shelf14={...G.shelf14,...entry14}
-for(let h of G.people)auto14(h,true);init15()}
+for(let h of G.people)auto14(h,true);init15();reconcileGuards14()}
 function pool14(src){
 let hi=Math.max(0,...G.people.filter(h=>!h.fallen).map(h=>h.lv))
 return codex13.filter(a=>!known14(a.id)&&a.src===src&&Math.floor(a.rank/3)<=Math.min([4,8,11][plane()],hi+1+(src===3?G.grade:0)))}

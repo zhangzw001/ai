@@ -276,7 +276,7 @@ function animate(h,a,duration){h.action=a;h.anim=duration;h.duration=duration}
 function route(h,mode,path){h.mode=mode;h.path=path;h.timer=0;h.anim=0;h.action=0}
 function road(h,x,y){return [[x,y]]}
 function gather(h){let x=30+(Math.floor(h.i/3)%6)*60,y=[130,210,290][h.i%3];route(h,'归位',road(h,x,y))}
-function ready(h){if(h.fallen||h.deep19||puppetBusy14(h))return;if(G.opts.storm&&(!G.safeStorm||h.lv<2)&&trialReady(h)&&h.line==null)return rollTrial(h);h.since=G.time;h.mode='候队';G.queue.push(h.i);h.timer=3;h.dir=0}
+function ready(h){if(h.fallen||h.deep19||puppetBusy14(h)||veinGuardBusy14(h))return;if(G.opts.storm&&(!G.safeStorm||h.lv<2)&&trialReady(h)&&h.line==null)return rollTrial(h);h.since=G.time;h.mode='候队';G.queue.push(h.i);h.timer=3;h.dir=0}
 function dispatch(){
 if(G.travel!=null||!G.auto||F.team.length||G.queue.length<3||F.wait>0)return
 F.team=pickTeam();if(!F.team.length)return;order();takeHerd(F);F.phase='集结';F.team.forEach((id,j)=>{let h=G.people[id];h.line=F.id;h.slot=j;h.strike=0;h.burn15=0;h.rescue=false;h.pending=null;route(h,'集结',road(h,151+j*29,290))})
@@ -354,9 +354,9 @@ m.bolt={dmg:enemyHit13(h,Math.round(Math.max(hit*.22,hit*(m.link?1.25:1)-mit)),F
 }
 function tick(dt){
 let old=G.time;economy(dt);G.time+=dt;daily();worldTick(dt);roam(dt);walk16(dt)
-if(Math.floor(old/14)!=Math.floor(G.time/14))G.herb+=G.lv[5]+G.qi[1];if(Math.floor(old)!=Math.floor(G.time))autoMineTick14()
+if(Math.floor(old/14)!=Math.floor(G.time/14))G.herb+=G.lv[5]+G.qi[1];if(Math.floor(old)!=Math.floor(G.time)){reconcileGuards14();autoMineTick14()}
 for(let h of G.people){
-if(h.fallen)continue;breathe15(h,dt);if(h.deep19||puppetBusy14(h))continue;if(h.rolling){h.anim=Math.max(0,h.rolling.end-G.time);if(G.time>=h.rolling.end)resolveStorm(h);continue}if(h.restUntil){if(!injured(h))healStorm(h);continue}h.anim=Math.max(0,h.anim-dt)
+if(h.fallen)continue;breathe15(h,dt);if(h.deep19||puppetBusy14(h))continue;if(h.rolling){h.anim=Math.max(0,h.rolling.end-G.time);if(G.time>=h.rolling.end)resolveStorm(h);continue}if(h.restUntil){if(!injured(h))healStorm(h);continue}if(veinGuardBusy14(h))continue;h.anim=Math.max(0,h.anim-dt)
 if(h.delay>0){h.delay-=dt;continue}
 if(h.path.length){let [x,y]=h.path[0],dx=x-h.x,dy=y-h.y,l=Math.hypot(dx,dy),v=dt*(G.opts.wings&&wingsOf(h)>=0?1.12:1)*(h.feat==5?1.25:1)*(h.mount==-3?2.75:h.mount!=null?1.65:1)*(h.mode=="出村"&&h.y>=350||h.mode=="返村"&&h.y>350?59+15*(h.line??h.lastLine??0):82)
 if(blink(h,x,y)||l<=v){h.x=x;h.y=y;h.path.shift();if(!h.path.length)arrive(h)}
@@ -473,8 +473,8 @@ $('brand').textContent=G.sect;$('brand').style.fontSize=G.sect.length>4?'14px':'
 }
 function door(b,h){let [x,y]=peaks17[peak17(h)];return [x+roll(129)-64,y+roll(49)-19]}
 function pickTeam(){
-G.queue=G.queue.filter(i=>!puppetBusy14(G.people[i]));
-let fixed=G.focus.length==3&&G.focus.every(i=>!G.people[i].fallen&&!G.people[i].deep19&&!injured(G.people[i])&&!G.people[i].rolling&&G.people[i].life.policy!==1),ready=fixed&&G.focus.every(i=>G.queue.includes(i))
+G.queue=G.queue.filter(i=>!puppetBusy14(G.people[i])&&!veinGuardBusy14(G.people[i]));
+let fixed=G.focus.length==3&&G.focus.every(i=>!veinGuardBusy14(G.people[i])&&!G.people[i].fallen&&!G.people[i].deep19&&!injured(G.people[i])&&!G.people[i].rolling&&G.people[i].life.policy!==1),ready=fixed&&G.focus.every(i=>G.queue.includes(i))
 let ids=ready?[...G.focus]:G.queue.filter(i=>!fixed||!G.focus.includes(i)).slice(0,3)
 if(ids.length<3)return []
 if(!ready){let pool=G.queue.filter(i=>!fixed||!G.focus.includes(i)),j=peak17(G.people[pool[0]]);ids=pool.sort((a,b)=>Number(peak17(G.people[b])===j)-Number(peak17(G.people[a])===j)).slice(0,3)}
@@ -482,7 +482,7 @@ G.queue=G.queue.filter(i=>!ids.includes(i));return ids}
 function power(h){return sectBuff13(h,0)+spiritPower(h)+G.tech[0]*2+G.grade+G.relic[0]*2+(G.staff[0]==h.i?4:0)+Math.min(5,Math.floor((h.merit||0)/90))+(G.form==1?6:G.form==2?-2:0)}
 function economy(dt){G.cycle+=dt;if(G.cycle<12)return;G.cycle-=12
 G.scroll+=G.lv[6]+G.lv[7]+(G.zone==2?4:0);G.herb+=G.zone==0?2:0
-for(let j=0;j<3;j++){let h=G.people[G.staff[j]];if(!h||h.fallen||(injured(h)||h.deep19)||h.rolling)continue;if(j==0)G.scroll+=1+h.lv;if(j==2)G.herb+=1+Math.floor(h.lv/2)}
+for(let j=0;j<3;j++){let h=G.people[G.staff[j]];if(!h||h.fallen||(injured(h)||h.deep19)||h.rolling||veinGuardBusy14(h)||puppetBusy14(h))continue;if(j==0)G.scroll+=1+h.lv;if(j==2)G.herb+=1+Math.floor(h.lv/2)}
 for(let p of G.novices){if(G.people[6+G.novices.indexOf(p)].fallen)continue;let mentor=G.people[p.teacher],n=1+p.rank+(p.job==p.gift?1:0);p.xp+=3+(mentor.fallen?0:mentor.lv)+(p.gift==p.teacher%3?2:0);mentor.merit=(mentor.merit||0)+2
 if(p.job==0)G.scroll+=n;if(p.job==2)G.herb+=n;gain(mentor,1)}}
 function victory(){town().wins++;if(F.type==2)town().boss=true;G.fame+=5+G.zone*3;G.scroll+=5+G.zone*3;
@@ -525,7 +525,7 @@ const group=s=>'<div class=group>'+s+'</div>',card=s=>'<article>'+s+'</article>'
 function pay(x,y){if(G.cash<x||G.herb<y){note('灵石或灵草不足');return false}G.cash-=x;G.herb-=y;return true}
 function regions(){panel('山河行旅',para('三峰弟子共用驻地。迁移时全员同行，同界共享资材。')+lands.map((x,i)=>card('<div class=row><b>'+x+' · '+G.towns[i].wins+' 胜</b>'+btn(i==G.zone?(G.travel==null?'驻扎中':'取消远行'):unlocked(i)?'前往':'未开通','go('+i+')',unlocked(i)&&i!=G.zone)+'</div>'+para(charts[plane()][4][i]+' · '+['每轮多收 2 草','灵气更盛','每轮多得 4 卷'][i])+'首领 · '+mobs[i][2]+track(G.towns[i].wins,3)+(!unlocked(i)?para('通关'+lands[i-1]+'巡山三胜并击退首领后解锁'):''))).join('')+group(btn('灵气分配',"openPanel('qi')")+btn('村志与存档',"openPanel('log')")))}
 function formation(){return group(btn('自由阵','setForm(0)',G.form==0)+btn('破军阵','setForm(1)',G.form==1)+btn('玄武阵','setForm(2)',G.form==2))+para(['攻守均衡','造成伤害 +6，承受伤害 +5','造成伤害 −2，承受伤害 −6'][G.form]+'。交战时点战场右上角天雷，可群攻并定身。')+card('优先出战 · '+G.focus.length+'/3'+para('选满三人后保留队伍，等他们修炼完一起出战。其他人正常轮换。')+'<div class=grid>'+G.people.map(h=>btn(avatar(faces[h.i],'mini')+names(h.i)+'<small>'+h.mode+'</small>','teamToggle('+h.i+')',G.focus.includes(h.i))).join('')+'</div>')}
-function teamToggle(i){if(G.people[i].fallen)return note('该弟子已陨落');if(G.focus.includes(i))G.focus=G.focus.filter(j=>j!=i);else if(G.focus.length<3)G.focus.push(i);else return note('先取消一名队员');formationMenu()}
+function teamToggle(i){if(G.people[i].fallen)return note('该弟子已陨落');if(veinGuardBusy14(G.people[i]))return note('灵脉驻守弟子不能出征，先撤离驻守');if(G.focus.includes(i))G.focus=G.focus.filter(j=>j!=i);else if(G.focus.length<3)G.focus.push(i);else return note('先取消一名队员');formationMenu()}
 function setForm(i){G.form=i;formationMenu()}
 function book(){return group(btn('分灵',"openPanel('qi')")+btn('山河','regions()')+btn('宗门','sect(0)'))}
 const tasks=()=>[['开峰 · 晋升任一峰',G.promoted17],['薪火 · 峰主传功',G.taught17],['开山收徒 · 招收弟子',G.novices.length],['百业精进 · 完成十批',G.made.reduce((a,b)=>a+b,0)>=10],['首胜 · 讨妖一次',G.wins],['开卷 · 研习任一功法',G.tech.some(Boolean)],['初登山门 · 宗门升阶',G.grade],['青竹渡 · 击退鹿王',G.towns[0].wins>=3],['赤炉岭 · 击退龙君',G.towns[1].wins>=3],['雪照关 · 击退麟王',G.towns[2].wins>=3],['薪火相传 · 培养一位真传',G.novices.some(p=>p.rank==2)],['三境共主 · 晋升圣地',G.grade==5],['同门历练 · 弟子完成首战',G.people.slice(6).some(h=>h.battles)],['御灵 · 捕捉灵兽',pet()],['问天 · 成功渡劫',G.people.some(h=>h.passed)],['双线出击 · 同时两队交战',G.peak>=2],['秘境寻踪 · 通关紫霄洞天',G.ruins],['守土有责 · 抵御入侵',G.defended],['论剑台 · 完成一届大比',G.cups],['传承 · 收录外卷',Object.keys(G.shelf14||{}).length>18],['纳宝 · 储物袋三宝',G.people.some(h=>h.gear?.filter(Boolean).length>=3)]]
@@ -535,7 +535,7 @@ function loot(i){if(!G.choice.length)return;G.choice.shift();G.relic[i]++;sect(3
 const apprentices=['温小满','秦铮','林霜','方逐月','乔离','顾松风','徐白露','燕青','祝灵芝','容雀','姜策','墨兰'],ranks=['外门','内门','真传'],jobs=['抄经','商贸','采药'],posts=['掌门','长老','执事']
 function sect(t=0){tab=t;let a=G.grade,b=G.novices.length,m=a+1
 let s=group(['宗务','弟子','秘典','宗门令'].map((x,j)=>btn(x+(j==3&&G.choice.length?' ◆':''),'sect('+j+')',j==t)).join(''))+para('声望 '+G.fame+'　典籍 '+G.scroll+'　灵石 '+G.cash+'　草 '+G.herb+'　'+stoneSummary14())
-s+=group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()'))+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()'))+group(btn('机关阁傀儡','puppetMenu14()')+btn('材料获取图鉴','sourceBook14()'))+group(btn('解锁预告','unlocks()'))+group(btn('宗门大比','tourney()',true)+btn('功法传承','manual(0)')+btn('护山阵','siegeMenu()'));if(t==0){s+=card('<div class=row><b>'+grades[a]+' · '+G.sect+'</b>'+btn('改名','renameSect()')+'</div>'+para('弟子 '+b+'/'+limitPeople()+' · 宗门每升一阶，全队气血 +5、伤害 +1。')+(a<5?track(G.fame,m*m*9)+para('升阶需要声望 '+m*m*9+'、弟子 '+m+' 人、灵石 '+80*m+(a>=3?'、通关'+lands[a-3]:'') )+btn('晋升'+grades[m],'rankUp()',true):'三境圣地 · 功德圆满'))
+s+=group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()'))+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()'))+group(btn('解锁预告','unlocks()'))+group(btn('宗门大比','tourney()',true)+btn('功法传承','manual(0)')+btn('护山阵','siegeMenu()'));if(t==0){s+=card('<div class=row><b>'+grades[a]+' · '+G.sect+'</b>'+btn('改名','renameSect()')+'</div>'+para('弟子 '+b+'/'+limitPeople()+' · 宗门每升一阶，全队气血 +5、伤害 +1。')+(a<5?rankProgress14():'三境圣地 · 功德圆满'))
 s+=group(btn('三峰议事','summits17()',true)+btn('分灵',"openPanel('qi')")+btn('存档',"openPanel('log')"))}
 if(t==1){s+=para('弟子会消费、修炼、结队讨妖并承担堂务；灵石不再由堂务自动产出。')+group(btn('开山收徒 '+b+'/'+limitPeople(),'recruit()',true))
 s+=G.novices.map((p,j)=>card('<div class=row><b>'+ranks[p.rank]+' · '+names(6+j)+'</b>'+btn('拜师 / 调职','assign('+j+')')+'</div>'+para('师承 '+names(p.teacher)+' · 擅长'+jobs[p.gift]+' · 当值'+jobs[p.job])+group(btn(avatar(p.id,'mini')+stage(G.people[6+j])+' · '+G.people[6+j].mode,'hero('+(6+j)+')')+btn('传功','manual('+(6+j)+')')+btn('法器','work(0,'+(6+j)+')'))+track(p.xp,(p.rank+1)*15)+(p.rank<2?btn('晋升'+ranks[p.rank+1]+' '+p.xp+'/'+(p.rank+1)*15+' · 4 草','promote('+j+')'):'已出师 · 继续主持堂务'))).join('')}
@@ -545,7 +545,9 @@ s+=para('每令可领 6 声望、5 卷典籍，不直接发放灵石。')+tasks(
 panel('宗门 · '+grades[a],s);save()}
 function renameSect(){panel('题写山门','<div class=row><input id=newname maxlength=6 placeholder="最多六个汉字或字母">'+btn('落款','newName()')+'</div>');$('newname').value=G.sect}
 function newName(){let n=$('newname').value.trim();if(!/^[一-龥a-zA-Z0-9]{1,6}$/.test(n))return note('仅限汉字、字母、数字');G.sect=n;syncTown();sect()}
-function rankUp(){let n=G.grade+1;if(n>5||G.fame<n*n*9||G.novices.length<n||(n>=4&&G.towns[n-4].wins<3))return note('升阶条件尚未满足');if(!pay(80*n,0))return;G.grade++;wakeGate(n);log('宗门晋升'+grades[n]);sect();note('晋升成功')}
+function rankRequirements14(){let n=G.grade+1;let list=[{name:'声望',have:G.fame,need:n*n*9,go:'fieldMenu()'},{name:'已入门新弟子',have:G.novices.length,need:n,go:'recruit()'},{name:'灵石',have:G.cash,need:80*n,go:'veinMenu14()'}];if(n>=4)list.push({name:'驻地通关胜场 · '+lands[n-4],have:G.towns[n-4]?.wins||0,need:3,go:'fieldMenu()'});return {n,list,ready:n<=5&&list.every(x=>x.have>=x.need)}}
+function rankProgress14(){let r=rankRequirements14();return r.list.map(x=>para((x.have>=x.need?'✓ ':'待达成 · ')+x.name+' '+x.have+' / '+x.need)+(x.have<x.need?btn('前往',''+x.go):'')).join('')+(r.ready?btn('晋升'+grades[r.n],'rankUp()',true):para('满足全部条件后解锁晋升'))}
+function rankUp(){let r=rankRequirements14(),n=r.n;if(!r.ready)return note('升阶条件尚未满足');if(!pay(80*n,0))return;G.grade++;wakeGate(n);log('宗门晋升'+grades[n]);sect();note('晋升成功')}
 function staff(j){panel('任命'+posts[j],para('已有职位的修士将与现任交换。')+'<div class=grid>'+G.people.map(h=>btn(names(h.i)+' · '+stage(h),'appoint('+j+','+h.i+')',G.staff[j]==h.i)).join('')+'</div>')}
 function appoint(j,i){let k=G.staff.indexOf(i);if(k>=0)G.staff[k]=G.staff[j];G.staff[j]=i;sect()}
 function assign(j){let p=G.novices[j];panel(names(6+j),para('师父境界越高，弟子每轮学得越多。传授时师父也能获得修为和功绩。')+'<div class=grid>'+G.people.slice(0,6).map(h=>btn(names(h.i)+' · 每轮 +'+(3+h.lv+(h.i%3==p.gift?2:0)),'setJob('+j+','+h.i+',1)',p.teacher==h.i)).join('')+'</div>'+group(jobs.map((n,k)=>btn(n,'setJob('+j+','+k+',0)',p.job==k)).join(''))+para('每份产出为 1 卷或 1 草；灵石只能从灵脉采集。每晋升一次多一份。')+btn('回弟子堂','sect(1)'))}
@@ -896,13 +898,13 @@ G.people.forEach(h=>person(h));syncHeroes()}
 function birth(){let b=makeBio();while(G.people.some(h=>h.bio?.name===b.name))b.name=randName();return {id:roll(12),bio:b}}
 function chips(b){return b.luck.map(j=>'<span class="fate q'+(j==10||j==11?3:j%3)+'">'+luck[j]+'</span>').join('')}
 function recruit(refresh=false){if(G.novices.length>=limitPeople())return note('请先提升宗门等级');if(refresh&&!pay(10,0))return;if(refresh||!G.batch)G.batch=[birth(),birth(),birth()]
-panel('山门寻访',fortuneCard19()+group(btn('普通寻访 · 10 灵石','ordinary19()')+btn('弟子名册','roster()'))+group(btn('10轮自动·天骄','autoRecruit14(10,3)',true)+btn('10轮自动·天灵根','autoRecruit14(10,4)')+btn('20轮自动·天骄','autoRecruit14(20,3)'))+para('现有 '+G.cash+' 灵石　弟子 '+G.novices.length+'/'+limitPeople())+G.batch.map(({id,bio:b},i)=>card('<div class=row>'+avatar({id,hue:b.color},'mini')+'<div style="flex:1"><b>'+badge11(b)+b.name+' · '+rootLine(b)+'</b><br>'+spirits[id][0]+' / '+trades[b.trade]+'</div>'+btn('纳徒 45','hire('+i+')',true)+'</div>'+para('潜力 '+(b.bone+b.mind)+' · '+b.age+' 岁 · '+b.origin+' · '+ways[b.type]+'　根骨 '+b.bone+'　悟性 '+b.mind)+chips(b)+para(b.luck.map(v=>benefits[v]).join(' · ')))).join(''));save()}
+panel('山门寻访',fortuneCard19()+group(btn('普通寻访 · 10 灵石','ordinary19()')+btn('弟子名册','roster()'))+group(btn('自动纳天骄 · 每人50气运','autoRecruit14(10,3)',true)+btn('自动纳极品 · 每人200气运','autoRecruit14(10,4)'))+para('现有 '+G.cash+' 灵石　弟子 '+G.novices.length+'/'+limitPeople())+G.batch.map(({id,bio:b},i)=>card('<div class=row>'+avatar({id,hue:b.color},'mini')+'<div style="flex:1"><b>'+badge11(b)+b.name+' · '+rootLine(b)+'</b><br>'+spirits[id][0]+' / '+trades[b.trade]+'</div>'+btn('纳徒 45','hire('+i+')',true)+'</div>'+para('潜力 '+(b.bone+b.mind)+' · '+b.age+' 岁 · '+b.origin+' · '+ways[b.type]+'　根骨 '+b.bone+'　悟性 '+b.mind)+chips(b)+para(b.luck.map(v=>benefits[v]).join(' · ')))).join(''));save()}
 function hire(j){if(!G.batch?.[j]||G.novices.length>=limitPeople()||!pay(45,0))return;let {id,bio}=G.batch[j],p={id,bio,gift:id%3,teacher:id%6,job:id%3,xp:0,rank:0};G.novices.push(p);G.batch=null;addFighter(p);let h=G.people.at(-1);person(h,bio);birthGem(h);initBag15(h);auto14(h,true);syncHeroes();h.hp=hpmax(h);if(h.bio.grade>=3)wonder(h,h.bio.grade===4?'天骄入世':gradesR[h.bio.grade],h.bio.grade+1,9,'天才入门','天赋 '+traits[h.feat]);chapter(h,'拜入山门，开始研习'+trades[bio.trade]);profile(h.i)}
 function remember(h,s){h.life.notes.unshift(Math.floor(G.time)+'秒　'+s);h.life.notes.length=Math.min(8,h.life.notes.length);log(names(h.i)+' · '+s)}
 function facilities(j){return true}
 function missing(j){return needs[j].find(v=>!G.stock[v])}
 function supply(j){if(!facilities(j))return -1;let m=missing(j);return m==null?j:supply(m)}
-function lifeStart(h){if(h.fallen||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h))return;
+function lifeStart(h){if(h.fallen||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;
 let u=h.life
 if(u.energy<35){u.energy=100;h.mode='小憩';h.timer=has(h,14)?1:temper(h)==4?1.3:2.5;return}
 let want=h.bio.trade
@@ -919,9 +921,9 @@ if(has(h,5)&&!roll(6))G.over.shard++
 let actions=[()=>G.herb+=3,()=>G.herb+=2,()=>G.ore+=2,()=>G.runes[roll(4)]++,()=>G.gate=Math.min(100,G.gate+5),()=>G.pills[3]++,()=>u.food=100,()=>u.joy=100,()=>G.ore+=3,()=>G.ore+=2,()=>G.core++,()=>G.core++,()=>G.insight+=3,()=>G.people.forEach(v=>{if(v.hp)patchHP13(v,15)}),()=>G.insight+=2,()=>G.quench+=2,()=>G.insight+=2,()=>G.quench+=2,()=>G.insight++,()=>G.scroll+=5,()=>G.tracks[plane()*10+G.zone]++,()=>G.scroll+=8];actions[j]();practiceCraft(h,j)
 if(j==10&&roll(100)<(has(h,18)?15:3)){G.jade++;log(names(h.i)+' 钓得灵髓')}
 let s=trades[j]+' · '+goodsL[j]+' +'+n;remember(h,s);G.workLog.unshift(names(h.i)+'　'+s);G.workLog.length=Math.min(18,G.workLog.length);effect(h,'+'+n+goodsL[j],gold);visit(h,0)}
-function social(h){let a=G.people.filter(v=>v!=h&&!v.deep19&&v.line==null&&v.y<330&&v.hp&&v.mode!='返村').sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))
+function social(h){let a=G.people.filter(v=>v!=h&&!veinGuardBusy14(v)&&!v.deep19&&v.line==null&&v.y<330&&v.hp&&v.mode!='返村').sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))
 let v=a[0];if(!v)return studyAt(h);h.friend=v.i;route(h,'访友',road(h,v.x+(v.x>180?-17:17),Math.round((v.y-50)/80)*80+50))}
-function greet(h){let v=G.people[h.friend];if(!v||v.deep19||v.line!=null||Math.hypot(v.x-h.x,v.y-h.y)>65)return studyAt(h)
+function greet(h){let v=G.people[h.friend];if(!v||v.deep19||veinGuardBusy14(v)||v.line!=null||Math.hypot(v.x-h.x,v.y-h.y)>65)return studyAt(h)
 h.mode='交谈';h.timer=2.5;h.dir=h.x<v.x?1:3
 for(let [a,b] of [[h,v],[v,h]]){civil12(a,2);let u=a.life;u.friends[b.i]=Math.min(100,(u.friends[b.i]||0)+(temper(a)==3?8:4)*(has(a,7)?2:1));u.joy=Math.min(100,u.joy+10)}
 effect(v,'♥','#ff9cb4');remember(h,'与'+names(v.i)+'谈论'+['剑法','灵田收成','山外见闻','修行心得'][roll(4)])}
@@ -1219,7 +1221,7 @@ else{c.beginPath();c.moveTo(-14,-3);c.lineTo(14,-2);c.lineTo(25,0);c.lineTo(14,2
 c.restore();if(light)label(names(h.i),x,y-23,9,f)}
 
 function hub(){
-panel('宗门事务',group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()',true))+group(btn('闭关 · '+G.people.filter(h=>h.deep19).length,'deepMenu19()',true)+btn('寻访 · '+G.fortune19+' 气运','recruit()'))+links16()+rankLinks15()+group(btn('妖兽图鉴 · 分境界','bestiary15()'))+group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()')+btn('六州论道','provinces14()',true)+btn('空间节点','node14()')+btn('藏经阁','manual(0)'))+gateStrip()+group(btn('掌门令','ordersMenu()',true)+btn('宗门仙史','historyPage()',true))+card('<b>'+G.sect+' · '+grades[G.grade]+'</b>　声望 '+G.fame+para('典籍 '+G.scroll+'　仙晶 '+G.over.shard+'　灵草 '+G.herb+'　灵石 '+G.cash+'（'+stoneSummary14()+'）'))+[
+let next=attention(),dew=G.people.find(needsDew14);panel('宗门事务',(next?card('<b>掌门当前目标</b>'+para(next[0])+btn('前往处理',next[1],true)):'')+(dew&&next?.[1]!=='dewGuide14('+dew.i+')'?card('<b>化神机缘 · '+names(dew.i)+'</b>'+btn('准备太初露','dewGuide14('+dew.i+')',true)):'')+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()',true))+group(btn('闭关 · '+G.people.filter(h=>h.deep19).length,'deepMenu19()',true)+btn('寻访 · '+G.fortune19+' 气运','recruit()'))+links16()+rankLinks15()+group(btn('妖兽图鉴 · 分境界','bestiary15()'))+group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()')+btn('六州论道','provinces14()',true)+btn('空间节点','node14()')+btn('藏经阁','manual(0)'))+gateStrip()+group(btn('掌门令','ordersMenu()',true)+btn('宗门仙史','historyPage()',true))+card('<b>'+G.sect+' · '+grades[G.grade]+'</b>　声望 '+G.fame+para('典籍 '+G.scroll+'　仙晶 '+G.over.shard+'　灵草 '+G.herb+'　灵石 '+G.cash+'（'+stoneSummary14()+'）'))+[
 ['经营',['三峰议事','summits17()'],['异虫榜','bugs17()'],['百业工坊','industry()'],['听涛钓鱼台','fishingMenu()'],['行会订单','orderBoard()'],['珍材炼化','resources()']],
 ['修士',['开山收徒','recruit()'],['道侣','ties()'],['轮回殿','family()'],['御行','mountMenu()']],
 ['修炼',['渡劫','work(4)'],['飞升台','sky()'],['功法','manual(0)'],['驯兽','work(3)']],
@@ -1230,8 +1232,10 @@ function attention(){
 if(G.hunt16&&!plane())return ['追杀令 · '+sects14[G.hunt16.d],'ledger16()']
 if(G.bags16?.length&&G.bags16.some(b=>!b.expire))return ['遗落储物袋 ×'+G.bags16.length,'ledger16()']
 
+if(G.veinAuto14!==false&&guardAutoQuota14()>G.veinGuards14.length&&!(G.puppets14||[]).some(p=>p.job==='vein'))return ['灵脉缺驻守 · 正等待空闲弟子','veinGuardMenu14()']
 if(!G.cash)return ['灵石告罄 · 前往灵脉采集','veinMenu14()']
-if(G.grade===0&&G.fame>=9&&G.novices.length&&G.cash>=80)return ['可晋升山门 · 开启淬炼','sect()']
+let readyDew=G.people.find(needsDew14);if(readyDew)return [names(readyDew.i)+' · 元婴圆满 '+(G.seeds?'可赐太初露':G.cash>=taichuPrice14?'可购买太初露':'太初露缺 '+(taichuPrice14-G.cash)+' 灵石'),'dewGuide14('+readyDew.i+')']
+if(rankRequirements14().ready)return ['宗门条件已达成 · 可晋升','sect()']
 if(G.newUnlock)return ['新解锁 · '+grades[G.grade]+'特权','unlocks()']
 
 let living=G.people.filter(h=>!h.fallen),old=living.find(h=>remaining(h)<=10),next=living.find(h=>normal(h)||borrowable(h)),n=living.filter(trialReady).length
@@ -1356,7 +1360,7 @@ function odds(h){let v=[87,74,68,57,50,44,39,34,28,23,17][h.lv]??0
 return Math.min(97,v+sectBuff13(h,10)-Math.ceil((h.sigil?.loss||0)/2)+(wearing(h,107)?8:0)+Math.floor((h.bio.bone-60)/6)+Math.min(12,(h.scars||0)*3)+Math.min(5,G.lv[4])+(G.pills[2]>0?10:0))}
 function trialInfo(h){return injured(h)?'养伤中 · 剩 '+leftYears(h)+' 年':h.rolling?'正在渡劫':sealed(h)?block14(h):'雷劫 '+odds(h)+'%'+(G.pills[2]?'（含护劫丹）':'')+(h.lv==2?' · 另判结婴 '+chance(h)+'%':'')+' · '+warning(h)}
 function destiny(i){let h=G.people[i];if(normal(h)||borrowable(h))return sky()
-panel('天劫 · '+names(i),card('<b>'+stage(h)+'</b>'+track(h.xp,limit(h))+para(trialInfo(h))+para('自动渡劫'+(!G.opts.storm?'已关闭':G.safeStorm&&h.lv>=2?'需手动确认':'已开启')+'，失败保留六成修为。每个游戏年为 6 秒，养伤期间停止修炼、工作和出征。')+group(injured(h)?btn('疗伤减一年 · 血菩丹 1','medicate('+i+')',true):trialReady(h)?btn('引动天劫','checkRisk('+i+')',true):btn('服丹','work(1,'+i+')')))+group(btn('掌门令','ordersMenu()')+btn('回人物','profile('+i+')')))}
+panel('天劫 · '+names(i),card('<b>'+stage(h)+'</b>'+track(h.xp,limit(h))+para(trialInfo(h))+para('自动渡劫'+(!G.opts.storm?'已关闭':G.safeStorm&&h.lv>=2?'需手动确认':'已开启')+'，失败保留六成修为。每个游戏年为 6 秒，养伤期间停止修炼、工作和出征。')+group(injured(h)?btn('疗伤减一年 · 血菩丹 1','medicate('+i+')',true):trialReady(h)?btn('引动天劫','checkRisk('+i+')',true):needsDew14(h)?btn('化神机缘 · 太初露','dewGuide14('+i+')',true):btn('服丹','work(1,'+i+')')))+group(btn('掌门令','ordersMenu()')+btn('回人物','profile('+i+')')))}
 function medicate(i){let h=G.people[i];if(!injured(h)||!G.pills[1])return note('需一枚血菩丹');G.pills[1]--;h.restUntil=Math.max(G.time,h.restUntil-6);if(!injured(h))healStorm(h);save();if(trail.length>1)stepBack();else profile(i,1)}
 function beginStorm(i){let h=G.people[i];if(h.deep19||h.rolling||h.line!=null||h.path.length||h.mode=='做工')return note('请等修士完成当前任务')
 if(!trialReady(h))return note('尚未圆满');rollTrial(h);closePanel();zoom=1.35;cam=340+(h.y-340)*compact-280/zoom;left=180+(h.x-180)*compact-180/zoom;draw()}
@@ -1602,12 +1606,13 @@ function pending(e){return !!e?.try11||Object.values(e?.rolls||{}).some(a=>a?.le
 
 const arms=splitWords('剑 拳套 法杖 符笔 阵盘 驭铃 药鼎 魔镰')
 function roots11(b){
-if(b.elements)return b.elements
+if(b.elements){if(b.elements.length===1&&b.grade>=3)b.grade=b.bone+b.mind>=165?4:3;return b.elements}
 if(b.grade>=3)b.grade=b.bone+b.mind>=165?4:3
 let a=[b.root],pool=[0,1,2,3,4].filter(j=>j!==b.root)
 while(a.length<Math.max(1,4-b.grade))a.push(pool.splice(roll(pool.length),1)[0])
 return b.elements=a}
-function badge11(b){roots11(b);return b.grade===4?'<span class="glint g4">✦'+(b.bone+b.mind>=182?'极品天骄':'天骄')+'</span> ':''}
+function geniusTier14(b){if(!b)return 0;let e=roots11(b),sum=(b.bone||0)+(b.mind||0);return e.length===1&&b.grade>=3?(sum>=182?2:sum>=165?1:0):0}
+function badge11(b){let t=geniusTier14(b);return t?'<span class="glint g4">✦'+(t===2?'极品天骄':'天骄')+'</span> ':''}
 function rootLine(b){return roots11(b).map(n=>roots[n]).join('')+' · '+gradesR[b.grade]}
 function rootExplain(b){return '<b>'+badge11(b)+rootLine(b)+'</b>'+para('潜力 '+(b.bone+b.mind)+'/200　修炼倍率 ×'+[.085,.65,1,1.42,1.7][b.grade])+para('单属性天灵根，根骨与悟性合计 165 为天骄、182 为极品天骄，只可在同一大境界内越一个小境界。四属性伪灵根修行缓慢，止于筑基后期。')}
 function fitWeapon(e,k){return convert15(e)}
@@ -2094,7 +2099,7 @@ if(h.restUntil>G.time)h.restUntil=G.time+(h.restUntil-G.time)/10
 if(h.lv>=4)h.seed14=true
 }}
 G.shelf14={...G.shelf14,...entry14}
-for(let h of G.people)auto14(h,true);init15()}
+for(let h of G.people)auto14(h,true);init15();reconcileGuards14()}
 function pool14(src){
 let hi=Math.max(0,...G.people.filter(h=>!h.fallen).map(h=>h.lv))
 return codex13.filter(a=>!known14(a.id)&&a.src===src&&Math.floor(a.rank/3)<=Math.min([4,8,11][plane()],hi+1+(src===3?G.grade:0)))}
@@ -2189,7 +2194,7 @@ G.cash=a.reduce((n,q,i)=>n+Math.max(0,q||0)*stoneValues14[i],0);
 }
 function stoneSummary14(){syncStoneWallet14();return stoneNames14.map((n,i)=>n+' ×'+(G.stoneWallet14?.[i]||0)).join('　')}
 function veinUnlocked14(i){let lv=G.people?.reduce((m,h)=>!h.fallen&&h.lv>m?h.lv:m,0)||0;return i===0||(i===1&&(G.grade>=1||lv>=2))||(i===2&&((G.grade>=3&&G.link14)||lv>=3))||(i===3&&((G.grade>=5&&G.link14)||lv>=4))}
-function veinBonus14(){let pl=Math.max(1,Math.min(5,G.peaks17?.[1]||1));let gv=Math.min(4,(G.veinGuards14||[]).filter(id=>G.people?.[id]&&!G.people[id].fallen&&!G.people[id].deep19&&!injured(G.people[id])&&!G.people[id].rolling&&G.people[id].line==null&&!puppetBusy14(G.people[id])).length),gp=(G.puppets14||[]).filter(p=>p.job==='vein').length;return {peak:pl,chance:(pl-1)*3+gv*2+gp*3,cdScale:Math.max(.45,1-(pl-1)*.07-gv*.05-gp*.08),yieldScale:1+(pl-1)*.08+gv*.06+gp*.12}}
+function veinBonus14(){let pl=Math.max(1,Math.min(5,G.peaks17?.[1]||1));let gv=Math.min(4,(G.veinGuards14||[]).filter(id=>canGuard14(G.people?.[id])).length),gp=(G.puppets14||[]).filter(p=>p.job==='vein').length;return {peak:pl,chance:(pl-1)*3+gv*2+gp*3,cdScale:Math.max(.45,1-(pl-1)*.07-gv*.05-gp*.08),yieldScale:1+(pl-1)*.08+gv*.06+gp*.12}}
 function veinMenu14(){
 G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};
 let v=G.vein14,b=veinBonus14(),needDew=Math.max(0,taichuPrice14-(G.cash||0));
@@ -2204,8 +2209,15 @@ panel('灵脉采集 · 灵石唯一来源',card('<b>灵石储量 · '+G.cash+'</
 }
 function mineVein14(i){syncStoneWallet14();let v=G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};if(!veinUnlocked14(i))return note('尚未达到此阶灵脉的开采条件');let b=veinBonus14(),cd=Math.max(2,veinCooldown14[i]*b.cdScale),ch=Math.min(98,veinChances14[i]+b.chance);let left=cd-(G.time-(v.last[i]??-999));if(left>0)return note('灵脉尚未恢复：'+left.toFixed(1)+' 秒');v.last[i]=G.time;v.tries[i]=(v.tries[i]||0)+1;if(Math.random()*100>=ch){log('灵脉采集失败 · '+stoneNames14[i]+'灵脉');save(true);veinMenu14();return note('灵脉反噬，未能采得灵石；等待恢复后可再试')}let rawQty=[[50,80],[8,12],[2,4],[1,2]][i][0]+Math.floor(Math.random()*([[50,80],[8,12],[2,4],[1,2]][i][1]-[[50,80],[8,12],[2,4],[1,2]][i][0]+1));let qty=Math.max(1,Math.floor(rawQty*b.yieldScale+0.5));G.stoneWallet14??=[0,0,0,0];G.stoneWallet14[i]=(G.stoneWallet14[i]||0)+qty;G.cash=G.stoneWallet14.reduce((n,q,j)=>n+q*stoneValues14[j],0);syncStoneWallet14();v.total[i]=(v.total[i]||0)+qty;log('灵脉采集 · '+stoneNames14[i]+' ×'+qty+'（唯一灵石来源）');save(true);veinMenu14();note('采得 '+stoneNames14[i]+' ×'+qty)}
 const taichuPrice14=500;
-function sectShop14(){panel('宗门商店',card('<b>太初露</b>'+para('价格：'+taichuPrice14+' 灵石 / 瓶')+para('库存：'+(G.seeds||0)+' 瓶。太初露现已改为宗门商店专售，不再从秘境或战斗掉落。可用于赐予符合条件的化神修士。')+para('当前灵石：'+(G.cash||0)+'　'+stoneSummary14())+btn('购买太初露 · '+taichuPrice14+' 灵石','buyTaichu14()',true))+group(btn('灵脉采集','veinMenu14()')+btn('返回宗门','sect()')))}
+function sectShop14(){panel('宗门商店',card('<b>太初露</b>'+para('价格：'+taichuPrice14+' 灵石 / 瓶')+para('库存：'+(G.seeds||0)+' 瓶。太初露现已改为宗门商店专售，不再从秘境或战斗掉落。可用于赐予元婴后期圆满修士，解锁化神渡劫。')+para('当前灵石：'+(G.cash||0)+'　'+stoneSummary14())+btn('购买太初露 · '+taichuPrice14+' 灵石','buyTaichu14()',true))+group(btn('灵脉采集','veinMenu14()')+btn('返回宗门','sect()')))}
 function buyTaichu14(){if((G.cash||0)<taichuPrice14)return note('灵石不足，请先前往灵脉采集');G.cash-=taichuPrice14;G.seeds=(G.seeds||0)+1;log('宗门商店购入太初露 ×1');save();sectShop14();note('已购入太初露 ×1')}
+function needsDew14(h){return !!h&&!h.fallen&&!h.world&&h.lv===3&&h.sub===2&&h.xp>=limit(h)&&!h.seed14&&!G.link14}
+function dewGuide14(i){let h=G.people[i];if(!needsDew14(h))return destiny(i);
+ let have=G.seeds||0,can=have>0||G.cash>=taichuPrice14;
+ panel('化神机缘 · '+names(i),card('<b>'+stage(h)+' · 修为圆满</b>'+para('需一瓶太初露才能引动化神之劫。商店单价 '+taichuPrice14+' 灵石；库存 '+have+'。')+para('现有 '+G.cash+' 灵石'+(can?'':'，还差 '+(taichuPrice14-G.cash)))+(can?btn(have?'赐予太初露':'购买并赐予 · 500 灵石','buyAndGrantDew14('+i+')',true):btn('前往灵脉采集','veinMenu14()',true)))+group(btn('查看修士','profile('+i+')')+btn('宗门','hub()')))}
+function buyAndGrantDew14(i){let h=G.people[i];if(!needsDew14(h))return note('该修士当前无需太初露');
+ if(!G.seeds){if(G.cash<taichuPrice14)return dewGuide14(i);buyTaichu14()}
+ if(!G.seeds)return note('太初露库存不足');seed14(i);save(true);destiny(i);note('已赐太初露 · 可引动化神天劫')}
 function node14(){
 let n=G.rein14||0
 panel('空间节点 · '+(G.link14?'已贯通':G.node14?'星坠峡':'寻踪'),'<div class="gate14"><div class="ring14">'+(G.link14?'通':G.node14?'界':'寻')+'</div><b>'+(G.link14?'人界灵脉贯通 · 灵气仍仅为低浓度':G.node14?'裂隙稳固 '+n+' / 3　破界基础率 '+(18+10*n)+'%':'合成定界盘 · 探明坐标')+'</b></div>'+
@@ -2554,7 +2566,7 @@ if(u.id!=null){if(win)n.wins++;else n.loss++;n.xp=Math.min(limit(n),n.xp+8);chro
 else if(!auto){if(win)n.win14=(n.win14||0)+1;chapter(n,s)}}}
 function pk14(x,y,auto=false){let d=duelState15(x,y);while(!d.done)strike15(d);if(auto)settle15(d,true);return d}
 function match14(a,i,inner,k,code){
-let h=G.people[i];if(!h||h.fallen)return peopleMenu()
+let h=G.people[i];if(!h||h.fallen)return peopleMenu();if(veinGuardBusy14(h)||puppetBusy14(h))return note('修士正在驻守或铸造，请先解除任务')
 if(bystand15){let d=bystand15;while(!d.done)strike15(d);settle15(d,true);bystand15=null}
 let x=local14(i),y=code<6?rival14(a,code,k):local14(code-6)
 if(y.id!=null&&G.npcs15[y.id].study19!=null)return note("对方闭关研习中");if(h.deep19||G.people[y.i]?.deep19)return note("闭关中，暂不切磋");if(y.i===i||spar15)return
@@ -2737,7 +2749,7 @@ function locate16(x,y){closePanel();follow=-1;zoom=1.12;left=x-180/zoom;cam=y-27
 function intercept16(k){let t=walkers16()[k],p=goal16(t);if(!p)return wild16();if(t.key==='s')return place16(p.id);G.mark=p.id;G.auto=true;locate16(p.x,p.y);note('下一队优先截猎')}
 function place16(k){
 let z=spots16()[k];panel(siteNames16[k],card('<b>'+['秘境额外宝箱 · 8参悟 12典籍','灵草15 · 全队各得65基础修为','灵髓2 · 玄铁15 · 淬砂4'][k]+'</b>'+para('下一支三人小队前去。若外宗先到，双方首席争胜。失去宝箱仍保留秘境通层奖励。普通争宝不致死。')+group(btn('定位','locate16('+z.x+','+z.y+')')+(z.ready?btn('派队争夺','send16('+k+')',true):''))))}
-function send16(k){if(G.people.filter(h=>!h.fallen&&h.life.policy!==1).length<3)return note("需三名可出征修士");let p=spots16()[k];if(!p.ready)return wild16()
+function send16(k){if(G.people.filter(h=>!h.fallen&&!veinGuardBusy14(h)&&!puppetBusy14(h)&&h.life.policy!==1).length<3)return note("需三名可出征修士");let p=spots16()[k];if(!p.ready)return wild16()
 if(G.order16!=null)return note("已有队伍等候出发")
 if(k===0)G.orders.unshift(0)
 G.order16=k;G.auto=true;locate16(p.x,p.y);note('已下令 · 待三人集结')}
@@ -2751,7 +2763,7 @@ r.v=fit(r.v+v,0,100)
 if(r.v>=30&&!r.after)r.after=G.time+14
 if(r.v<30){r.after=0;if(G.hunt16?.d===d)G.hunt16=null}}
 function peerTools16(n){return group(btn('生死夺宝','ask16('+n.id+')')+btn('仇怨 '+grudge16(n.id>>3),'ledger16()'))}
-function eligible16(h){return !h.fallen&&!h.rolling&&!(injured(h)||h.deep19)&&h.hp>0&&!h.world}
+function eligible16(h){return !veinGuardBusy14(h)&&!puppetBusy14(h)&&!h.fallen&&!h.rolling&&!(injured(h)||h.deep19)&&h.hp>0&&!h.world}
 function ask16(id){
 let n=G.npcs15[id],d=id>>3
 if(plane()||(G.area14!==(id/48|0)&&G.hunt16?.id!==id))return panel('追踪 · '+n.name,para('目标在'+provinces[id/48|0]+'。抵达后可通过外宗详情发起追击。')+btn('前往该州','go14('+(id/48|0)+')',true))
@@ -3047,7 +3059,7 @@ let b=guard17(h)
 panel('星坠峡 · '+names(h.i),'<div class=gate14><div class=ring14>劫</div><b>化神初期 · '+b.name+'</b>'+para('气血 '+pretty13(b.hp)+'　攻击 '+pretty13(b.atk))+'</div>'+card('<b>'+stage(h)+' · '+names(h.i)+'</b>'+para('气血 '+pretty13(h.hp)+'　攻击 '+pretty13(hitPower13(h))+'　法力 '+Math.floor(h.mp)+' / '+maxi15(h))+para('独自迎战，沿用当前气血与法力。48 招未击杀按战败结算。')+'<p class=warning>战败有 70% 概率陨落。</p>')+card('<b>胜后破界机缘 · '+chance17(h)+'%</b>'+para('基础 18% · 每次稳固 +10% · 悟性达 90 加 6% · 天骄加 4%')+'<p class=warning>破界失败有 50% 概率陨落。两关失利幸存者养伤 30 年，损失 30 点本命耐久。</p>')+group(btn('返回','stepBack()')+btn('赴险 · 300 灵石 30 卷','enter17('+h.i+')',true)))}
 function enter17(i){
 let h=G.people[i]
-if(spar15||!qual17(h)||!G.node14||!illicit(h))return note('须有人界化神与空间节点')
+if(spar15||!qual17(h)||!G.node14||!illicit(h))return note('须有人界化神与空间节点');if(veinGuardBusy14(h)||puppetBusy14(h))return note('修士正在驻守或铸造，请先解除任务')
 if(h.line!=null||h.mode==='返村'||(injured(h)||h.deep19)||h.rolling||h.hp<=0||G.cup&&!G.cup.done)return note('须归峰休整、大比结束')
 if(G.people.filter(v=>!v.fallen).length<2)return note('需留一人守宗')
 if(G.scroll<30||!pay(300,0))return note('需 300 灵石与 30 典籍')
@@ -3081,7 +3093,7 @@ const craftYears19=(h,k)=>Math.max(4,[7,9,12,20][k]-Math.floor((h.sense19||0)/15
 function studyYears19(h,j){
 let a=codex13[j],l=h.skills?.[j]||0
 return Math.max(2,5+Math.floor(a.rank/2)+2*l+(a.slot===2?2:0)-Number(h.bio.elements.includes(a.el))-Number(h.bio.mind>=85)-Math.floor((h.sense19||0)/20)-(h.guide19===j?2:0))}
-function free19(h){return !puppetBusy14(h)&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.mode!=='返村'&&!(G.cup&&!G.cup.done)&&!spar15}
+function free19(h){return !veinGuardBusy14(h)&&!puppetBusy14(h)&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.mode!=='返村'&&!(G.cup&&!G.cup.done)&&!spar15}
 function ready19(h,n){
 if(h.mode==="做工"){note("请等本批生产完成再入关");return false}if(!free19(h)){note('须先出关、结束战斗或养伤归峰');return false}
 if(remaining(h)<=n){note('余寿不足，请先延寿');return false}
@@ -3104,7 +3116,7 @@ start19(h,n===5?'sense':'qi',n)}
 function plan19(h){
 if(!free19(h)||h.auto19===false||h.mode==='做工'||trialReady(h)||G.year<(h.after19||0)||G.year<4||G.focus.includes(h.i))return
 let alive=G.people.filter(v=>!v.fallen),count=alive.filter(v=>v.deep19).length
-if(count>=Math.floor(alive.length/3)||alive.filter(v=>!v.deep19&&!v.rolling&&!injured(v)&&v.life.policy!==1).length<=3)return
+if(count>=Math.floor(alive.length/3)||alive.filter(v=>!veinGuardBusy14(v)&&!puppetBusy14(v)&&!v.deep19&&!v.rolling&&!injured(v)&&v.life.policy!==1).length<=3)return
 let j=h.nextBooks19?.find(id=>!h.skills[id]&&available13(h,id))
 if(j==null&&((h.lessons19||0)%3===1||(h.sense19||0)===0)&&(h.sense19||0)<60&&remaining(h)>10)return start19(h,'sense',5,0,false,true)
 j??=builds14(h).filter(id=>id!=null&&h.skills[id]<5).sort((a,b)=>h.skills[a]-h.skills[b])[0]
@@ -3219,18 +3231,18 @@ const riftZones14=[
  {name:'镇境兽巢',desc:'裂隙深处盘踞着镇境兽，裂界石在此出产。',drop:0,rate:14,pity:8,enemy:'镇境兽',baseLv:3,xp:60,insight:4,color:'#ffc46c'}
 ];
 function riftState14(){G.riftMap14??={zone:0,team:[],pity:[0,0,0],wins:[0,0,0],log:[]};let r=G.riftMap14;r.zone=Math.max(0,Math.min(2,r.zone||0));r.team??=[];r.pity??=[0,0,0];r.wins??=[0,0,0];r.log??=[];r.readyAt??=[0,0,0];return r}
-function riftEligible14(h){return !!h&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
+function riftEligible14(h){return !!h&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)&&!veinGuardBusy14(h)}
 function riftAlive14(){return G.people.filter(riftEligible14)}
 function resumeRift14(){riftActive14=false;$('riftWorld').hidden=true;document.body.classList.remove('rift-open');closePanel();save(true);home()}
 const riftCooldown14=[6,12,18];
 function riftEnemyStats14(team,zone){
- let z=riftZones14[zone],partyPower=team.reduce((n,h)=>n+Math.max(18,hitPower13(h)),0);
- let baseHp=[220,480,820][zone],baseAtk=[18,34,58][zone];
- let enemyHp=Math.round(baseHp+partyPower*[.55,.72,.92][zone]);
- let enemyAtk=Math.round(baseAtk+partyPower*[.035,.048,.064][zone]);
- let ratio=partyPower/Math.max(1,enemyHp);
- let tag=ratio>=.62?'轻松':ratio>=.38?'均衡':'险战';
- return {enemyHp,enemyAtk,enemyLv:z.baseLv,partyPower,tag};
+ let z=riftZones14[zone],u=unit13(z.baseLv);
+ // 固定境界曲线，完全不随玩家攻击力同步增长；高境界回低阶秘境可以碾压。
+ let enemyHp=Math.round(u*[360,520,680][zone]),enemyAtk=Math.round(u*[30,48,68][zone]);
+ let partyPower=team.reduce((n,h)=>n+(h.lv>=z.baseLv?Math.max(12,hitPower13(h)):0),0),rounds=partyPower?Math.ceil(enemyHp/partyPower):Infinity;
+ let effectiveLife=team.reduce((n,h)=>n+Math.max(0,h.hp),0),risk=(Math.max(0,rounds-1)*enemyAtk)/Math.max(1,effectiveLife);
+ let tag=rounds<=2?'轻松':rounds<=8&&risk<.65?'均衡':'险战';
+ return {enemyHp,enemyAtk,enemyLv:z.baseLv,partyPower,rounds,tag};
 }
 function openRiftMap14(){
  closePanel();let r=riftState14(),alivePeople=riftAlive14();
@@ -3243,14 +3255,14 @@ function riftLeave14(){ riftActive14=false;$('riftWorld').hidden=true;document.b
 function riftSetZone14(i){let r=riftState14();r.zone=Math.max(0,Math.min(2,i));renderRiftMap14()}
 function riftToggleHero14(i){let r=riftState14(),h=G.people[i];if(!riftEligible14(h))return note('该修士当前无法出战');let at=r.team.indexOf(i);if(at>=0)r.team.splice(at,1);else if(r.team.length<6)r.team.push(i);else return note('最多选择六名修士');save();renderRiftMap14()}
 function riftBestTeam14(){let r=riftState14(),alivePeople=riftAlive14();r.team=alivePeople.slice().sort((a,b)=>hitPower13(b)-hitPower13(a)||b.lv-a.lv).slice(0,Math.min(3,alivePeople.length)).map(h=>h.i);save();renderRiftMap14();note('已编入当前最强 '+r.team.length+' 人')}
-function riftHealTeam14(){let r=riftState14(),team=r.team.map(i=>G.people[i]).filter(riftEligible14);if(!team.length)return note('请先编入出战修士');if((G.herb||0)<3)return note('灵草不足 3 株');G.herb-=3;team.forEach(h=>patchHP13(h,Math.max(40,Math.round(hpmax(h)*.45))));save(true);renderRiftMap14();note('已耗 3 灵草整备出战队伍气血')}
+function riftHealTeam14(){let r=riftState14(),team=r.team.map(i=>G.people[i]).filter(riftEligible14);if(!team.length)return note('请先编入出战修士');if((G.herb||0)<3)return note('灵草不足 3 株');G.herb-=3;team.forEach(h=>h.hp=Math.min(hpmax(h),h.hp+Math.round(hpmax(h)*.45)));save(true);renderRiftMap14();note('已耗 3 灵草整备出战队伍气血')}
 function renderRiftMap14(){
  let r=riftState14(),z=riftZones14[r.zone],alivePeople=riftAlive14(),team=r.team.map(i=>G.people[i]).filter(riftEligible14);
  let st=team.length?riftEnemyStats14(team,r.zone):null;
  $('riftZones14').innerHTML=riftZones14.map((v,i)=>'<button class="'+(i===r.zone?'on':'')+'" onclick="riftSetZone14('+i+')">'+v.name+'<small style="display:block;opacity:.8">'+v.enemy+' · '+realm[v.baseLv]+' · 掉率 '+v.rate+'% · 保底'+v.pity+'</small></button>').join('');
  $('riftRoster14').innerHTML=alivePeople.map(h=>'<button class="'+(r.team.includes(h.i)?'on':'')+'" onclick="riftToggleHero14('+h.i+')">'+(r.team.includes(h.i)?'✓ ':'＋ ')+names(h.i)+'<small style="display:block">'+stage(h)+' · 血'+Math.round(h.hp/Math.max(1,hpmax(h))*100)+'%</small></button>').join('')||'<p>暂无可出战修士</p>';
  $('riftInfo14').innerHTML=['裂界石','空痕砂','妖王髓'].map((n,i)=>'<article><b>'+n+'</b><br>'+G.pieces[i]+' / '+counts14[i]+'</article>').join('')+'<article><b>太虚晶</b><br>'+(G.voidCrystal14||0)+' 枚</article>';
- $('riftCaption14').textContent=z.name+' · '+z.desc+' 已胜 '+(r.wins[r.zone]||0)+' 场 · 保底 '+(r.pity[r.zone]||0)+'/'+z.pity+(st?' · 难度：'+st.tag:'');
+ $('riftCaption14').textContent=z.name+' · '+z.desc+' 已胜 '+(r.wins[r.zone]||0)+' 场 · 保底 '+(r.pity[r.zone]||0)+'/'+z.pity+(st?' · 难度：'+st.tag+' · 妖兽血 '+pretty13(st.enemyHp)+' · 预计 '+(Number.isFinite(st.rounds)?st.rounds:'不可')+' 回合':'');
  $('riftMeta14').textContent='出战 '+team.length+'/6 · 灵草 '+(G.herb||0)+' · 宗门已暂停 · '+(r.readyAt[r.zone]>G.time?'需回宗恢复 '+Math.ceil(r.readyAt[r.zone]-G.time)+' 秒':'本区域可探索');
  $('riftLog14').innerHTML=(r.log.slice(-5).reverse().map(x=>'• '+x).join('<br>')||'地图已开启。首通必得 1 份对应材料，后续按概率与保底结算。每次挑战后需回宗等待妖兽刷新；重伤弟子需静养。');drawRiftMap14();
 }
@@ -3273,7 +3285,7 @@ function riftChallenge14(){
  if(!team.some(h=>h.lv>=z.baseLv))return note('至少需一名同境界修士坐镇，低阶弟子不可越大境界挑战');
  r.readyAt[r.zone]=G.time+riftCooldown14[r.zone];
  let st=riftEnemyStats14(team,r.zone),hp=team.map(h=>Math.max(1,h.hp)),mob=st.enemyHp,round=0;
- while(mob>0&&hp.some(v=>v>0)&&round<16){round++;let dmg=team.reduce((n,h,j)=>n+(hp[j]>0?Math.max(12,hitPower13(h))*(h.lv<st.enemyLv?0:1):0),0);mob-=dmg;if(mob<=0)break;let target=hp.map((v,j)=>({v,j})).filter(a=>a.v>0).sort((a,b)=>a.v-b.v)[0];if(target){let h=team[target.j],mit=Math.max(0,guardOf(h));hp[target.j]=Math.max(0,hp[target.j]-Math.max(2,Math.round(st.enemyAtk-mit*.35)))}}
+ while(mob>0&&hp.some(v=>v>0)&&round<16){round++;let dmg=team.reduce((n,h,j)=>n+(hp[j]>0?Math.max(12,hitPower13(h))*(h.lv<st.enemyLv?0:1):0),0);mob-=dmg;if(mob<=0)break;let target=hp.map((v,j)=>({v,j})).filter(a=>a.v>0).sort((a,b)=>a.v/hpmax(team[a.j])-b.v/hpmax(team[b.j]))[0];if(target){let h=team[target.j],mit=Math.min(.35,Math.max(0,guardOf(h))*.006);hp[target.j]=Math.max(0,hp[target.j]-Math.max(2,Math.round(st.enemyAtk*(1-mit))))}}
  let won=mob<=0;
  team.forEach((h,j)=>{h.hp=Math.max(1,Math.min(hpmax(h),hp[j]));if(hp[j]<=0){G.queue=G.queue.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.restUntil=G.time+6*(2+r.zone*3);h.mode='养伤';h.hp=1;}});
  if(!won){let msg='遭遇 '+z.enemy+'（'+st.tag+'），鏖战 '+round+' 回合后退回；建议补满人数、使用回春整队或突破境界后再战。';r.log.push(msg);r.log=r.log.slice(-12);save(true);renderRiftMap14();note('挑战未胜，重伤弟子须回宗静养，材料保留');return}
@@ -3304,22 +3316,39 @@ function canSubStone14(req){syncStoneWallet14();return (G.stoneWallet14?.[req.gr
 function takeSubStone14(req){if(!canSubStone14(req))return false;G.stoneWallet14[req.grade]-=req.qty;G.cash=G.stoneWallet14.reduce((n,q,i)=>n+Math.max(0,q||0)*stoneValues14[i],0);syncStoneWallet14();return true}
 
 // 非战斗弟子驻守灵脉（加速冷却、提升成功率与产量，仍保持灵脉采集为唯一灵石来源）
+function veinGuardBusy14(h){return !!h&&(G.veinGuards14||[]).includes(h.i)}
+function canGuard14(h){return !!h&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
+function placeGuard14(h){G.queue=G.queue.filter(i=>i!==h.i);G.focus=G.focus.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.mode='灵脉驻守';}
+function guardAutoQuota14(){return Math.max(0,Math.min(G.veinGuardTarget14||0,Math.max(1,G.people.filter(h=>!h.fallen).length-3)))}
+function reconcileGuards14(){
+ G.veinGuards14??=[];
+ G.veinGuardTarget14??=Math.min(4,G.veinGuards14.length||(G.veinAuto14===false?0:1));
+ let target=guardAutoQuota14(),before=G.veinGuards14.slice();G.veinGuardManual14??=before.slice();
+ G.veinGuards14=[...new Set(before)].filter(i=>canGuard14(G.people[i])).slice(0,4);G.veinGuardManual14=G.veinGuardManual14.filter(i=>G.veinGuards14.includes(i));
+ for(let i of before)if(!G.veinGuards14.includes(i)){let h=G.people[i];if(h&&!h.fallen&&h.mode==='灵脉驻守')lifeStart(h)}
+ if(G.veinAuto14!==false&&G.veinGuards14.length<target){
+   let pool=G.people.filter(h=>canGuard14(h)&&!veinGuardBusy14(h)&&!G.focus.includes(h.i)).sort((a,b)=>a.bio.grade-b.bio.grade||(a.bio.bone+a.bio.mind)-(b.bio.bone+b.bio.mind)||a.lv-b.lv||remaining(b)-remaining(a));
+   for(let h of pool){if(G.veinGuards14.length>=target)break;G.veinGuards14.push(h.i);placeGuard14(h);log('灵脉 · '+names(h.i)+' 自动补任驻守')}
+ }
+ // 临时顶岗的天骄在低资质空闲弟子归队后自动换岗；玩家手动指定者不动。
+ if(G.veinAuto14!==false){let auto=G.veinGuards14.filter(i=>!G.veinGuardManual14.includes(i)).sort((a,b)=>G.people[b].bio.grade-G.people[a].bio.grade);
+   for(let id of auto){let old=G.people[id],candidate=G.people.filter(h=>canGuard14(h)&&!veinGuardBusy14(h)&&!G.focus.includes(h.i)&&h.bio.grade<old.bio.grade).sort((a,b)=>a.bio.grade-b.bio.grade||remaining(b)-remaining(a))[0];
+     if(candidate){G.veinGuards14=G.veinGuards14.map(i=>i===id?candidate.i:i);lifeStart(old);placeGuard14(candidate);log('灵脉 · '+names(candidate.i)+' 接替 '+names(id)+' 自动驻守')}
+   }
+ }
+ for(let i of G.veinGuards14){let h=G.people[i];if(h.mode!=='灵脉驻守')placeGuard14(h)}
+ if(before.join(',')!==G.veinGuards14.join(','))save();
+}
 function veinGuardMenu14(){
-  G.veinGuards14??=[];
-  let living=G.people.filter(h=>riftEligible14(h)||G.veinGuards14.includes(h.i));
-  let rows=living.map(h=>{
-    let on=G.veinGuards14.includes(h.i);
-    return card('<div class=row><b>'+names(h.i)+' · '+stage(h)+'</b>'+btn(on?'撤离':'驻守','toggleVeinGuard14('+h.i+')',on)+'</div>');
-  }).join('');
-  panel('灵脉驻守 · 最多 4 人',card('<b>当前驻守：'+G.veinGuards14.length+' / 4 人</b>'+para('每名驻守弟子：灵脉成功率 +2% · 冷却 -5% · 产量 +6%。非战斗弟子与机关傀儡皆可提升宗门唯一灵石来源效率。'))+rows+group(btn('返回灵脉','veinMenu14()',true)));
+ reconcileGuards14();
+ let living=G.people.filter(canGuard14),rows=living.map(h=>{let on=veinGuardBusy14(h);return card('<div class=row><b>'+names(h.i)+' · '+stage(h)+' · '+h.mode+'</b>'+btn(on?'撤离':'驻守','toggleVeinGuard14('+h.i+')',on)+'</div>')}).join('');
+ panel('灵脉驻守 · 最多 4 人',card('<b>实际驻守 '+G.veinGuards14.length+' / 目标 '+G.veinGuardTarget14+' 人</b>'+para('新宗门默认1人驻守；自动采集开启时伤亡、闭关或失散会优先派低资质空闲弟子补位。驻守不出征、不同时生产，仍可获得年度修为。')+para('每人成功率 +2% · 冷却 -5% · 产量 +6%。自动补位优先保留3人历练；手动指定可突破该上限。'))+rows+group(btn('返回灵脉','veinMenu14()',true)));
 }
 function toggleVeinGuard14(i){
-  G.veinGuards14??=[];
-  let at=G.veinGuards14.indexOf(i);
-  if(at>=0)G.veinGuards14.splice(at,1);
-  else if(G.veinGuards14.length<4&&riftEligible14(G.people[i]))G.veinGuards14.push(i);
-  else return note('最多驻守 4 名弟子');
-  save(true);veinGuardMenu14();
+ reconcileGuards14();let h=G.people[i],at=G.veinGuards14.indexOf(i);
+ if(at>=0){G.veinGuards14.splice(at,1);G.veinGuardManual14=G.veinGuardManual14.filter(x=>x!==i);G.veinGuardTarget14=Math.max(0,G.veinGuardTarget14-1);lifeStart(h)}
+ else{if(G.veinGuards14.length>=4)return note('最多驻守 4 名弟子');if(!canGuard14(h))return note('该弟子正忙，不能驻守');G.veinGuards14.push(i);G.veinGuardManual14.push(i);G.veinGuardTarget14=Math.min(4,Math.max(G.veinGuardTarget14,G.veinGuards14.length));placeGuard14(h)}
+ save(true);veinGuardMenu14();
 }
 
 // 长周期傀儡制造系统（无傀儡术时耗费多年与寿元；造出的傀儡可驻守灵脉或护山）
@@ -3508,7 +3537,7 @@ function drawSectGate14(g){
 function toggleVeinAuto14(){G.veinAuto14=(G.veinAuto14===false);save(true);veinMenu14();note(G.veinAuto14?'已开启灵脉驻守自动采集':'已关闭自动采集，仅保留手动')}
 function autoMineTick14(){
   if(!G||G.veinAuto14===false)return;
-  let gv=(G.veinGuards14||[]).filter(id=>riftEligible14(G.people?.[id])).length;
+  let gv=(G.veinGuards14||[]).filter(id=>canGuard14(G.people?.[id])).length;
   let gp=(G.puppets14||[]).filter(p=>p.job==='vein').length;
   if(!gv&&!gp)return;
   syncStoneWallet14();
@@ -3535,38 +3564,22 @@ function autoMineTick14(){
   if(did)save();
 }
 function autoRecruit14(rounds=10,minGrade=3){
-  if(G.novices.length>=limitPeople())return note('弟子已满，请先提升宗门等级');
-  let done=0,got=[],stopReason='';
-  for(let r=0;r<rounds;r++){
-    if(G.novices.length>=limitPeople()){stopReason='名额已满';break}
-    if(r>0||!G.batch){
-      if(!pay(10,0)){stopReason='灵石不足（刷新需 10）';break}
-      G.batch=[birth(),birth(),birth()];
-    }
-    done++;
-    let bestIdx=-1,bestG=-1;
-    for(let i=0;i<G.batch.length;i++){
-      let b=G.batch[i]?.bio;
-      if(b&&b.grade>=minGrade&&b.grade>bestG){bestG=b.grade;bestIdx=i}
-    }
-    if(bestIdx>=0){
-      if((G.cash||0)<45){stopReason='发现天骄但灵石不足 45，已保留当前候选';break}
-      let candName=G.batch[bestIdx].bio.name,candGrade=gradesR[bestG];
-      hire(bestIdx);
-      got.push(candName+'（'+candGrade+'）');
-      if(minGrade>=4)break;
-    }
-  }
-  save(true);
-  if(got.length){
-    log('自动寻访 · '+done+' 轮召得：'+got.join('、'));
-    panel('自动寻访战果',card('<b>完成 '+done+' 轮 · 召得 '+got.length+' 人</b>'+para(got.join('、'))+(stopReason?para('结束原因：'+stopReason):''))+group(btn('返回寻访','recruit()',true)+btn('弟子名册','roster()')));
-  }else{
-    recruit();
-    note('自动寻访 '+done+' 轮未遇'+(minGrade>=4?'天灵根':'天骄')+(stopReason?'（'+stopReason+'）':''));
-  }
+ let required=minGrade>=4?2:1,cost=required===2?200:50,done=0,got=[],stopReason='';
+ for(let r=0;r<Math.min(20,rounds);r++){
+   if(G.novices.length>=limitPeople()){stopReason='名额已满';break}
+   if(G.cash<45){stopReason='灵石不足 45，保留候选';break}
+   let candidates=(G.batch||[]).map((x,i)=>({i,t:geniusTier14(x.bio),sum:x.bio.bone+x.bio.mind})).filter(x=>x.t>=required).sort((a,b)=>b.t-a.t||b.sum-a.sum);
+   // 已经出现的合格候选不重复收取气运；每次新的定向寻访只使用原50/200气运机制。
+   if(!candidates.length){if(G.fortune19<cost){stopReason='气运不足 '+cost;break}seek19(cost);candidates=(G.batch||[]).map((x,i)=>({i,t:geniusTier14(x.bio),sum:x.bio.bone+x.bio.mind})).filter(x=>x.t>=required).sort((a,b)=>b.t-a.t||b.sum-a.sum)}
+   if(!candidates.length){stopReason='未得到合格候选';break}
+   let idx=candidates[0].i,b=G.batch[idx].bio,old=G.people.length;
+   hire(idx);if(G.people.length<=old){stopReason='纳徒失败';break}
+   done++;got.push(b.name+'（'+(geniusTier14(b)===2?'极品天骄':'天骄')+' · '+(b.bone+b.mind)+'）');
+ }
+ save(true);
+ if(got.length){log('自动纳徒 · '+got.join('、'));panel('自动寻访战果',card('<b>召得 '+done+' 人</b>'+para(got.join('、'))+para('定向寻访每次 '+cost+' 气运；纳徒另需 45 灵石。')+(stopReason?para('停止：'+stopReason):''))+group(btn('返回寻访','recruit()',true)+btn('弟子名册','roster()')))}
+ else{recruit();note(stopReason||'暂未寻得合格候选')}
 }
-
 // ==== 开局天赐灵宝（自动配给灵根品阶最高的角色，老存档亦仅补发一次） ====
 function grantStarterTreasure14(){
   if(!G||G.starterTreasure14||!G.people?.length)return;

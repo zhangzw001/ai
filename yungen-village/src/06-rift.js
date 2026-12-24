@@ -5,18 +5,18 @@ const riftZones14=[
  {name:'镇境兽巢',desc:'裂隙深处盘踞着镇境兽，裂界石在此出产。',drop:0,rate:14,pity:8,enemy:'镇境兽',baseLv:3,xp:60,insight:4,color:'#ffc46c'}
 ];
 function riftState14(){G.riftMap14??={zone:0,team:[],pity:[0,0,0],wins:[0,0,0],log:[]};let r=G.riftMap14;r.zone=Math.max(0,Math.min(2,r.zone||0));r.team??=[];r.pity??=[0,0,0];r.wins??=[0,0,0];r.log??=[];r.readyAt??=[0,0,0];return r}
-function riftEligible14(h){return !!h&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
+function riftEligible14(h){return !!h&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)&&!veinGuardBusy14(h)}
 function riftAlive14(){return G.people.filter(riftEligible14)}
 function resumeRift14(){riftActive14=false;$('riftWorld').hidden=true;document.body.classList.remove('rift-open');closePanel();save(true);home()}
 const riftCooldown14=[6,12,18];
 function riftEnemyStats14(team,zone){
- let z=riftZones14[zone],partyPower=team.reduce((n,h)=>n+Math.max(18,hitPower13(h)),0);
- let baseHp=[220,480,820][zone],baseAtk=[18,34,58][zone];
- let enemyHp=Math.round(baseHp+partyPower*[.55,.72,.92][zone]);
- let enemyAtk=Math.round(baseAtk+partyPower*[.035,.048,.064][zone]);
- let ratio=partyPower/Math.max(1,enemyHp);
- let tag=ratio>=.62?'轻松':ratio>=.38?'均衡':'险战';
- return {enemyHp,enemyAtk,enemyLv:z.baseLv,partyPower,tag};
+ let z=riftZones14[zone],u=unit13(z.baseLv);
+ // 固定境界曲线，完全不随玩家攻击力同步增长；高境界回低阶秘境可以碾压。
+ let enemyHp=Math.round(u*[360,520,680][zone]),enemyAtk=Math.round(u*[30,48,68][zone]);
+ let partyPower=team.reduce((n,h)=>n+(h.lv>=z.baseLv?Math.max(12,hitPower13(h)):0),0),rounds=partyPower?Math.ceil(enemyHp/partyPower):Infinity;
+ let effectiveLife=team.reduce((n,h)=>n+Math.max(0,h.hp),0),risk=(Math.max(0,rounds-1)*enemyAtk)/Math.max(1,effectiveLife);
+ let tag=rounds<=2?'轻松':rounds<=8&&risk<.65?'均衡':'险战';
+ return {enemyHp,enemyAtk,enemyLv:z.baseLv,partyPower,rounds,tag};
 }
 function openRiftMap14(){
  closePanel();let r=riftState14(),alivePeople=riftAlive14();
@@ -29,14 +29,14 @@ function riftLeave14(){ riftActive14=false;$('riftWorld').hidden=true;document.b
 function riftSetZone14(i){let r=riftState14();r.zone=Math.max(0,Math.min(2,i));renderRiftMap14()}
 function riftToggleHero14(i){let r=riftState14(),h=G.people[i];if(!riftEligible14(h))return note('该修士当前无法出战');let at=r.team.indexOf(i);if(at>=0)r.team.splice(at,1);else if(r.team.length<6)r.team.push(i);else return note('最多选择六名修士');save();renderRiftMap14()}
 function riftBestTeam14(){let r=riftState14(),alivePeople=riftAlive14();r.team=alivePeople.slice().sort((a,b)=>hitPower13(b)-hitPower13(a)||b.lv-a.lv).slice(0,Math.min(3,alivePeople.length)).map(h=>h.i);save();renderRiftMap14();note('已编入当前最强 '+r.team.length+' 人')}
-function riftHealTeam14(){let r=riftState14(),team=r.team.map(i=>G.people[i]).filter(riftEligible14);if(!team.length)return note('请先编入出战修士');if((G.herb||0)<3)return note('灵草不足 3 株');G.herb-=3;team.forEach(h=>patchHP13(h,Math.max(40,Math.round(hpmax(h)*.45))));save(true);renderRiftMap14();note('已耗 3 灵草整备出战队伍气血')}
+function riftHealTeam14(){let r=riftState14(),team=r.team.map(i=>G.people[i]).filter(riftEligible14);if(!team.length)return note('请先编入出战修士');if((G.herb||0)<3)return note('灵草不足 3 株');G.herb-=3;team.forEach(h=>h.hp=Math.min(hpmax(h),h.hp+Math.round(hpmax(h)*.45)));save(true);renderRiftMap14();note('已耗 3 灵草整备出战队伍气血')}
 function renderRiftMap14(){
  let r=riftState14(),z=riftZones14[r.zone],alivePeople=riftAlive14(),team=r.team.map(i=>G.people[i]).filter(riftEligible14);
  let st=team.length?riftEnemyStats14(team,r.zone):null;
  $('riftZones14').innerHTML=riftZones14.map((v,i)=>'<button class="'+(i===r.zone?'on':'')+'" onclick="riftSetZone14('+i+')">'+v.name+'<small style="display:block;opacity:.8">'+v.enemy+' · '+realm[v.baseLv]+' · 掉率 '+v.rate+'% · 保底'+v.pity+'</small></button>').join('');
  $('riftRoster14').innerHTML=alivePeople.map(h=>'<button class="'+(r.team.includes(h.i)?'on':'')+'" onclick="riftToggleHero14('+h.i+')">'+(r.team.includes(h.i)?'✓ ':'＋ ')+names(h.i)+'<small style="display:block">'+stage(h)+' · 血'+Math.round(h.hp/Math.max(1,hpmax(h))*100)+'%</small></button>').join('')||'<p>暂无可出战修士</p>';
  $('riftInfo14').innerHTML=['裂界石','空痕砂','妖王髓'].map((n,i)=>'<article><b>'+n+'</b><br>'+G.pieces[i]+' / '+counts14[i]+'</article>').join('')+'<article><b>太虚晶</b><br>'+(G.voidCrystal14||0)+' 枚</article>';
- $('riftCaption14').textContent=z.name+' · '+z.desc+' 已胜 '+(r.wins[r.zone]||0)+' 场 · 保底 '+(r.pity[r.zone]||0)+'/'+z.pity+(st?' · 难度：'+st.tag:'');
+ $('riftCaption14').textContent=z.name+' · '+z.desc+' 已胜 '+(r.wins[r.zone]||0)+' 场 · 保底 '+(r.pity[r.zone]||0)+'/'+z.pity+(st?' · 难度：'+st.tag+' · 妖兽血 '+pretty13(st.enemyHp)+' · 预计 '+(Number.isFinite(st.rounds)?st.rounds:'不可')+' 回合':'');
  $('riftMeta14').textContent='出战 '+team.length+'/6 · 灵草 '+(G.herb||0)+' · 宗门已暂停 · '+(r.readyAt[r.zone]>G.time?'需回宗恢复 '+Math.ceil(r.readyAt[r.zone]-G.time)+' 秒':'本区域可探索');
  $('riftLog14').innerHTML=(r.log.slice(-5).reverse().map(x=>'• '+x).join('<br>')||'地图已开启。首通必得 1 份对应材料，后续按概率与保底结算。每次挑战后需回宗等待妖兽刷新；重伤弟子需静养。');drawRiftMap14();
 }
@@ -59,7 +59,7 @@ function riftChallenge14(){
  if(!team.some(h=>h.lv>=z.baseLv))return note('至少需一名同境界修士坐镇，低阶弟子不可越大境界挑战');
  r.readyAt[r.zone]=G.time+riftCooldown14[r.zone];
  let st=riftEnemyStats14(team,r.zone),hp=team.map(h=>Math.max(1,h.hp)),mob=st.enemyHp,round=0;
- while(mob>0&&hp.some(v=>v>0)&&round<16){round++;let dmg=team.reduce((n,h,j)=>n+(hp[j]>0?Math.max(12,hitPower13(h))*(h.lv<st.enemyLv?0:1):0),0);mob-=dmg;if(mob<=0)break;let target=hp.map((v,j)=>({v,j})).filter(a=>a.v>0).sort((a,b)=>a.v-b.v)[0];if(target){let h=team[target.j],mit=Math.max(0,guardOf(h));hp[target.j]=Math.max(0,hp[target.j]-Math.max(2,Math.round(st.enemyAtk-mit*.35)))}}
+ while(mob>0&&hp.some(v=>v>0)&&round<16){round++;let dmg=team.reduce((n,h,j)=>n+(hp[j]>0?Math.max(12,hitPower13(h))*(h.lv<st.enemyLv?0:1):0),0);mob-=dmg;if(mob<=0)break;let target=hp.map((v,j)=>({v,j})).filter(a=>a.v>0).sort((a,b)=>a.v/hpmax(team[a.j])-b.v/hpmax(team[b.j]))[0];if(target){let h=team[target.j],mit=Math.min(.35,Math.max(0,guardOf(h))*.006);hp[target.j]=Math.max(0,hp[target.j]-Math.max(2,Math.round(st.enemyAtk*(1-mit))))}}
  let won=mob<=0;
  team.forEach((h,j)=>{h.hp=Math.max(1,Math.min(hpmax(h),hp[j]));if(hp[j]<=0){G.queue=G.queue.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.restUntil=G.time+6*(2+r.zone*3);h.mode='养伤';h.hp=1;}});
  if(!won){let msg='遭遇 '+z.enemy+'（'+st.tag+'），鏖战 '+round+' 回合后退回；建议补满人数、使用回春整队或突破境界后再战。';r.log.push(msg);r.log=r.log.slice(-12);save(true);renderRiftMap14();note('挑战未胜，重伤弟子须回宗静养，材料保留');return}

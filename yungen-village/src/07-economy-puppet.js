@@ -12,22 +12,39 @@ function canSubStone14(req){syncStoneWallet14();return (G.stoneWallet14?.[req.gr
 function takeSubStone14(req){if(!canSubStone14(req))return false;G.stoneWallet14[req.grade]-=req.qty;G.cash=G.stoneWallet14.reduce((n,q,i)=>n+Math.max(0,q||0)*stoneValues14[i],0);syncStoneWallet14();return true}
 
 // 非战斗弟子驻守灵脉（加速冷却、提升成功率与产量，仍保持灵脉采集为唯一灵石来源）
+function veinGuardBusy14(h){return !!h&&(G.veinGuards14||[]).includes(h.i)}
+function canGuard14(h){return !!h&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
+function placeGuard14(h){G.queue=G.queue.filter(i=>i!==h.i);G.focus=G.focus.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.mode='灵脉驻守';}
+function guardAutoQuota14(){return Math.max(0,Math.min(G.veinGuardTarget14||0,Math.max(1,G.people.filter(h=>!h.fallen).length-3)))}
+function reconcileGuards14(){
+ G.veinGuards14??=[];
+ G.veinGuardTarget14??=Math.min(4,G.veinGuards14.length||(G.veinAuto14===false?0:1));
+ let target=guardAutoQuota14(),before=G.veinGuards14.slice();G.veinGuardManual14??=before.slice();
+ G.veinGuards14=[...new Set(before)].filter(i=>canGuard14(G.people[i])).slice(0,4);G.veinGuardManual14=G.veinGuardManual14.filter(i=>G.veinGuards14.includes(i));
+ for(let i of before)if(!G.veinGuards14.includes(i)){let h=G.people[i];if(h&&!h.fallen&&h.mode==='灵脉驻守')lifeStart(h)}
+ if(G.veinAuto14!==false&&G.veinGuards14.length<target){
+   let pool=G.people.filter(h=>canGuard14(h)&&!veinGuardBusy14(h)&&!G.focus.includes(h.i)).sort((a,b)=>a.bio.grade-b.bio.grade||(a.bio.bone+a.bio.mind)-(b.bio.bone+b.bio.mind)||a.lv-b.lv||remaining(b)-remaining(a));
+   for(let h of pool){if(G.veinGuards14.length>=target)break;G.veinGuards14.push(h.i);placeGuard14(h);log('灵脉 · '+names(h.i)+' 自动补任驻守')}
+ }
+ // 临时顶岗的天骄在低资质空闲弟子归队后自动换岗；玩家手动指定者不动。
+ if(G.veinAuto14!==false){let auto=G.veinGuards14.filter(i=>!G.veinGuardManual14.includes(i)).sort((a,b)=>G.people[b].bio.grade-G.people[a].bio.grade);
+   for(let id of auto){let old=G.people[id],candidate=G.people.filter(h=>canGuard14(h)&&!veinGuardBusy14(h)&&!G.focus.includes(h.i)&&h.bio.grade<old.bio.grade).sort((a,b)=>a.bio.grade-b.bio.grade||remaining(b)-remaining(a))[0];
+     if(candidate){G.veinGuards14=G.veinGuards14.map(i=>i===id?candidate.i:i);lifeStart(old);placeGuard14(candidate);log('灵脉 · '+names(candidate.i)+' 接替 '+names(id)+' 自动驻守')}
+   }
+ }
+ for(let i of G.veinGuards14){let h=G.people[i];if(h.mode!=='灵脉驻守')placeGuard14(h)}
+ if(before.join(',')!==G.veinGuards14.join(','))save();
+}
 function veinGuardMenu14(){
-  G.veinGuards14??=[];
-  let living=G.people.filter(h=>riftEligible14(h)||G.veinGuards14.includes(h.i));
-  let rows=living.map(h=>{
-    let on=G.veinGuards14.includes(h.i);
-    return card('<div class=row><b>'+names(h.i)+' · '+stage(h)+'</b>'+btn(on?'撤离':'驻守','toggleVeinGuard14('+h.i+')',on)+'</div>');
-  }).join('');
-  panel('灵脉驻守 · 最多 4 人',card('<b>当前驻守：'+G.veinGuards14.length+' / 4 人</b>'+para('每名驻守弟子：灵脉成功率 +2% · 冷却 -5% · 产量 +6%。非战斗弟子与机关傀儡皆可提升宗门唯一灵石来源效率。'))+rows+group(btn('返回灵脉','veinMenu14()',true)));
+ reconcileGuards14();
+ let living=G.people.filter(canGuard14),rows=living.map(h=>{let on=veinGuardBusy14(h);return card('<div class=row><b>'+names(h.i)+' · '+stage(h)+' · '+h.mode+'</b>'+btn(on?'撤离':'驻守','toggleVeinGuard14('+h.i+')',on)+'</div>')}).join('');
+ panel('灵脉驻守 · 最多 4 人',card('<b>实际驻守 '+G.veinGuards14.length+' / 目标 '+G.veinGuardTarget14+' 人</b>'+para('新宗门默认1人驻守；自动采集开启时伤亡、闭关或失散会优先派低资质空闲弟子补位。驻守不出征、不同时生产，仍可获得年度修为。')+para('每人成功率 +2% · 冷却 -5% · 产量 +6%。自动补位优先保留3人历练；手动指定可突破该上限。'))+rows+group(btn('返回灵脉','veinMenu14()',true)));
 }
 function toggleVeinGuard14(i){
-  G.veinGuards14??=[];
-  let at=G.veinGuards14.indexOf(i);
-  if(at>=0)G.veinGuards14.splice(at,1);
-  else if(G.veinGuards14.length<4&&riftEligible14(G.people[i]))G.veinGuards14.push(i);
-  else return note('最多驻守 4 名弟子');
-  save(true);veinGuardMenu14();
+ reconcileGuards14();let h=G.people[i],at=G.veinGuards14.indexOf(i);
+ if(at>=0){G.veinGuards14.splice(at,1);G.veinGuardManual14=G.veinGuardManual14.filter(x=>x!==i);G.veinGuardTarget14=Math.max(0,G.veinGuardTarget14-1);lifeStart(h)}
+ else{if(G.veinGuards14.length>=4)return note('最多驻守 4 名弟子');if(!canGuard14(h))return note('该弟子正忙，不能驻守');G.veinGuards14.push(i);G.veinGuardManual14.push(i);G.veinGuardTarget14=Math.min(4,Math.max(G.veinGuardTarget14,G.veinGuards14.length));placeGuard14(h)}
+ save(true);veinGuardMenu14();
 }
 
 // 长周期傀儡制造系统（无傀儡术时耗费多年与寿元；造出的傀儡可驻守灵脉或护山）
