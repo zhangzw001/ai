@@ -7,7 +7,7 @@ populate();awakenWorld();startStory();grantStarterTreasure14();initRoam();syncTo
 }
 const key='yun_deep19'
 // 保存主键保持兼容；每次写入前核对读取过的主档，避免旧标签覆盖新进度。
-let saveTimer14=0,saveWarn14=false,saveBoot14=true,saveConflict14=false,saveBaseline14=null,saveLast14=0,backupLast14=0;
+let saveTimer14=0,saveWarn14=false,saveBoot14=true,saveConflict14=false,saveBaseline14=null,saveLast14=0,backupLast14=0,skipRecoveryBackup14=false;
 function checkSaveConflict14(){
  if(saveBoot14||saveConflict14)return saveConflict14;
  try{if(localStorage.getItem(key)!==saveBaseline14){saveConflict14=true;paused=true;note('另一页面已更新此存档，本页暂停且停止写入；请导出本页或重新加载')}}catch{}
@@ -20,29 +20,29 @@ function backupSave14(raw,force=false){
  if(old)localStorage.setItem(key+'_backup2',old);
  localStorage.setItem(key+'_backup1',raw);backupLast14=Date.now()
 }
-function flushSave14(){
+function flushSave14(){if(patrolContext23!==null){patrolSave23=true;return}
  if(saveTimer14){clearTimeout(saveTimer14);saveTimer14=0}
  if(saveBoot14||checkSaveConflict14())return;
- try{syncStoneWallet14();let next=JSON.stringify(G);if(next!==saveBaseline14){try{backupSave14(saveBaseline14)}catch{};localStorage.setItem(key,next);saveBaseline14=next}saveLast14=Date.now();saveWarn14=false}
+ try{syncStoneWallet14();let next=JSON.stringify(G);if(next!==saveBaseline14){if(!skipRecoveryBackup14){try{backupSave14(saveBaseline14)}catch{}};localStorage.setItem(key,next);saveBaseline14=next;if(skipRecoveryBackup14){backupLast14=Date.now();skipRecoveryBackup14=false}}saveLast14=Date.now();saveWarn14=false}
  catch{if(!saveWarn14){saveWarn14=true;try{note('存档空间不足或未开放，进度暂未落盘；请导出存档')}catch{}}}
 }
-function save(now){if(saveBoot14||saveConflict14)return;if(now){flushSave14();return}if(!saveTimer14)saveTimer14=setTimeout(flushSave14,600)}
+function save(now){if(patrolContext23!==null){patrolSave23=true;return}if(saveBoot14||saveConflict14)return;if(now){flushSave14();return}if(!saveTimer14)saveTimer14=setTimeout(flushSave14,600)}
 function canTakeTask14(h,kind='normal'){
  return !!h&&!h.fallen&&!h.deep19&&!h.pillJob22&&!h.rolling&&!injured(h)&&h.hp>0&&!puppetBusy14(h)&&!veinGuardBusy14(h)&&h.line==null&&h.mode!=='返村'&&h.mode!=='做工'&&h.mode!=='炼丹备药'&&(kind==='bind'||!h.bindPending13)
 }
 function waitBind14(h){if(!h.bindPending13||!canTakeTask14(h,'bind'))return false;h.mode='等待结契';h.path=[];h.pending=null;h.timer=1;G.queue=G.queue.filter(i=>i!==h.i);return true}
 
-function log(s){G.log.unshift([Math.floor(G.time),s]);G.log.length=Math.min(G.log.length,60)}
-function note(s){clearTimeout(flashTimer);$('note').textContent=s;$('note').hidden=false;flashTimer=setTimeout(()=>$('note').hidden=true,1800)}
-function effect(h,s,f=cream){particles.push({x:h.x,y:h.y-33,s,f,age:0})}
+function log(s){if(patrolContext23!==null)s=planes[patrolContext23]+" · "+s;G.log.unshift([Math.floor(G.time),s]);G.log.length=Math.min(G.log.length,60)}
+function note(s){if(patrolContext23!==null)return;clearTimeout(flashTimer);$('note').textContent=s;$('note').hidden=false;flashTimer=setTimeout(()=>$('note').hidden=true,1800)}
+function effect(h,s,f=cream){if(patrolContext23!==null)return;particles.push({x:h.x,y:h.y-33,s,f,age:0})}
 function animate(h,a,duration){h.action=a;h.anim=duration;h.duration=duration}
 function route(h,mode,path){h.mode=mode;h.path=path;h.timer=0;h.anim=0;h.action=0}
 function road(h,x,y){return [[x,y]]}
 function gather(h){let x=30+(Math.floor(h.i/3)%6)*60,y=[130,210,290][h.i%3];route(h,'归位',road(h,x,y))}
-function ready(h){if(waitBind14(h))return;if((h.world||0)<plane())return lifeStart(h);if(h.fallen||h.deep19||puppetBusy14(h)||veinGuardBusy14(h))return;if(G.opts.storm&&(!G.safeStorm||h.lv<2)&&trialReady(h)&&h.line==null)return rollTrial(h);h.since=G.time;h.mode='候队';if(!G.queue.includes(h.i))G.queue.push(h.i);h.timer=3;h.dir=0}
+function ready(h){if(waitBind14(h))return;if((h.world||0)!==plane()||cap11(h)<wildBounds20()[0])return lifeStart(h);if(h.fallen||h.deep19||puppetBusy14(h)||veinGuardBusy14(h))return;if(G.opts.storm&&(!G.safeStorm||h.lv<2)&&trialReady(h)&&h.line==null)return rollTrial(h);h.since=G.time;h.mode='候队';if(!G.queue.includes(h.i))G.queue.push(h.i);h.timer=3;h.dir=0}
 function dispatch(){
 if(G.travel!=null||!G.auto||F.team.length||G.queue.length<3||F.wait>0)return
-F.team=pickTeam();if(!F.team.length)return;if(!F.team.some(i=>cap11(G.people[i])>=wildBounds20()[0])){for(let i of F.team)lifeStart(G.people[i]);F.team=[];F.wait=2;return}order();takeHerd(F);F.wantForm20=formWanted20(F);F.form20=0;F.formPrepared20=false;F.phase='集结';F.team.forEach((id,j)=>{let h=G.people[id];h.line=F.id;h.slot=j;h.strike=0;h.burn15=0;h.rescue=false;h.pending=null;route(h,'集结',road(h,151+j*29,290))})
+F.team=pickTeam();if(!F.team.length)return;if(!F.team.every(i=>cap11(G.people[i])>=wildBounds20()[0])){for(let i of F.team)lifeStart(G.people[i]);F.team=[];F.wait=2;return}order();takeHerd(F);F.wantForm20=formWanted20(F);F.form20=0;F.formPrepared20=false;F.phase='集结';F.team.forEach((id,j)=>{let h=G.people[id];h.line=F.id;h.slot=j;h.strike=0;h.burn15=0;h.rescue=false;h.pending=null;route(h,'集结',road(h,151+j*29,290))})
 log(F.team.map(names).join('、')+' 结队')
 }
 function visit(h,b){h.job=b;let pos=door(b,h);route(h,"赶路",road(h,...pos))}
@@ -122,7 +122,7 @@ function tick(dt){
 let old=G.time;economy(dt);G.time+=dt;daily();worldTick(dt);roam(dt);walk16(dt)
 if(Math.floor(old/14)!=Math.floor(G.time/14))G.herb+=G.lv[5]+G.qi[1];if(Math.floor(old)!=Math.floor(G.time)){reconcileGuards14();processBinds13();autoMineTick14()}
 for(let h of G.people){
-if(h.fallen)continue;breathe15(h,dt);if(h.deep19||puppetBusy14(h))continue;if(h.rolling){h.anim=Math.max(0,h.rolling.end-G.time);if(G.time>=h.rolling.end)resolveStorm(h);continue}if(h.restUntil){if(!injured(h))healStorm(h);else if(h.riftRecovery14)h.hp=1;continue}if(veinGuardBusy14(h))continue;h.anim=Math.max(0,h.anim-dt)
+if(h.fallen)continue;breathe15(h,dt);if(h.deep19||puppetBusy14(h))continue;if(h.rolling){h.anim=Math.max(0,h.rolling.end-G.time);if(G.time>=h.rolling.end)resolveStorm(h);continue}if(h.restUntil){if(!injured(h))healStorm(h);else if(h.riftRecovery14)h.hp=1;continue}if(veinGuardBusy14(h)||remotePatrolBusy23(h))continue;if(patrolWorld23(h)!==plane()&&remoteIdle23(h,dt))continue;h.anim=Math.max(0,h.anim-dt)
 if(h.delay>0){h.delay-=dt;continue}
 if(h.path.length){let [x,y]=h.path[0],dx=x-h.x,dy=y-h.y,l=Math.hypot(dx,dy),v=dt*(wingsOf(h)>=0?1.12:1)*(h.feat==5?1.25:1)*(h.mount==-3?2.75:h.mount!=null?1.65:1)*(h.mode=="出村"&&h.y>=350||h.mode=="返村"&&h.y>350?59+15*(h.line??h.lastLine??0):82)
 if(blink(h,x,y)||l<=v){h.x=x;h.y=y;h.path.shift();if(!h.path.length)arrive(h)}
@@ -133,7 +133,7 @@ F.phase='出村';F.team.forEach((id,j)=>{let h=G.people[id];h.delay=(2-j)*.57;ro
 if(F.phase=='出村'&&F.team.every(i=>G.people[i].mode=='列阵'))spawn()
 if(F.phase=="交战"){F.charge=Math.min(100,F.charge+dt*15);tickFormation20(F);bossTick(dt);petTick(dt);fight(dt)}
 if(F.phase=='回程'&&F.wait<=0)F.phase='待命'
-}aidTick(dt);converge(dt);circle(dt);legacyDuel15(dt);ageTick(dt);autoCare(dt);sendAll();particles=particles.filter(p=>(p.age+=dt)<1.05)
+}aidTick(dt);converge(dt);circle(dt);legacyDuel15(dt);ageTick(dt);autoCare(dt);tickRemotePatrol23(dt);sendAll();particles=particles.filter(p=>(p.age+=dt)<1.05)
 }
 
 function label(s,x,y,size=10,f=cream,bg='#112824d9'){
@@ -216,7 +216,7 @@ ground()
 if(spar15?.rift17){F=G.fronts[0];scene15();c.restore();return}
 wildArt();if(!plane()&&!spar15)draw16();for(let f of G.fronts.slice(0,capacity())){F=f;fieldDraw()}
 F=G.fronts[0]
-for(let h of G.people.slice().sort((a,b)=>a.y-b.y))if(!h.fallen){F=G.fronts[h.line??0];if(spar15?.pair.some(v=>v.i===h.i))continue;echo(h);c.save();if(h.y<340)shrink();fighter(h);c.restore()}
+for(let h of G.people.slice().sort((a,b)=>a.y-b.y))if(!h.fallen&&patrolWorld23(h)===plane()&&!remotePatrolBusy23(h)){F=G.fronts[h.line??0];if(spar15?.pair.some(v=>v.i===h.i))continue;echo(h);c.save();if(h.y<340)shrink();fighter(h);c.restore()}
 F=G.fronts[0];aidArt();liveHud();feed();if(spar15)scene15();else localDuel15()
 for(let p of particles){c.save();if(p.y<315)shrink();label(p.s,p.x,p.y-p.age*21,11,p.f,null);c.restore()}
 c.restore()
@@ -239,15 +239,15 @@ $('brand').textContent=G.sect;$('brand').style.fontSize=G.sect.length>4?'14px':'
 }
 function door(b,h){let [x,y]=peaks17[peak17(h)];return [x+roll(129)-64,y+roll(49)-19]}
 function pickTeam(){
-G.queue=[...new Set(G.queue)].filter(i=>{let h=G.people[i];return (h?.world||0)>=plane()&&canTakeTask14(h)&&h.mode==='候队'});
-let fixed=G.focus.length==3&&G.focus.every(i=>(G.people[i]?.world||0)>=plane()&&!G.people[i]?.pillJob22&&!G.people[i]?.bindPending13&&!puppetBusy14(G.people[i])&&!veinGuardBusy14(G.people[i])&&!G.people[i].fallen&&!G.people[i].deep19&&!injured(G.people[i])&&!G.people[i].rolling&&G.people[i].life.policy!==1),ready=fixed&&G.focus.every(i=>G.queue.includes(i))
+G.queue=[...new Set(G.queue)].filter(i=>{let h=G.people[i];return (h?.world||0)===plane()&&canTakeTask14(h)&&cap11(h)>=wildBounds20()[0]&&h.mode==='候队'});
+let fixed=G.focus.length==3&&G.focus.every(i=>(G.people[i]?.world||0)===plane()&&cap11(G.people[i])>=wildBounds20()[0]&&!G.people[i]?.pillJob22&&!G.people[i]?.bindPending13&&!puppetBusy14(G.people[i])&&!veinGuardBusy14(G.people[i])&&!G.people[i].fallen&&!G.people[i].deep19&&!injured(G.people[i])&&!G.people[i].rolling&&G.people[i].life.policy!==1),ready=fixed&&G.focus.every(i=>G.queue.includes(i))
 let ids=ready?[...G.focus]:G.queue.filter(i=>!fixed||!G.focus.includes(i)).slice(0,3)
 if(ids.length<3)return []
 if(!ready){let pool=G.queue.filter(i=>!fixed||!G.focus.includes(i)),j=peak17(G.people[pool[0]]);ids=pool.sort((a,b)=>Number(peak17(G.people[b])===j)-Number(peak17(G.people[a])===j)).slice(0,3)}
 G.queue=G.queue.filter(i=>!ids.includes(i));return ids}
 function power(h){return sectBuff13(h,0)+spiritPower(h)+G.tech[0]*2+G.grade+G.relic[0]*2+(G.staff[0]==h.i?4:0)+Math.min(5,Math.floor((h.merit||0)/90))+(formationAtk20(h))}
 function dutyReady14(h){return canTakeTask14(h)}
-function localDuty14(h){return dutyReady14(h)&&(h.world||0)>=plane()}
+function localDuty14(h){return dutyReady14(h)&&(h.world||0)===plane()}
 function mentor14(h,old){let good=v=>v!==h&&localDuty14(v)&&(v.world||0)===(h.world||0)&&step11(v)>step11(h)&&G.novices.filter((p,j)=>p.teacher===v.i&&G.people[j+6]!==h&&!G.people[j+6]?.fallen&&step11(G.people[j+6])<step11(v)).length<3;let a=G.people[old];if(good(a))return a;return G.people.filter(good).sort((a,b)=>step11(b)-step11(a)||a.i-b.i)[0]}
 function economy(dt){G.cycle+=dt;if(G.cycle<12)return;G.cycle-=12
 G.scroll+=G.lv[6]+G.lv[7]+(G.zone==2?4:0);G.herb+=G.zone==0?2:0
@@ -257,7 +257,7 @@ if(p.job==0)G.scroll+=n;if(p.job==2)G.herb+=n}}
 function victory(){town().wins++;wildBook14(F);let q=rankPlan14(G.grade+1);if(q&&G.zone===q.zone&&F.enemyRank>=q.support){G.rankWins14??=[Math.max(0,town().wins-1),rankBossWins14(town()),0];G.rankWins14[0]++;if(F.type===2)G.rankWins14[1]++}if(F.type==2){town().bossWins14=(town().bossWins14??(town().boss?1:0))+1;town().boss=true;}G.fame+=5+G.zone*3;G.scroll+=5+G.zone*3;
 if(F.type==2){G.fame+=12;G.choice.push(G.zone);note(bossName(F)+'已退 · 领取秘宝');log('首领掉落秘宝，点底部提示选择')}}
 function travel(i){clearFronts();G.zone=i;resetWild();G.travel=null;G.queue=[];F.team=[];F.phase='待命';F.mob=[];F.wait=.5;particles=[];syncTown()
-G.people.forEach((h,j)=>{if(h.fallen||h.pillJob22||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;h.x=54+84*(j%4);h.y=j<3?290:210;h.line=null;h.delay=h.anim=0;h.path=[];h.hp=Math.min(hpmax(h),h.hp);h.mode='闲逛';h.timer=.4+j*.25;if(j<6&&h.life.policy!=1&&G.auto)ready(h)})
+G.people.forEach((h,j)=>{if(h.fallen||remotePatrolBusy23(h)||h.pillJob22||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;h.x=54+84*(j%4);h.y=j<3?290:210;h.line=null;h.delay=h.anim=0;h.path=[];h.hp=Math.min(hpmax(h),h.hp);h.mode='闲逛';h.timer=.4+j*.25;if(j<6&&h.life.policy!=1&&G.auto)ready(h)})
 log('抵达'+lands[i]+'，各堂开始运作');save();note('抵达'+lands[i])}
 function unlocked(i){return i==0||(G.towns[i-1].wins>=3&&G.towns[i-1].boss)}
 function go(i){if(!unlocked(i))return note('先击退上一境首领');closePanel();if(i==G.zone){G.travel=null;note('留守本境')}else if(active()){G.travel=i;note('全队归来后前往'+lands[i])}else travel(i);save();draw()}
@@ -624,37 +624,65 @@ function tameMenu(){return card('<b>随行队伍</b>'+group(G.fronts.slice(0,cap
 function bond(j){let p=G.pets[j];if(!p||p.trust>=5)return;if(!pay(0,3))return;p.trust=(p.trust||0)+1;summon(j);note(familiars[j]+' 默契 '+p.trust+' · 随行'+titles[G.petLine]+'队')}
 function petControls(j){let p=G.pets[j];if(!p)return '';return group((p.trust?btn(G.bonds.includes(j)?titles[G.bonds.indexOf(j)]+'随行':'随行','summon('+j+')',G.bonds[G.petLine]==j):'')+(p.trust>=5?'默契已满':btn((p.trust?'驯养 '+p.trust+'/5':'驯服')+' · 3 草','bond('+j+')',!p.trust)))}
 
+// The tournament uses registered combat mirrors, independent of active patrols and production.
+let cupWorld14=null,cupDraft14=null,cupFastForward14=false;
+function persistCup14(force=false){if(!cupFastForward14)save(force)}
+function cupEligible14(h,p=plane()){return !!h&&!h.fallen&&h.hp>0&&!injured(h)&&!h.deep19&&!h.rolling&&(h.world||0)===p&&h.lv>=[0,4,8][p]}
+function cupAvailable14(p){return G.people.filter(h=>cupEligible14(h,p))}
+function cupSetWorld14(p){if(!Number.isInteger(p)||p<0||p>G.open||G.cup)return;cupWorld14=p;cupDraft14=null;tourney()}
+function cupToggle14(i){let p=cupWorld14??plane();if(G.cup||!cupEligible14(G.people[i],p))return;cupDraft14??=[];if(cupDraft14.includes(i))cupDraft14=cupDraft14.filter(v=>v!==i);else if(cupDraft14.length<8)cupDraft14.push(i);else return note('每届最多八人');tourney()}
+function cupSnapshot14(i){let h=G.people[i],u=stats15(h);return {...structuredClone(u),i,name:names(i),gen:lifeGen14(h),lv:h.lv,rank:step11(h),cap:cap11(h),hp:hpmax(h),max:hpmax(h),mp:u.maxMp,sp:u.maxSp,atk:force13(h,24+h.lv*5+power(h)),cupSoul14:[made13(h,1),made13(h,2)]}}
 function tourney(){
-let q=G.cup
-if(!q)return panel('宗门大比',card('<b>论剑台 · 第 '+(G.cups+1)+' 届</b>'+para('随机抽取至多八人，单败淘汰。每场重新计算气血，境界、主修和法器影响胜负，轮空者晋级。比试期间村庄暂停，使用独立法力池，不扣本人气血、法力与符箓。')+para('冠军为宗门赢得三枚灵髓并永久提升 1 攻击，最多叠加 5 次。宗门获得 10 参悟和 20 声望。')+btn('开赛 · 40 灵石','startCup()',true))+G.legend.map(n=>para(n)).join(''))
-panel('宗门大比 · '+(q.done?'魁首诞生':q.ids.length>4?'首轮':q.ids.length>2?'半决赛':'决赛'),'<canvas id=cup width=680 height=386></canvas><div id=duel></div>'+group(q.done?btn('收下奖励','prize()',true):btn('加速演武','cupFast()')+btn('结算本届','quickCup()'))+'<div id=matchlog></div>');modal='cup';showCup(0)}
-function cupFast(){G.cup.fast=!G.cup.fast;note(G.cup.fast?'三倍演武':'正常速度')}
-function startCup(){if(G.people.filter(h=>!h.fallen&&!(injured(h)||h.deep19)&&!h.rolling).length<2)return note('至少需两名在世修士');if(G.cup||!pay(40,0))return;let ids=G.people.filter(h=>!h.fallen&&!(injured(h)||h.deep19)&&!h.rolling).map(h=>h.i);for(let i=ids.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
-G.cup={ids:ids.slice(0,8),next:[],log:[],index:0};match();save();tourney()}
-function match(){let q=G.cup;if(q.index>=q.ids.length-1){
-if(q.index<q.ids.length)q.next.push(q.ids[q.index])
-q.ids=q.next;q.next=[];q.index=0
-if(q.ids.length==1){q.done=true;return}}
-q.duo=q.ids.slice(q.index,q.index+2).map(i=>{let h=G.people[i];return {...stats15(h),i,hp:hpmax(h),max:hpmax(h),atk:15+h.lv*3+gear(h,0)+power(h)+mastery(h)*2+(setOf(h)>=0?6:0)}});q.index+=2;q.turn=Math.random()<.5?0:1;q.timer=0;q.hits=0;q.struck=false;q.delay=0}
+ let q=G.cup;
+ if(!q){
+  let p=cupWorld14??plane();if(p>G.open)p=plane();cupWorld14=p;let list=cupAvailable14(p);
+  cupDraft14=(cupDraft14??list.slice().sort((a,b)=>step11(b)-step11(a)||a.i-b.i).slice(0,8).map(h=>h.i)).filter(i=>list.some(h=>h.i===i));
+  syncStoneWallet14();let ready=cupDraft14.length>=2&&(G.stoneWallet14[0]||0)>=40;
+  return panel('宗门大比',card('<b>论剑台 · 第 '+(G.cups+1)+' 届</b>'+para('开山即可参加。选择同一界域2–8人，单败淘汰、轮空晋级。报名取境界、功法和储物袋的独立镜像，历练与生产中的健康弟子可报名，不打断原任务。')+group(planes.slice(0,G.open+1).map((n,i)=>btn(n,'cupSetWorld14('+i+')',p===i)).join(''))+para('已报名 '+cupDraft14.length+' / 8 · 本界合格 '+list.length+' 人 · 初品灵石 '+(G.stoneWallet14[0]||0)+'/40')+(list.length<2?para('至少两名本界健康修士；灵界须化神以上、仙界须渡劫以上。'):'')+list.map(h=>group(btn((cupDraft14.includes(h.i)?'✓ ':'＋ ')+names(h.i)+' · '+stage(h)+' · '+h.mode,'cupToggle14('+h.i+')',cupDraft14.includes(h.i)))).join('')+para('冠军永久攻击+1（最多5次），宗门得3灵髓、10参悟、20声望；每个大境界首冠另得同境功法。')+(ready?btn('确认报名并开赛 · 40 初品灵石','startCup()',true):para('报名未齐或灵石不足。')+((G.stoneWallet14[0]||0)<40?btn('前往灵脉采集','veinMenu14()',true):'')))+G.legend.map(n=>para(n)).join(''));
+ }
+ panel('宗门大比 · '+(q.done?'魁首诞生':q.ids.length>4?'首轮':q.ids.length>2?'半决赛':'决赛'),'<canvas id=cup width=680 height=386></canvas><div id=duel></div>'+group(q.done?btn('收下奖励','prize()',true):btn('加速演武','cupFast()')+btn('结算本届','quickCup()')+btn('暂停本届 · 返回宗门','save(true);closePanel()'))+'<div id=matchlog></div>');modal='cup';showCup(0)
+}
+function cupFast(){if(!G.cup||G.cup.done)return;G.cup.fast=!G.cup.fast;save(true);note(G.cup.fast?'三倍演武':'正常速度')}
+function startCup(){
+ if(G.cup)return tourney();if(spar15||riftActive14)return note('先结束当前斗法或秘境');
+ let p=cupWorld14??plane(),ids=[...new Set(cupDraft14??cupAvailable14(p).slice(0,8).map(h=>h.i))].filter(i=>cupEligible14(G.people[i],p));
+ if(p>G.open||ids.length<2||ids.length>8)return note('至少两名本界合格修士');if(!pay(40,0))return;
+ let entrants=Object.fromEntries(ids.map(i=>[i,cupSnapshot14(i)]));for(let i=ids.length-1;i>0;i--){let j=roll(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+ G.cup={world:p,ids,next:[],log:[],index:0,entrants};match();save(true);tourney()
+}
+function match(){let q=G.cup;if(!q||q.done)return;
+ if(q.index>=q.ids.length-1){if(q.index<q.ids.length)q.next.push(q.ids[q.index]);q.ids=q.next;q.next=[];q.index=0;if(q.ids.length===1){q.done=true;persistCup14(true);return}}
+ q.entrants??={};q.duo=q.ids.slice(q.index,q.index+2).map(i=>structuredClone(q.entrants[i]??(q.entrants[i]=cupSnapshot14(i))));q.index+=2;q.turn=roll(2);q.timer=0;q.hits=0;q.struck=false;q.delay=0
+}
+function cupWinner14(q,a,b,timed=false){
+ if(q.delay||q.done)return;
+ q.next.push(a.i);q.log.unshift((timed?'回合上限判胜 · ':a.lv>b.lv?'境界压制 · ':'')+a.name+' 胜 '+b.name);q.delay=.65;persistCup14(true)
+}
 function cupStep(dt){
-let q=G.cup;if(q.done)return
-if(q.delay>0){q.delay-=dt;if(q.delay<=0){match();if(modal=='cup')tourney()}return}
-q.timer+=dt;let a=q.duo[q.turn],b=q.duo[1-q.turn]
-if(q.timer>=.27&&!q.struck){q.struck=true;if(!a.gear)Object.assign(a,stats15(G.people[a.i]))
-let h=G.people[a.i],v=G.people[b.i],blocked=h.lv<v.lv||cap11(h)<step11(v),ac=blocked?{k:-1,power:0,name:'境界压制'}:choose15(a,(a.hits=(a.hits||0)+1),a.hp/a.max),t=ac.traits;a.spell=ac.k===11?books[slot14(h,2)]:ac.name
-let same=!blocked&&h.lv===v.lv,spell=same?localRoundBook22(a,ac,{life:a.hp/a.max,enemyLife:b.hp/b.max,boss:false,allies:1,enemies:1,turn:a.hits||1}):{mult:1,extra:0};let damage=Math.round((duel13(h,v,24+h.lv*5+power(h))*spell.mult+spell.extra*unit13(h.lv))*(ac.power+(blocked?0:a.burn>0?(a.burnPower15??.32):0))*(1-(b.guard||0))*(1+(b.exposed||0)));if(!blocked){b.guard=b.exposed=0;if(a.burn>0)a.burn--;if(t?.heal)a.hp=Math.min(a.max,a.hp+Math.round(a.max*t.heal));if(t?.burn){a.burn=2;a.burnPower15=t.burn}if(t?.guard)a.guard=t.guard;if(t?.expose)b.exposed=t.expose;if(t?.drain)b.sp=Math.max(0,b.sp-b.maxSp*t.drain)}if(same){a.hp=Math.min(a.max,a.hp+Math.round((spell.heal+spell.teamHeal)*unit13(h.lv)));a.mp=Math.min(a.maxMp,a.mp+a.maxMp*spell.mp);a.sp=Math.min(a.maxSp,a.sp+a.maxSp*spell.sp);a.guard=Math.max(a.guard||0,spell.guard,spell.stun);b.exposed=Math.max(b.exposed||0,spell.expose)}b.hp=Math.max(0,b.hp-damage)
-if(G.people[a.i].lv>G.people[b.i].lv)b.hp=0;if(!b.hp){q.next.push(a.i);q.log.unshift((G.people[a.i].lv>G.people[b.i].lv?"境界压制 · ":"")+names(a.i)+' 胜 '+names(b.i));q.delay=.65}}
-if(q.timer>=.58&&!q.delay){q.turn=1-q.turn;q.hits++;q.timer=0;q.struck=false}}
-function quickCup(){modal='more';for(let k=0;k<6000&&!G.cup.done;k++)cupStep(.14);tourney()}
+ let q=G.cup;if(!q||q.done)return;
+ if(q.delay>0){q.delay-=dt;if(q.delay<=0){match();persistCup14(true);if(modal==='cup')tourney()}return}
+ q.timer+=dt;let a=q.duo[q.turn],b=q.duo[1-q.turn];
+ if(q.timer>=.27&&!q.struck){
+  q.struck=true;for(let u of [a,b])if(u.rank==null){let now=cupSnapshot14(u.i);Object.assign(u,{...now,...u,rank:now.rank,cap:now.cap,lv:now.lv,name:now.name,gen:now.gen,atk:now.atk})}
+  let blocked=a.lv<b.lv||a.cap<b.rank,ac=blocked?{k:-1,power:0,name:'境界压制'}:choose15(a,(a.hits=(a.hits||0)+1),a.hp/a.max),t=ac.traits;a.spell=ac.k===11?books[a.book22]:ac.name;
+  let same=!blocked&&a.lv===b.lv,spell=same?localRoundBook22(a,ac,{life:a.hp/a.max,enemyLife:b.hp/b.max,boss:false,allies:1,enemies:1,turn:a.hits||1}):{mult:1,extra:0};
+  let damage=blocked?0:a.lv>b.lv?b.max:Math.round((a.atk*(a.rank<b.rank?.75:1)*spell.mult+spell.extra*unit13(a.lv))*(ac.power+(a.burn>0?(a.burnPower15??.32):0))*(1-(b.guard||0))*(1+(b.exposed||0)));
+  if(!blocked){b.guard=b.exposed=0;if(a.burn>0)a.burn--;if(t?.heal)a.hp=Math.min(a.max,a.hp+Math.round(a.max*t.heal));if(t?.burn){a.burn=2;a.burnPower15=t.burn}if(t?.guard)a.guard=t.guard;if(t?.expose)b.exposed=t.expose;if(t?.drain)b.sp=Math.max(0,b.sp-b.maxSp*t.drain)}
+  if(same){a.hp=Math.min(a.max,a.hp+Math.round((spell.heal+spell.teamHeal)*unit13(a.lv)));a.mp=Math.min(a.maxMp,a.mp+a.maxMp*spell.mp);a.sp=Math.min(a.maxSp,a.sp+a.maxSp*spell.sp);a.guard=Math.max(a.guard||0,spell.guard,spell.stun);b.exposed=Math.max(b.exposed||0,spell.expose)}
+  b.hp=Math.max(0,b.hp-damage);if(!b.hp)cupWinner14(q,a,b);else if(q.hits>=47){let aWins=a.rank!==b.rank?a.rank>b.rank:a.hp/a.max!==b.hp/b.max?a.hp/a.max>b.hp/b.max:a.atk!==b.atk?a.atk>b.atk:a.i<b.i;cupWinner14(q,aWins?a:b,aWins?b:a,true)}else persistCup14()
+ }
+ if(q.timer>=.58&&!q.delay){q.turn=1-q.turn;q.hits++;q.timer=0;q.struck=false}
+}
+function quickCup(){if(!G.cup)return tourney();modal='more';cupFastForward14=true;try{for(let k=0;k<6000&&!G.cup.done;k++)cupStep(.14)}finally{cupFastForward14=false}save(true);tourney()}
 function showCup(dt){let q=G.cup;if(!q||!$('cup'))return;cupStep(dt*(q.fast?3:1))
-c=$('cup').getContext('2d');c.setTransform(680/360,0,0,386/205,0,0);arenaBg(2,0)
-if(q.done){doll(q.ids[0],180,161,0,3,clock%1,3);label('魁首 · '+names(q.ids[0]),180,32,15,gold)}
-else q.duo.forEach((p,j)=>{let own=j==q.turn,t=Math.min(1,q.timer/.58),skill=q.hits%4>=2,x=(j?263:97)+(own?(j?-1:1)*(skill?25:123)*motion(t):0)
-doll(p.i,x,164,j?3:1,own?(skill?3:2):q.struck?4:0,own?t:Math.max(0,(t-.45)*1.8),2.05)
-label(names(p.i),j?282:78,22,13);bar(j?282:78,38,p.hp/p.max,'#8cfc8a',94)
-bar(j?282:78,43,(p.mp||0)/(p.maxMp||1),'#56caff',94);if(own&&p.spell)label(p.spell,180,64,12,gold)})
-c=ctx;$('duel').textContent=q.done?'比试结束，领取奖励后可再开一届。':'本轮参赛 · '+q.ids.map(names).join('、');$('matchlog').innerHTML=q.log.map(n=>para(n)).join('')}
-function prize(){let q=G.cup;if(!q?.done)return;let h=G.people[q.ids[0]];h.crown=Math.min(5,(h.crown||0)+1);G.cups++;G.cupBook14??={};if(!G.cupBook14[h.lv]){G.cupBook14[h.lv]=true;unlock14(3,step11(h),'宗门大比')}G.insight+=10;G.fame+=20;G.jade+=3;wonder(h,'灵髓 ×3',3,0,'大比夺魁','第 '+G.cups+' 届冠军');G.legend.unshift('第 '+G.cups+' 届 · '+names(h.i)+' 夺魁，灵髓 ×3 入库');G.legend.length=Math.min(10,G.legend.length);log(G.legend[0]);G.cup=null;save();tourney()}
+ c=$('cup').getContext('2d');c.setTransform(680/360,0,0,386/205,0,0);arenaBg(2,0)
+ if(q.done){doll(q.ids[0],180,161,0,3,clock%1,3);label('魁首 · '+(q.entrants?.[q.ids[0]]?.name||names(q.ids[0])),180,32,15,gold)}
+ else q.duo.forEach((p,j)=>{let own=j===q.turn,t=Math.min(1,q.timer/.58),skill=q.hits%4>=2,x=(j?263:97)+(own?(j?-1:1)*(skill?25:123)*motion(t):0);doll(p.i,x,164,j?3:1,own?(skill?3:2):q.struck?4:0,own?t:Math.max(0,(t-.45)*1.8),2.05);label(p.name||names(p.i),j?282:78,22,13);bar(j?282:78,38,p.hp/p.max,'#8cfc8a',94);bar(j?282:78,43,(p.mp||0)/(p.maxMp||1),'#56caff',94);if(own&&p.spell)label(p.spell,180,64,12,gold)})
+ c=ctx;$('duel').textContent=q.done?'比试结束，领取奖励后可再开一届。':'本轮参赛 · '+q.ids.map(i=>q.entrants?.[i]?.name||names(i)).join('、');$('matchlog').innerHTML=q.log.map(n=>para(n)).join('')
+}
+function prize(){let q=G.cup;if(!q?.done)return;let h=G.people[q.ids[0]],entry=q.entrants?.[q.ids[0]],live=h&&!h.fallen&&(!entry||lifeGen14(h)===entry.gen),lv=entry?.lv??h?.lv??0,rank=entry?.rank??step11(h),name=entry?.name??names(h.i);G.cup=null;cupDraft14=null;
+ if(live)h.crown=Math.min(5,(h.crown||0)+1);G.cups++;G.cupBook14??={};if(!G.cupBook14[lv]){G.cupBook14[lv]=true;unlock14(3,rank,'宗门大比')}G.insight+=10;let p=q.world??plane();if(p===plane())G.fame+=20;else if(G.pages?.[p])G.pages[p].fame=(G.pages[p].fame||0)+20;G.jade+=3;wonder(live?h:null,'灵髓 ×3',3,0,'大比夺魁','第 '+G.cups+' 届冠军');G.legend.unshift('第 '+G.cups+' 届 · '+name+' 夺魁，灵髓 ×3 入库');G.legend.length=Math.min(10,G.legend.length);log(G.legend[0]);save(true);tourney()
+}
 
 const lands9=['寒玉峰','天河塔','南天门','赤霞关','山门','桃花谷','赤铁岭','竹海','归墟港'],houses=['本宗','雪冥宫','离火教','百花宗','妖族'],yield9=['典籍 +5','参悟 +3','仙晶 +3','声望 +3','本山','草 +10','铁 +6','草 +6','妖核 +3'],roll=n=>Math.floor(Math.random()*n)
 function initialize(){if(!G.over)G.over={owners:[1,1,4,2,0,3,2,4,3],rep:[0,20,10,30],state:[0,0,0,0],target:null,next:G.time+25,event:0,shard:0,sky:0,auction:null,roster:null,choice:0}
@@ -765,14 +793,14 @@ function facilities(j){return true}
 function missing(j){return needs[j].find(v=>!G.stock[v])}
 function supply(j){if(!facilities(j))return -1;let m=missing(j);return m==null?j:supply(m)}
 function patrolNeeds22(h){
- if(!G.auto||(h.world||0)<plane()||h.life?.policy===1||h.life?.locked||!canTakeTask14(h)||h.hp<hpmax(h)*.65||G.travel!=null||G.next14!=null)return false;
- let potential=G.people.filter(u=>!u.fallen&&(u.world||0)>=plane()&&u.life?.policy!==1&&!u.life?.locked&&!u.bindPending13&&!veinGuardBusy14(u)&&!puppetBusy14(u)&&u.line==null).length;if(potential<3)return false;
+ if(!G.auto||(h.world||0)!==plane()||h.life?.policy===1||h.life?.locked||!canTakeTask14(h)||h.hp<hpmax(h)*.65||cap11(h)<wildBounds20()[0]||G.travel!=null||G.next14!=null)return false;
+ let potential=G.people.filter(u=>!u.fallen&&(u.world||0)===plane()&&u.life?.policy!==1&&!u.life?.locked&&!u.bindPending13&&!veinGuardBusy14(u)&&!puppetBusy14(u)&&u.line==null&&cap11(u)>=wildBounds20()[0]).length;if(potential<3)return false;
  let active=G.fronts.slice(0,capacity()).filter(f=>f.team.length).length,needed=Math.max(0,Math.min(3,(capacity()-active)*3));if(!needed)return false;
  let waiting=G.queue.filter(i=>i!==h.i&&G.people[i]?.mode==='候队'&&canTakeTask14(G.people[i])).length+G.people.filter(u=>u!==h&&u.mode==='归位'&&canTakeTask14(u)).length;
  // Keep one team moving. After a fight disciples get time for normal cultivation / work.
  return waiting<needed&&(G.time-(h.lastPatrol22??-999)>24||G.focus.includes(h.i));
 }
-function lifeStart(h){if(waitBind14(h))return;if(h.fallen||h.pillJob22||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;
+function lifeStart(h){if(waitBind14(h))return;if(patrolContext23===null&&patrolWorld23(h)!==plane()&&!remotePatrolBusy23(h)&&h.mode!=='做工'&&h.mode!=='赴工'){h.path=[];h.mode='本界休整';return}if(h.fallen||h.pillJob22||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;
 let u=h.life
 if(patrolNeeds22(h)){gather(h);return}
 if(u.energy<35){u.energy=100;h.mode='小憩';h.timer=has(h,14)?1:temper(h)==4?1.3:2.5;return}
@@ -964,7 +992,7 @@ function normal(h){return (h.world||G.link14)&&h.world<2&&h.lv==(h.world?8:4)&&h
 function illicit(h){return !normal(h)&&h.world<2&&h.lv>=(h.world?6:4)}
 function borrowable(){return false}
 function cross(i,r){let h=G.people[i];if(!h||h.deep19||injured(h)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h)||spar15||h.hp<=0)return note('请先解除驻守、铸造或休整');if(h.fallen||!(r?illicit(h):normal(h)))return
-if(h.line!=null||h.mode=='返村'||(G.cup&&!G.cup.done))return note('请等该修士归村、大比结束后再尝试')
+if(h.line!=null||h.mode=='返村'||(modal==='cup'&&G.cup&&!G.cup.done))return note('请等该修士归村、大比暂停后再尝试')
 if(r&&!h.world&&pass17!==i)return risk(i);if(r&&h.world){if(G.people.filter(v=>!v.fallen).length<=1)return note('需一人留守宗门');if(G.scroll<30||!pay(300,0))return note('需要 300 灵石和 30 典籍');G.scroll-=30
 if(roll(100)>=riskPct14(h)){drop16(h,"界隙");h.fallen=true;h.mode='陨落';h.hp=0;h.path=[];h.line=null;h.mortality=G.time;G.queue=G.queue.filter(n=>n!=i);G.focus=[];unlinkMate14(h,'此世终结');log(names(i)+' 偷渡失败，陨落于界隙');save();return memorial(i)}}
 let first=r&&!h.world&&!G.link14;if(first)G.link14=true;G.queue=G.queue.filter(n=>n!==i);h.world++;if(isSupreme22(h.ancient)&&h.world===1)wonder(h,catalog[h.ancient].name,6,9,"至宝解封",mandateText[h.ancient-200]);wonder(h,planes[h.world],6,9,'飞升成功','灵脉贯通，仙骨 +2');G.open=Math.max(G.open,h.world);if(plane()<h.world){if(active())G.newPlane=h.world;else land(h.world)}h.borrow=true;h.imm=(h.imm||0)+2;let s=names(i)+' 已入'+planes[h.world]+'，仙骨 +2';log(s);save();if(first)return announce14(i);sky();note(s)}
@@ -1000,15 +1028,15 @@ if(i!==plane()){
 let d=G.pages[i];G.pages[plane()]=snapshot();G.pages[i]=null
 for(let k of regional)G[k]=d[k];for(let k of politics)G.over[k]=d[k]
 G.plane=i;initRankClock14();applyNames();prepareWorld();resetWild();G.travel=null;G.alarmAt=G.time+80;G.queue=[];particles=[];syncTown()
-for(let h of G.people)if(!h.fallen&&!h.pillJob22&&!(injured(h)||h.deep19)&&!h.rolling&&!puppetBusy14(h)&&!veinGuardBusy14(h)){h.x=60+h.i%4*80;h.y=210;h.line=null;h.path=[];h.timer=.3;h.mode='闲逛';h.hp=Math.min(hpmax(h),h.hp)}
+for(let h of G.people)if(!h.fallen&&!remotePatrolBusy23(h)&&!h.pillJob22&&!(injured(h)||h.deep19)&&!h.rolling&&!puppetBusy14(h)&&!veinGuardBusy14(h)){h.x=60+h.i%4*80;h.y=210;h.line=null;h.path=[];h.timer=.3;h.mode='闲逛';h.hp=Math.min(hpmax(h),h.hp)}
 }
-syncTown();log('进驻'+planes[i]+' · '+G.sect);save()}
+promoteRemote23(i);syncTown();log('进驻'+planes[i]+' · '+G.sect);save()}
 function atlasMenu(p=plane()){
 let [places,ns,hs,ms,res]=charts[p],here=p==plane(),d=here?snapshot():G.pages[p]
 panel('三界山河',group(btn('人界六州 · 切磋争榜','provinces14()',true)+btn('空间节点','node14()'))+group(planes.map((v,j)=>btn(v+(j>G.open?' · 预览':''),'atlasMenu('+j+')',p==j)).join(''))+
 '<div class="atlas territories" style="background-position:'+p*50+'% center">'+ns.map((n,i)=>{let r=d.owners[i];return '<button class="flag f'+r+'" onclick="'+(here?'plot('+i+')':'note(\'请先进驻此界\')')+'">'+n+'<small>'+(r?hs[r-1]||'妖族':d.sect)+'</small></button>'}).join('')+'</div>'+
 card('<b>'+d.sect+'　'+d.owners.filter(x=>!x).length+'/9 领地</b>'+para(res.map((s,j)=>s+' '+d.goods[j]).join('　'))+para(['人界 · 山野妖兽','灵界 · 妖王命中时吸血 40%','仙界 · 妖王命中时雷弧波及全队'][p]+'<br>'+places.join(' · ')+'<br>妖王　'+[2,5,8].map(j=>ms[j]).join('、')))+
-group(here?btn('外交','diplomacy()')+btn('驻地行旅 · '+places.join(' / '),'regions()',true)+btn('炼化','resources()'):btn(p<=G.open?'进驻'+planes[p]:'查看飞升条件',p<=G.open?'shiftTo('+p+')':'stagesGuide()',true))+group(btn('飞升台','sky()',true)+btn('修行路线','stagesGuide()'))+para('每界独立经营驻地、工坊、宗门和外交。全宗同行，灵石、典籍与随身法器共用。'))}
+group(here?btn('外交','diplomacy()')+btn('驻地行旅 · '+places.join(' / '),'regions()',true)+btn('炼化','resources()'):btn(p<=G.open?'进驻'+planes[p]:'查看飞升条件',p<=G.open?'shiftTo('+p+')':'stagesGuide()',true))+group(btn('飞升台','sky()',true)+btn('修行路线','stagesGuide()')+btn('三界历练','patrolOverview23()'))+para('每界独立经营驻地、工坊、宗门和外交。弟子按所属界域独立历练；灵石、典籍与随身法器共用。'))}
 function resources(){let goods=charts[plane()][4];panel('界域珍材',para('灵髓 × '+G.jade+'　淬砂 × '+G.quench+'　玄铁 × '+G.ore+'　妖核 × '+G.core)+para('巡山得当地珍材，击败妖王或越阶获额外产出。每 25 秒按占领地区产出。')+goods.map((s,i)=>card('<b>'+s+' × '+G.goods[i]+'</b>'+para(['全宗修为 +'+(12+plane()*10),'全宗延寿 '+(3+plane()*2)+' 年，最多延寿 60 年','凝成仙晶 × '+(1+plane())][i])+btn('炼化 3 份','refineLand('+i+')',G.goods[i]>=3))).join('')+card('<b>空间节点材料 · 获取途径</b>'+para('裂界石：秘境探索有概率获得。空痕砂：山野奇遇低概率获得。妖王髓：仅高境界妖王有机会掉落。材料极稀有，不会随普通巡山稳定产出。')+para('当前库存：裂界石 '+(G.pieces?.[0]||0)+' / 4 · 空痕砂 '+(G.pieces?.[1]||0)+' / 3 · 妖王髓 '+(G.pieces?.[2]||0)+' / 5'))+group(btn('九域','atlasMenu()')+btn('百业','industry()')))}
 function refineLand(i){if(G.goods[i]<3)return note('珍材不足');G.goods[i]-=3;if(!i)G.people.forEach(h=>gain(h,12+plane()*10));else if(i==1)for(let h of G.people){if(!h.fallen)h.extraYears=Math.min(60,(h.extraYears||0)+3+plane()*2)}else G.over.shard+=1+plane();save();resources()}
 

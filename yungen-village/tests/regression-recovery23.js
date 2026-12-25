@@ -1,0 +1,15 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+const key='yun_deep19',g=make(314),raw=g.store.get(key);
+const snapshot=(y,broken=false)=>{let v=JSON.parse(raw);v.year=y;if(broken)v.people[0].bio={};return JSON.stringify(v)};
+let bad=snapshot(70,true),b1=snapshot(55),b2=snapshot(40);
+let x=make(314,{[key]:bad,[key+'_backup1']:b1,[key+'_backup2']:b2});
+assert(x.run('G.year===55&&loadedKey14===key+"_backup1"'),'boot falls back to healthy 55');
+assert.equal(x.store.get(key+'_rejected'),bad);
+assert.equal(x.store.get(key+'_backup1'),b1);assert.equal(x.store.get(key+'_backup2'),b2);
+let loadedRaw=x.store.get(key);
+x=make(314,Object.fromEntries(x.store));
+assert.equal(x.run('G.year'),55);assert.equal(x.store.get(key+'_backup1'),b1);assert.equal(x.store.get(key+'_backup2'),b2);assert.equal(x.store.get(key+'_rejected'),bad);
+x.run('backupLast14=0;G.year=56;save(true)');assert.equal(JSON.parse(x.store.get(key)).year,56);assert.equal(JSON.parse(x.store.get(key+'_backup1')).year,55);
+assert.equal(JSON.parse(x.store.get(key+'_backup2')).year,55);
+x.store.set(key,snapshot(90));x.run('G.year=57;save(true)');assert.equal(JSON.parse(x.store.get(key)).year,90);assert(x.run('saveConflict14'));
+console.log('PASS parseable damaged primary stays rejected, 55/40 healthy backups preserved through recovery/reload, healthy rotation/cross-tab protection');

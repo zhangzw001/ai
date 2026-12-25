@@ -67,9 +67,9 @@ function realmAffinityTick23(){
 }
 function realmAffinityPanel23(n){
  let same=G.people.filter(h=>!h.fallen&&(h.world===n.world||realmAffinity23(h,n)>0));
- return card('<b>机缘结交 · 好感度</b>'+para('0 陌生 · 15 相识 · 40 知己 · 70 莫逆 · 90 生死之交。每名弟子5年寻访一次，同一人10年一次；境界相近可论道增修为，70好感有机会获授合阶功法。')+(!same.length?para('尚无弟子亲临此界。'):'')+
+ return card('<b>机缘结交 · 好感度</b>'+para('0 陌生 · 15 相识 · 40 知己 · 70 莫逆 · 90 生死之交。每名弟子5年寻访一次，同一人10年一次；相差两个大境界只能结交；相差不超过一个大境界方可论道增修为，70好感有机会获授合阶功法。')+(!same.length?para('尚无弟子亲临此界。'):'')+
  same.map(h=>{let score=realmAffinity23(h,n),r=realmAffinityRecord23(h,n),block=realmAffinityBlock23(h,n),args=[h.i,n.id,lifeGen14(n)],hg=lifeGen14(h),cmd='realmAffinityVisit23('+args+',false,false,'+hg+')';
- return '<div class=row><b>'+names(h.i)+' · '+stage(h)+'</b><small>'+realmAffinityLabel23(score)+' '+score+'/100</small></div>'+track(score,100)+(r?.last?para(r.last):'')+(block?para(block):group(btn('寻访论道 · '+realmAffinityChance23(h,n)+'%',''+cmd,true)+(score>0&&score<100?btn('馈赠典籍 ×'+(3+h.lv),'realmAffinityVisit23('+args+',true,false,'+hg+')') :'')));
+ return '<div class=row><b>'+names(h.i)+' · '+stage(h)+'</b><small>'+realmAffinityLabel23(score)+' '+score+'/100</small></div>'+track(score,100)+(r?.last?para(r.last):'')+para(Math.abs(h.lv-n.lv)===2?'当前仅可结交；境界差缩至一境后解锁修为与授法。':Math.abs(h.lv-n.lv)<=1&&score===100?'好感已满，手动寻访仍有论道、合阶授法机会。':Math.abs(h.lv-n.lv)<=1?'当前境界符合论道条件。':'境界相差过大。')+(block?para(block):group(btn('寻访论道 · '+realmAffinityChance23(h,n)+'%',''+cmd,true)+(score>0&&score<100?btn('馈赠典籍 ×'+(3+h.lv),'realmAffinityVisit23('+args+',true,false,'+hg+')') :'')));
  }).join(''))
 }
 

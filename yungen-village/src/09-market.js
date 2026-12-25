@@ -1,7 +1,7 @@
 // Persistent market: actual NPC mineral wallets, goods, escrow and one-time settlement.
 function market22(){
  G.market22??={seq:0,npcs:{},lots:[],history:[],mined:[0,0,0,0],lastMine:G.year-5,lastRound:-1,shop:{}};
- G.market22.shop??={};G.market22.stats??={rounds:0,sold:0,unsold:0,bids:0,refunds:0};return G.market22;
+ G.market22.shop??={};G.market22.claims??=[];G.market22.stats??={rounds:0,sold:0,unsold:0,bids:0,refunds:0};return G.market22;
 }
 function marketLog22(kind,lot,extra={}){let m=market22();m.history.unshift({kind,id:lot?.id,year:G.year,...extra});m.history.length=Math.min(240,m.history.length);if(kind==='成交')m.stats.sold++;if(kind==='流拍退货')m.stats.unsold++;if(kind==='竞价托管')m.stats.bids++;if(kind==='退款')m.stats.refunds++}
 function marketNpc22(id){let m=market22();return m.npcs[id]??={wallet:[0,0,0,0],goods:{ore:0,jade:0,core:0,scroll:0},books:[],ancient:{},gear:[]}}
@@ -30,8 +30,19 @@ function marketAward22(a,owner){let d=a.data,n=owner==='player'?null:marketNpc22
  if(a.type==='mat'){if(n)n.goods[d.key]=(n.goods[d.key]||0)+d.qty;else{let target=a.world!==plane()&&['ore','core'].includes(d.key)?G.pages?.[a.world]:G;if(!target)target=G;target[d.key]=(target[d.key]||0)+d.qty}}
  if(a.type==='book'){if(n){if(!n.books.includes(d.id))n.books.push(d.id)}else if(!known14(d.id))receive14(d.id,{source:'拍卖'})}
  if(a.type==='ancient'){if(n)n.ancient[d.id]=(n.ancient[d.id]||0)+1;else G.hoard[d.id]=(G.hoard[d.id]||0)+1}
- if(a.type==='gear'){if(n)n.gear.push(d.item);else storeGear(d.item)}
+ if(a.type==='gear'){if(n)n.gear.push(d.item);else marketGearReceive22(a,d.item)}
 }
+// A paid or returned artifact is never sent through the ordinary loot auto-smelter.
+function marketGearReceive22(a,e){
+ let m=market22();if(m.claims.some(c=>c.lot===a.id))return;
+ if(G.bag.length>=72){m.claims.push({lot:a.id,item:e,world:a.world,year:G.year});marketLog22('法器待领取',a,{name:marketName22(a)});return}
+ marketPlaceGear22(e);
+}
+function marketPlaceGear22(e){e.marketProtected22=true;G.bag.unshift(e);G.catalog[e.name]=Math.max(G.catalog[e.name]??0,e.q)}
+function marketClaimsMenu22(){
+ let list=market22().claims;panel('拍卖交割 · 待领取',card(para('宝库 '+G.bag.length+' / 72 件 · 待领取 '+list.length+' 件。已成交或退回法器永久保管，不另收费，不自动熔炼，不挤出其他法器。空出宝库位置后领取。')+group(btn('宝库管理','vault()')+btn('返回拍卖','auction()')))+list.map(c=>card(itemText(c.item)+para('拍号 #'+c.lot+' · '+planes[c.world]+' · '+c.year+' 年交割')+(G.bag.length<72?btn('领取法器','marketClaim22('+c.lot+')',true):para('宝库已满，暂不可领取')))).join('')+(!list.length?para('暂无待领取法器'):''));
+}
+function marketClaim22(id){let m=market22(),j=m.claims.findIndex(c=>c.lot===id);if(j<0)return note('此法器已领取');if(G.bag.length>=72)return note('宝库已满，请先腾出位置；法器继续保管');let c=m.claims[j];m.claims.splice(j,1);marketPlaceGear22(c.item);marketLog22('已领取',{id:c.lot},{name:c.item.name});save(true);marketClaimsMenu22()}
 function marketSettle22(a){
  if(a.status!=='open')return;
  if(a.bidder==='player'&&a.type==='book'&&known14(a.data.id))marketRelease22(a);
@@ -53,14 +64,15 @@ function marketTick22(){
  if(!G.over||!G.npcs15)return;let m=market22();marketMine22();
  for(let a of m.lots)if(a.status==='open'&&G.year>=a.end)marketSettle22(a);
  let round=Math.floor(G.year/10),area=plane()?0:(G.area14||0),base=plane()*36+area*6;
- m.roundByWorld??={0:m.lastRound};if(m.roundByWorld[plane()]!==round){
+ m.roundByWorld??={0:m.lastRound};if(m.roundByWorld[plane()]!==round||(!m.firstLotRepair22?.[plane()]&&!m.lots.some(a=>a.world===plane()&&a.seller!=='player'&&a.end>round*10))){
+  m.firstLotRepair22??={};m.firstLotRepair22[plane()]=true;
   m.roundByWorld[plane()]=round;m.lastRound=round;m.stats.rounds++;
   for(let i=0;i<6;i++){
    let id=base+i,n=marketNpc22(id),lv=marketNpcLv22(id),key=['ore','core','scroll','jade'][i%4],qty={ore:12,core:8,scroll:20,jade:4}[key],grade=key==='jade'?2:0,price={ore:80,core:100,scroll:100,jade:4}[key];
-   if(n.goods[key]>=Math.ceil(qty/2)){let actual=Math.min(qty,n.goods[key]);n.goods[key]-=actual;marketAdd22(id,'mat',{key,qty:actual},grade,Math.max(1,Math.ceil(price*actual/qty)))}
+   if(n.goods[key]>0&&(key!=='jade'||highestLivingLv14()>=3)){let actual=Math.min(qty,n.goods[key]);n.goods[key]-=actual;marketAdd22(id,'mat',{key,qty:actual},grade,Math.max(1,Math.ceil(price*actual/qty)))}
    if(i===0&&lv>=1){let owned=new Set((G.npcs15||[]).slice(id*8,id*8+8).flatMap(h=>h.scrolls||[]));let candidates=pool14(2).filter(b=>(owned.has(b.id)||(plane()&&b.rank>=([0,5,9][plane()]*3)))&&Math.floor(b.rank/3)<=lv&&!n.books.includes(b.id));let book=candidates[roll(candidates.length)]?.id;if(book!=null&&n.goods.scroll>=8){n.goods.scroll-=8;n.books.push(book);marketLog22('外宗抄录孤本',null,{seller:id,book})}if(n.books.length){let book=n.books.shift();marketAdd22(id,'book',{id:book},0,100+Math.floor(book/30)*30)}}
    if(n.gear.length&&i%2===0){let item=n.gear.shift();marketAdd22(id,'gear',{item},0,Math.max(10,Math.floor(sale(item)*.7)))}
-   if(i===1&&lv>=[2,5,9][plane()]){let a=catalog.filter(a=>a.t===0&&a.p===plane())[roll(catalog.filter(a=>a.t===0&&a.p===plane()).length)];if(a&&n.goods.core>=6&&n.goods.ore>=8&&roll(100)<65){n.goods.core-=6;n.goods.ore-=8;n.ancient[a.id]=(n.ancient[a.id]||0)+1;marketLog22('外宗寻得古宝',null,{seller:id,item:a.id});n.ancient[a.id]--;let req=shopAncientPrice14(a);marketAdd22(id,'ancient',{id:a.id},req.grade,req.qty)}}
+   if(i===1&&G.grade>=1&&lv>=[2,5,9][plane()]){let a=catalog.filter(a=>a.t===0&&a.p===plane())[roll(catalog.filter(a=>a.t===0&&a.p===plane()).length)];if(a&&n.goods.core>=6&&n.goods.ore>=8&&roll(100)<65){n.goods.core-=6;n.goods.ore-=8;n.ancient[a.id]=(n.ancient[a.id]||0)+1;marketLog22('外宗寻得古宝',null,{seller:id,item:a.id});n.ancient[a.id]--;let req=shopAncientPrice14(a);marketAdd22(id,'ancient',{id:a.id},req.grade,req.qty)}}
   }
  }
  m.bidByWorld??={0:m.lastBidYear};if(m.bidByWorld[plane()]!==G.year){m.bidByWorld[plane()]=G.year;m.lastBidYear=G.year;for(let a of m.lots.filter(a=>a.status==='open'&&a.world===plane())){
@@ -83,9 +95,15 @@ function marketNext22(a){return a.price+(a.bidder==null?0:Math.max(1,Math.ceil(a
 function marketProxyTick22(a){if(!a.proxy||a.bidder==='player'||a.status!=='open')return false;let price=marketNext22(a);if(price>a.proxy.max||!marketOffer22(a,'player',price))return false;return true}
 function setMarketProxy22(id,max){let a=market22().lots.find(a=>a.id===id);if(!a||a.status!=='open'||a.world!==plane()||a.seller==='player'||!Number.isSafeInteger(max)||max<marketNext22(a))return note('委托上限无效');syncStoneWallet14();if(max>G.stoneWallet14[a.grade]+(a.bidder==='player'?a.price:0))return note('指定品阶余额不足以设定委托上限');a.proxy={max};marketProxyTick22(a);save(true);auction()}
 function cancelMarketProxy22(id){let a=market22().lots.find(a=>a.id===id);if(a)delete a.proxy;save(true);auction()}
+function marketBidReason22(a){
+ if(a.type==='book'&&(known14(a.data.id)||codex13[a.data.id].rank>bookMaxRank14()))return '已掌握或本境暂不能购买此功法';
+ if(a.bidder!=='player'&&(G.stoneWallet14[a.grade]||0)<marketNext22(a))return '需要 '+marketNext22(a)+' '+stoneNames14[a.grade]+'，持有 '+(G.stoneWallet14[a.grade]||0)+'（其他品阶不抵价）';
+ return '';
+}
 function auction(){
- marketTick22();let m=market22(),rows=m.lots.filter(a=>a.status==='open'&&a.world===plane()).map(a=>card('<b>'+marketName22(a)+'</b>'+para('卖家 '+(a.seller==='player'?G.sect:marketNpcName22(a.seller))+' · 截止 '+a.end+' 年')+para(a.price+' '+stoneNames14[a.grade]+' · '+(a.bidder==null?'尚无人出价':a.bidder==='player'?'你方最高出价':marketNpcName22(a.bidder)))+(a.seller==='player'?(!a.bidder&&a.bidder==null?btn('撤回寄售','cancelMarket22('+a.id+')'):''):(a.bidder==='player'?para('你已领先，无需加价'):btn('竞价 '+(marketNext22(a)),'marketBid22('+a.id+')',true))+group([1.2,1.5,2].map(r=>{let cap=Math.max(marketNext22(a),Math.ceil(a.price*r));return btn('委托≤'+cap,'setMarketProxy22('+a.id+','+cap+')')}).join(''))+(a.proxy?para('委托上限 '+a.proxy.max+'，只托管实际出价；余额不足时停止')+btn('取消委托（已出价仍有效）','cancelMarketProxy22('+a.id+')'):''))+group(btn('查看竞价记录','marketHistory22('+a.id+')')))).join('');
- panel('万宝拍卖行',card(para('每10年开场，5年截止，提前托管实际品阶灵石；外宗仅以真实矿产钱包参与。流拍返还货物，被超价退还托管。')+para(stoneSummary14())+btn('寄售法器','marketSell22()'))+rows+card('<b>近期记录</b>'+m.history.filter(x=>x.kind!=='竞价托管').slice(0,10).map(x=>para(x.year+'年 · #'+x.id+' '+x.kind+' '+(x.name||''))).join('')));
+ marketTick22();let m=market22();syncStoneWallet14();let rows=m.lots.filter(a=>a.status==='open'&&a.world===plane()).map(a=>card('<b>'+marketName22(a)+'</b>'+para('卖家 '+(a.seller==='player'?G.sect:marketNpcName22(a.seller))+' · 截止 '+a.end+' 年')+para(a.price+' '+stoneNames14[a.grade]+' · '+(a.bidder==null?'尚无人出价':a.bidder==='player'?'你方最高出价':marketNpcName22(a.bidder)))+(a.seller==='player'?(!a.bidder&&a.bidder==null?btn('撤回寄售','cancelMarket22('+a.id+')'):''):(a.bidder==='player'?para('你已领先，无需加价 · 已托管 '+a.price+' '+stoneNames14[a.grade]):marketBidReason22(a)?para(marketBidReason22(a)):btn('竞价 '+(marketNext22(a)),'marketBid22('+a.id+')',true))+(!marketBidReason22(a)?group([1.2,1.5,2].map(r=>{let cap=Math.max(marketNext22(a),Math.ceil(a.price*r));return btn('委托≤'+cap,'setMarketProxy22('+a.id+','+cap+')')}).join('')):'')+(a.proxy?para('委托上限 '+a.proxy.max+'，只托管实际出价；余额不足时停止')+btn('取消委托（已出价仍有效）','cancelMarketProxy22('+a.id+')'):''))+group(btn('查看竞价记录','marketHistory22('+a.id+')')))).join('');
+ let next=(Math.floor(G.year/10)+1)*10;
+ panel('万宝拍卖行',card(para('每10年开场，5年后截止。竞价托管实际品阶灵石；外宗真实矿产钱包参与。流拍退货，被超价退款。面板打开时游戏时间暂停，请返回宗门推进时间。')+para('当前 '+G.year+' 年 · 下次开场 '+next+' 年')+para(stoneSummary14())+group(btn('寄售法器','marketSell22()')+btn('待领取 '+m.claims.length+' 件','marketClaimsMenu22()',m.claims.length>0)+btn('返回宗门 · 等待结算','closePanel()',true)))+(rows||card('<b>本界本场已结束 / 暂无库存拍品</b>'+para('下次开场 '+next+' 年；可继续寄售法器或返回宗门让时间推进。')))+card('<b>近期记录</b>'+m.history.filter(x=>x.kind!=='竞价托管').slice(0,10).map(x=>para(x.year+'年 · #'+x.id+' '+x.kind+' '+(x.name||''))).join('')));
 }
 function marketHistory22(id){let a=market22().lots.find(a=>a.id===id);panel('竞价流水 · #'+id,card(a?marketName22(a):'历史拍品')+market22().history.filter(x=>x.id===id).map(x=>card(para(x.year+'年 · '+x.kind+' · '+(x.buyer==='player'?G.sect:x.buyer!=null?marketNpcName22(x.buyer):'')+' '+(x.qty||'')+' '+(stoneNames14[x.grade]||'')))).join('')+btn('返回拍卖','auction()'))}
 function marketBid22(id){let a=market22().lots.find(a=>a.id===id);if(!a||a.bidder==='player'||!marketOffer22(a,'player',marketNext22(a)))return note('不能竞价或指定品阶余额不足');save(true);auction()}

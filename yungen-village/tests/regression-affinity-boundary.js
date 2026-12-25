@@ -1,0 +1,11 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+const g=make(27);
+g.run('G.open=2;land(2);var h=G.people[0],n=G.npcs15.find(n=>n.world===2&&n.lv===11);h.world=2;h.lv=9;h.sub=2;h.bio.age=8000;h.xp=0;h.line=null;h.path=[];h.mode="闲逛";h.life.policy=0;delete h.deep19;delete h.bindPending13;h.restUntil=0;h.rolling=null;h.hp=hpmax(h);n.rest=0;delete n.study19;var r=realmAffinityRecord23(h,n,true);r.score=69;var j=30*9;delete G.shelf14[j];n.scrolls=[j];Math.random=()=>.01;realmPeerBio14(n.id)');
+assert.match(g.nodes.get('content').innerHTML,/当前仅可结交/);
+let cmd=g.options().find(b=>b.cmd.startsWith('realmAffinityVisit23(0,')).cmd;
+g.click(cmd);
+assert(g.run('r.score>69&&h.xp===0&&!known14(j)'));
+g.run('r.score=100;G.year+=10;h.lv=10;h.sub=0;h.hp=hpmax(h);realmPeerBio14(n.id)');
+assert.match(g.nodes.get('content').innerHTML,/手动寻访仍有论道/);
+g.click(cmd);assert(g.run('h.xp>0&&known14(j)&&r.score===100'));
+console.log('PASS 真仙-道祖两境差只增好感，晋金仙后同一知交满好感可合阶授法；界面条件明确');

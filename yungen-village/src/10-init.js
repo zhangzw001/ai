@@ -30,7 +30,7 @@ function validSave14(v){
  return !!v&&typeof v==='object'&&Array.isArray(v.people)&&v.people.length>=6&&v.people.every((h,i)=>h&&typeof h==='object'&&h.i===i&&Number.isFinite(h.lv)&&Number.isFinite(h.hp)&&Number.isFinite(h.xp))&&Array.isArray(v.novices)&&Array.isArray(v.towns)&&v.towns.length>0&&v.towns.every(t=>t&&Array.isArray(t.lots))&&Array.isArray(v.bag)&&v.pets&&Number.isFinite(v.cash)&&v.cash>=0&&Number.isFinite(v.time)&&v.time>=0&&(!v.fronts||Array.isArray(v.fronts)&&v.fronts.length>0&&v.fronts.every(f=>Array.isArray(f.team)&&f.team.every(i=>Number.isInteger(i)&&v.people[i])&&Array.isArray(f.mob)))
 }
 function initializeLoaded14(){
- if(!G.fronts)upgrade();initialize();populate();migrateSky();awakenWorld();startStory();initRoam();syncTown();migrate13();F=G.fronts[0];syncHeroes();syncTown();init14();reconcileMates14();grantStarterTreasure14();for(let h of G.people){if(h.pillJob22&&(!Number.isInteger(h.pillJob22.j)||h.pillJob22.j<0||h.pillJob22.j>=pills.length||!Number.isFinite(h.pillJob22.end))){delete h.pillJob22;if(h.mode==='炼丹备药')h.mode='闲逛'}if(h.pillJob22&&!h.fallen&&!h.rolling&&!injured(h)&&h.line==null){h.mode='炼丹备药';h.path=[];h.timer=Math.max(.05,h.pillJob22.end-G.time);G.queue=G.queue.filter(i=>i!==h.i)}}
+ if(!G.fronts)upgrade();initialize();populate();migrateSky();awakenWorld();startStory();initRoam();syncTown();migrate13();F=G.fronts[0];syncHeroes();syncTown();init14();reconcileMates14();restorePatrol23();grantStarterTreasure14();for(let h of G.people){if(h.pillJob22&&(!Number.isInteger(h.pillJob22.j)||h.pillJob22.j<0||h.pillJob22.j>=pills.length||!Number.isFinite(h.pillJob22.end))){delete h.pillJob22;if(h.mode==='炼丹备药')h.mode='闲逛'}if(h.pillJob22&&!h.fallen&&!h.rolling&&!injured(h)&&h.line==null){h.mode='炼丹备药';h.path=[];h.timer=Math.max(.05,h.pillJob22.end-G.time);G.queue=G.queue.filter(i=>i!==h.i)}}
 }
 function readSave14(k){try{return localStorage.getItem(k)}catch{return null}}
 function loadSave14(){
@@ -64,7 +64,7 @@ function confirmImport14(){
  try{backupSave14(readSave14(key),true);localStorage.setItem(key,raw);saveBaseline14=raw;saveBoot14=true;location.reload()}catch{note('导入写入失败，当前进度仍在本页')}
 }
 const loadedKey14=loadSave14();
-if(saveBaseline14&&loadedKey14!==key){try{localStorage.setItem(key+'_rejected',saveBaseline14)}catch{}}
+if(saveBaseline14&&loadedKey14!==key){skipRecoveryBackup14=true;try{localStorage.setItem(key+'_rejected',saveBaseline14)}catch{}}
 saveBoot14=false;flushSave14();document.body.classList.toggle('lowPower22',!!G.lowPower22);home();restoreRift17();if(!spar15)restoreRiftBattle14();
 if(loadedKey14&&loadedKey14!==key)note('已从历史存档恢复；可在村志→存档管理查看备份');
 if(!loadedKey14&&readSave14(key+'_rejected'))note('原存档异常，已保留原始文件；可在存档管理恢复');

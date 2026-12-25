@@ -67,7 +67,7 @@ function usePill21(i,j,auto=false,woundOnly=false){
  if(h.line!=null&&!injured(h))effect(h,pills[j],j===1?'#8bffb6':j===4?'#9bd9ff':j===5?'#d7b1ff':'#ffd88c');
  save();if(!auto)note(names(i)+' · '+pills[j]+' · '+info);return true;
 }
-function autoPillCare21(h){
+function autoPillCare21(h){if(remotePatrolBusy23(h)&&patrolContext23===null)return false;
  if(!G.opts.food||h.fallen||h.hp<=0||h.riftRecovery14||h.rolling||h.deep19||puppetBusy14(h)||h.mode==='炼丹备药'||G.time<(h.pillNext21||0))return false;
  // 普通渡劫伤势可按冷却自动疗养；秘境伤势不进入此分支。
  if(injured(h))return usePill21(h.i,1,true,true);
