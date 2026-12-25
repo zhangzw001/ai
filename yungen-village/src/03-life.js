@@ -275,20 +275,20 @@ if(j==16&&G.bag.length){let e=G.bag.find(v=>!v.graded);if(e){e.graded=true;e.mod
 if(j==19&&!h.fallen)gain(h,8)
 if(G.opts.dress&&[2,10,15,17].includes(j))for(let v of priority())optimize(v)}
 function odds(h){let v=[87,74,68,57,50,44,39,34,28,23,17][h.lv]??0
-return Math.min(97,v+sectBuff13(h,10)-Math.ceil((h.sigil?.loss||0)/2)+(wearing(h,107)?11:0)+Math.floor((h.bio.bone-60)/6)+Math.min(12,(h.scars||0)*3)+Math.min(5,G.lv[4])+pillTrialBonus21())}
+return Math.min(97,v+sectBuff13(h,10)-Math.ceil((h.sigil?.loss||0)/2)+Math.floor((h.bio.bone-60)/6)+Math.min(12,(h.scars||0)*3)+Math.min(5,G.lv[4])+pillTrialBonus21())}
 function trialInfo(h){return injured(h)?(h.riftRecovery14?'闭关疗伤 · 剩 ':'养伤中 · 剩 ')+leftYears(h)+' 年':h.rolling?'正在渡劫':sealed(h)?block14(h):'雷劫 '+odds(h)+'%'+(G.pills[2]?'（含护劫丹）':'')+(h.lv==2?' · 另判结婴 '+chance(h)+'%':'')+' · '+warning(h)}
 function destiny(i){let h=G.people[i];if(normal(h)||borrowable(h))return sky()
 panel('天劫 · '+names(i),card('<b>'+stage(h)+'</b>'+track(h.xp,limit(h))+para(trialInfo(h))+para('自动渡劫'+(!G.opts.storm?'已关闭':G.safeStorm&&h.lv>=2?'需手动确认':'已开启')+'，失败保留六成修为。每个游戏年为 6 秒，养伤期间停止修炼、工作和出征。')+group(injured(h)?(h.riftRecovery14?btn('查看闭关疗伤','deepMenu19('+i+')',true):btn('服用血菩丹 · 疗伤','medicate('+i+')',true)):trialReady(h)?btn('引动天劫','checkRisk('+i+')',true):needsDew14(h)?btn('化神机缘 · 太初露','dewGuide14('+i+')',true):btn('服丹','work(1,'+i+')')))+group(btn('掌门令','ordersMenu()')+btn('回人物','profile('+i+')')))}
 function medicate(i){let h=G.people[i];if(!h||!injured(h))return note('当前没有需要疗养的伤势');if(!usePill21(i,1,false,true))return;save(true);if(trail.length>1)stepBack();else profile(i,1)}
 function beginStorm(i){let h=G.people[i];if(h.deep19||h.rolling||h.line!=null||h.path.length||h.mode=='做工')return note('请等修士完成当前任务')
 if(!trialReady(h))return note('尚未圆满');rollTrial(h);closePanel();zoom=1.35;cam=340+(h.y-340)*compact-280/zoom;left=180+(h.x-180)*compact-180/zoom;draw()}
-function rollTrial(h){if(!trialReady(h)||!canTakeTask14(h))return;if(wearing(h,107))spark12(h);G.queue=G.queue.filter(i=>i!==h.i);h.rolling={p:odds(h),end:G.time+4.2};if(G.pills[2]>0){consumePill22(2);countPill21(2);log(names(h.i)+' 引动天劫，消耗护劫丹 ×1')}h.mode='渡劫';h.timer=6;h.dir=0;animate(h,3,4.2)}
+function rollTrial(h){if(!trialReady(h)||!canTakeTask14(h))return;G.queue=G.queue.filter(i=>i!==h.i);h.rolling={p:odds(h),end:G.time+4.2};if(G.pills[2]>0){consumePill22(2);countPill21(2);log(names(h.i)+' 引动天劫，消耗护劫丹 ×1')}h.mode='渡劫';h.timer=6;h.dir=0;animate(h,3,4.2)}
 function resolveStorm(h){
 let p=h.rolling.p;h.rolling=null
 if(roll(100)<p&&roll(10000)<chance(h)*100){
 civil12(h,9);h.lv++;(h.marks14??={})[h.lv]=h.bio.age;h.sub=h.xp=h.scars=0;h.mp=maxi15(h);h.sp=mind15(h);h.warned=null;auto14(h,true);h.passed=(h.passed||0)+1;G.fame+=8;h.hp=hpmax(h);if(h.lv==1)h.mount=-1;if(h.lv==3){h.mount=-3;try{wonder(h,names(h.i)+' 碎丹成婴',5,12,'元婴异象','霞光贯日，百里灵潮倒灌山门，宗门上下共睹大修士诞生。');G.fame+=20}catch{}}
 wonder(h,stage(h),h.lv>=4?5:h.lv>=3?4:3,9,'渡劫成功',h.lv==1?'御剑与御兽已解锁':h.lv==3?'解锁化光飞行':'寿元增长至 '+spanYears(h)+' 岁');lifeStart(h)
-}else{if(doom12(h))return extinct(h);harm13(h,30);h.xp=Math.floor(limit(h)*.6);h.restUntil=G.time+6*years12(h);if(wearing(h,203))spark12(h);h.scars=(h.scars||0)+1;h.mode='养伤';h.hp=1;h.anim=0;chapter(h,'渡劫失败，养伤 '+years12(h)+' 年');delete h.lampRest21;effect(h,'天劫受伤','#ff9977')}
+}else{if(doom12(h))return extinct(h);harm13(h,30);h.xp=Math.floor(limit(h)*.6);h.restUntil=G.time+6*years12(h);h.scars=(h.scars||0)+1;h.mode='养伤';h.hp=1;h.anim=0;chapter(h,'渡劫失败，养伤 '+years12(h)+' 年');delete h.lampRest21;effect(h,'天劫受伤','#ff9977')}
 }
 function healStorm(h){h.restUntil=0;delete h.riftRecovery14;h.hp=hpmax(h);chapter(h,'伤势痊愈，重返山门');lifeStart(h)}
 function autoCare(dt){
@@ -436,7 +436,7 @@ function meet(pack){
 
 const riskDeath=[0,0,3,5,8,12,16,20,24,28,32,36]
 function deathRate(h){return G.people.filter(v=>!v.fallen).length<=1?0:riskDeath[h.lv]}
-function warning(h){return '失败养伤 '+years12(h)+' 年'+(h.lv>=2?' · 失败后陨落 '+deathRate(h)+'%'+(wearing(h,207)?h.lamp12===h.rounds?' · 命灯已用':' · 命灯可免死一次':''):'')}
+function warning(h){return '失败养伤 '+years12(h)+' 年'+(h.lv>=2?' · 失败后陨落 '+deathRate(h)+'%':'')}
 function extinct(h){
 let i=h.i;h.fallen=true;drop16(h,'雷劫');h.cause='雷劫';h.mode='陨落';h.hp=0;h.path=[];h.line=null;h.mortality=G.time;h.anim=0;h.pending=null;G.queue=G.queue.filter(j=>j!=i);G.focus=G.focus.filter(j=>j!=i)
 unlinkMate14(h,'此世终结')
@@ -585,14 +585,14 @@ function bind11(id,i){
 let h=G.people[i],a=catalog[id];if(h.fallen||h.deep19)return
 if(h.sigil.bound||h.bindPending13)return note('本命不可更改；待结契可在本命页取消')
 if(h.ancient===id){delete h.ancient}else return bindAsk13(i,id)
-h.hp=Math.min(h.hp,hpmax(h));save();review(id,i)}
+h.hp=Math.min(h.hp,hpmax(h));h.mp=Math.min(h.mp??maxi15(h),maxi15(h));h.sp=Math.min(h.sp??mind15(h),mind15(h));save();review(id,i)}
 function review(id,i=-1){
 let a=catalog[id],used=owner11(id),free=G.hoard[id]-used.length
 panel(relicTitles[a.t]+' · 认主',card('<div class=crest>'+icon11(a.k,4+a.t)+'<div><b class="glint g'+(2+a.t)+'">'+a.name+'</b>'+para(realmTag(a)+' · '+schoolName[a.k]+'专属 · '+(a.t?'本存档唯一':'可重复获得'))+'</div></div>'+para('认主后按特性条件触发')+record12(a)+para('持有 '+G.hoard[id]+'　闲置 '+free+'　'+grades[minSect[a.t]]+'认主')+para(a.t?'击败对应界域的妖王或空间节点首领有机会获得。':'本界巡山、妖王掉落或宗门商店选购。'))+priority().filter(h=>school(h)===a.k).sort((u,v)=>(v.i===i)-(u.i===i)).map(h=>card('<b>'+names(h.i)+'</b>　'+(catalog[h.ancient]?.name||'未配宝')+para(soulText15(h,a))+group(h.sigil?.bound?btn(h.ancient===id?'本命 · 查看':'已有本命','shrine('+h.i+')'):h.ancient===id||privateAncientCount24(h,id)||free&&sect12()>=minSect[a.t]?btn('结为本命','bindAsk13('+h.i+','+id+')',true):''))).join('')+group(btn('返回上页','stepBack()')+btn('同门宝物','collection('+a.t+','+i+')')+btn('开山收徒','recruit()')))}
 let relicTerm22='',relicPage22=0,relicSig22='';
 function relicSearch22(t,i,p,have,kind){relicTerm22=$('relicWord22').value.trim();relicPage22=0;collection(t,i,p,have,kind)}
 function collection(t=0,i=-1,p=-1,have=false,kind=0,page=null){
-if(t===2||!t&&kind===3)kind=0
+if(t>0||!t&&kind===3)kind=0
 let sig=[t,i,p,have,kind].join(',');if(sig!==relicSig22){relicPage22=0;relicSig22=sig}
 if(page!==null)relicPage22=page;
 let h=G.people[i],list=catalog.filter(a=>(!relicTerm22||(a.name+' '+a.gift.title+' '+schoolName[a.k]+' '+realmTag(a)).includes(relicTerm22))&&a.t===t&&(!kind||a.gift.type===["","战斗","百业","专属"][kind])&&(p<0||source12(a,p))&&(!h||a.k===school(h))&&(!have||G.hoard[a.id]))
@@ -734,29 +734,35 @@ const strokeTags=splitWords('初锋 三叠 引法 平澜 断潮 镇妖 残照 �
 const townTags=splitWords('巧手 静坐 清谈 行商 丹火 炉心 凯旋 猎王 悟道 飞雷 温玉 驯灵')
 const warTags=splitWords('甘露 冰魄 铁壁 破军 星雷 疾风 归元 流火')
 const homeTags=splitWords('聚财 采芝 玄砂 凝核 传经 养魂 招兽 绘符')
-const humanTraits=[
-['剑阵回锋','每第三击基础攻击提高 30%，全队攻击冷却缩短 0.55 秒，天雷充能 +18；冷却 4 秒。'],
-['镇岳续命','每场战斗首次被合法妖兽直击至零血时，回复气血上限的 45%。'],
-['星火聚符','施法增伤 22%，有 45% 概率额外凝聚一枚随机符箓（每战一次）；冷却 4 秒。'],
-['太清渡厄','渡劫成功率提高 11 个百分点，不超过原成功率上限。'],
-['山河巧工','每次生产主产物额外 3 份，并有 30% 概率发现 1 灵髓。'],
-['万灵护契','宗门成功捕兽返还 2 枚诱灵丸，灵兽默契额外 +2，最高 5。'],
-['流春丹心','自己炼丹多成两枚，每炉让伤期最长的同门减少一年养伤。'],
-['星核凝晶','每场胜利将 3 妖核转为 2 仙晶，至少保留 5 核。']]
-const boundTraits=[
-['问潮悟剑','日常修炼所得修为提高 50%。'],
-['崩岳金躯','合法妖兽直接攻击造成的伤害降低 33%。'],
-['悬河养魂','每温养三十日，获得 5 参悟及 2 典籍。'],
-['执白化劫','渡劫失败且生还时，养伤年数缩短 65%，向上取整。'],
-['七宿万工','每次生产额外三份主产物，工时缩短 30%。'],
-['逐魂引兽','每场胜利额外获得两份对应当地普通妖兽足迹。'],
-['岁木返春','每次亲自炼丹额外获得 2 血菩丹，并让所有养伤同门减少一年伤期。'],
-['暮鸦护灯','每一世首次遭遇雷劫陨落时免死，并额外缩短该次养伤期。'],
-['寒渊传经','每场胜利额外获得 8 典籍和 4 参悟。'],
-['归雁润脉','神通回复全队存活修士各 28 基础气血，冷却 4 秒。']]
+// High-grade named treasures use real percentage attributes and battle-only traits.
+const relicTriggers26=['每场首次出手','每第三次出手','施法时','普攻时','目标气血低于一半时出手','自身气血低于七成时出手'];
+const noRelicStats26=Object.freeze({atk:0,hp:0,mp:0,sp:0,mit:0});
+function relicStats26(a,awake=true){
+ if(!a||!a.t)return noRelicStats26;
+ if(a.combat26)return a.combat26[Number(!!awake)];
+ const v=a.id%4,k=a.k,hi=a.t===2;
+ const base=hi?[.26,.22,.24,.22,.10]:[.12,.10,.11,.10,.045];
+ const role=[[.045,0,0,.015,0],[0,.06,0,0,.035],[.025,0,.05,0,0],[.02,0,0,.045,0],[0,.04,0,.015,.025],[.025,.02,0,.02,0],[0,.045,.035,0,.015],[.05,0,.02,0,0]][k];
+ const f=hi&&!awake?.74:1;
+ return Object.fromEntries(['atk','hp','mp','sp','mit'].map((key,i)=>[key,Math.round((base[i]+role[i]+v*(i===4?.005:.008))*f*1000)/1000]))
+}
+function relicLiveStats26(h){let a=catalog[h?.ancient];return a?.t&&wearing(h,a.id)?relicStats26(a,awakened(h)):relicStats26(null)}
+function relicPct26(v){return +(v*100).toFixed(1)+'%'}
+function relicStatLine26(a,awake=true){
+ let b=relicStats26(a,awake);
+ return '攻击 +'+relicPct26(b.atk)+'　气血上限 +'+relicPct26(b.hp)+'　法力上限 +'+relicPct26(b.mp)+'　神识上限 +'+relicPct26(b.sp)+'　同境承伤 −'+relicPct26(b.mit)
+}
+function relicBaseSoul26(a){return a.t===2?.63+a.v*.015:a.t===1?.38+a.v*.014:.16+a.v*.012}
+function highGift26(a){
+ let hi=a.t===2,i=a.id-100,k=hi?[7,2,8,1,3,5,6,0,7,9][a.id-200]:i%10,
+ j=hi?[1,2,2,2,2,1,2,4,3,2][a.id-200]:Math.floor(i/20),v=hi?(a.id-200)%3:i%20>=10?1:0;
+ // Stronger than ordinary ancient effects; no economy, cultivation, trial or revival effect.
+ let amount=Number(((hi?[38,1.45,3.5,3.6,32,.70,24,40,28,26]:[18,.85,2.1,2.4,20,.34,12,24,16,14])[k]*(1+v*.08)).toFixed(2));
+ let what=['最低相对气血的存活队员回复 '+amount+' 基础气血','定身群敌 '+amount+' 秒','全队护盾至少持续 '+amount+' 秒','破甲至少持续 '+amount+' 秒','天雷充能 +'+amount,'全队攻击冷却缩短 '+amount+' 秒','全队存活者各回复 '+amount+' 基础气血','本次基础伤害提高 '+amount+'%','自身回复 '+amount+'% 法力','自身回复 '+amount+'% 神识'];
+ return {war:true,j,k,s:hi?3:2,amount,title:(hi?'至宝·':'灵印·')+a.name+'·'+relicWar21[k],desc:relicTriggers26[j]+'，'+what[k]+'。冷却 '+(hi?3:4)+' 秒。',type:'战斗',high26:true}
+}
 function source12(a,p){return a.p===p||p===0&&a.t===2&&a.id<208}
 function realmTag(a){return a.t===2&&a.id<208?'人界 / '+planes[a.p]:planes[a.p]}
-function logic12(id){return id>=100&&id<108?100+id%8:id}
 function wearing(h,id){let a=catalog[id];return !!a&&h.sigil?.dur!==0&&!h.fallen&&h.ancient===id&&school(h)===a.k&&sect12()>=minSect[a.t]}
 function awakened(h){return (h.world||0)>=1}
 // Each tier has distinct trigger-and-effect pairings; all values reflect real handlers.
@@ -765,29 +771,21 @@ const relicHome21=['悟道','采芝','玄砂','凝核','传经','养魂','招兽
 const relicCombatTriggers21=[0,1,2,4,5],relicCivilTriggers21=[0,1,4,5,6,7,8,9,10,11]
 function describe12(a){
 let id=a.id
-if(a.t===2)return {title:boundTraits[id-200][0],desc:boundTraits[id-200][1],type:'至宝'}
-if(a.t===1&&id>=100&&id<108)return {title:humanTraits[a.k][0],desc:humanTraits[a.k][1],type:'专属'}
+if(a.t)return highGift26(a)
 let pos=id<100?id:id-108,idx=id-210,war=a.added22?idx%3!==2:pos<50,j=a.added22?(war?[0,1,2,4,5][Math.floor(idx/3)%5]:[0,4,5,7,8,10,9,11][Math.floor(idx/3)]):war?relicCombatTriggers21[Math.floor(pos/10)]:relicCivilTriggers21[Math.floor((pos-50)/5)],k=a.added22?(idx+Math.floor(idx/3))%10:war?pos%10:((pos-50)%5+(Math.floor((pos-50)/5)%2)*5),s=a.t?2:a.added22?1.25:1
 let amount=Number(((war?[10,0.6,1.2,1.5,10,.18,6,12,7,4]:[1,2,2,1,2,6,1,1,1,2])[k]*s).toFixed(2))
 if(!war)amount=Math.ceil(amount);
 let what=war?['最低相对气血的存活队员回复 '+amount+' 基础气血','定身群敌 '+amount+' 秒','全队护盾至少持续 '+amount+' 秒','破甲至少持续 '+amount+' 秒','天雷充能 +'+amount,'全队攻击冷却缩短 '+amount+' 秒','全队存活者各回复 '+amount+' 基础气血','本次基础伤害提高 '+amount+'%','自身回复 '+amount+'% 法力','自身回复 '+amount+'% 神识']:['获得 '+amount+' 参悟','采得 '+amount+' 灵草','获得 '+amount+' 淬砂','凝结 '+amount+' 妖核','得到 '+amount+' 典籍','本命法宝灵性及自身精力各 +'+amount,'得到 '+amount+' 枚诱灵丸','随机一种符箓 +'+amount,'得到 '+amount+' 灵髓','得到 '+amount+' 玄铁']
 let title=(war?strokeTags:townTags)[j]+'·'+(war?relicWar21:relicHome21)[k]
 return {war,j,k,s,amount,title:(a.added22?'新藏·'+a.name+'·':a.t?'灵印·':'古纹·')+title,desc:(war?combatWhen:lifeWhen)[j]+'，'+what[k]+(war?'。冷却 '+(a.t?4:5)+' 秒。':'。'),type:war?'战斗':'百业'}}
-for(let a of catalog)a.gift=describe12(a)
+for(let a of catalog){a.gift=describe12(a);if(a.t)a.combat26=[relicStats26(a,false),relicStats26(a,true)]}
 function spark12(h){let a=catalog[h.ancient];G.echo12??={};G.echo12[a.id]=(G.echo12[a.id]||0)+1
 if(G.time>=(h.glimmer12||0)){effect(h,a.gift.title,a.t===2?'#ffe184':a.t?'#a1f8f4':'#edbbff');h.glimmer12=G.time+2}}
 function recover12(h,years=1){if(h.riftRecovery14)return;h.restUntil=Math.max(G.time,h.restUntil-years*6);if(!injured(h))healStorm(h)}
 function civil12(h,j,x){
-if(!h||!wearing(h,h.ancient))return
-let id=logic12(h.ancient),a=catalog[h.ancient].gift
-if(id===104&&j===0){if(roll(100)>=30)return;G.jade++}
-else if(id===105&&j===11&&G.pets[x]){G.pills[3]+=2;G.pets[x].trust=Math.min(5,(G.pets[x].trust||0)+2)}
-else if((id===106||id===206)&&j===4){let list=G.people.filter(u=>!u.fallen&&injured(u)&&!u.riftRecovery14).sort((a,b)=>b.restUntil-a.restUntil);if(id===206){G.pills[1]+=2;list.forEach(u=>recover12(u))}else{G.pills[x]+=2;if(list.length)recover12(list[0])}}
-else if(id===107&&j===6){if(G.core<8)return;G.core-=3;G.over.shard+=2}
-else if(id===202&&j===10){G.insight+=5;G.scroll+=2}
-else if(id===205&&j===6)G.tracks[track11(false)]+=2
-else if(id===208&&j===6){G.scroll+=8;G.insight+=4}
-else if(a.war===false&&a.j===j){
+if(!h||!wearing(h,h.ancient)||catalog[h.ancient].t)return;
+let a=catalog[h.ancient].gift
+if(a.war===false&&a.j===j){
 let n=a.amount
 switch(a.k){case 0:G.insight+=n;break;case 1:G.herb+=n;break;case 2:G.quench+=n;break;case 3:G.core+=n;break;case 4:G.scroll+=n;break;case 5:h.sigil.heat=Math.min(100,h.sigil.heat+n);h.life.energy=Math.min(100,h.life.energy+n);break;case 6:G.pills[3]+=n;break;case 7:G.runes[roll(4)]+=n;break;case 8:G.jade+=n;break;case 9:G.ore+=n;break}
 }else return
@@ -797,45 +795,40 @@ function quick12(party,n){for(let u of party)u.cd=Math.max(0,u.cd-n)}
 function heal12(party,n){for(let u of party)if(u.hp>0)patchHP13(u,n)}
 function war12(h,m,n,skill,party){
 if(!wearing(h,h.ancient)||!strikeOK(h)||h.proc12>G.time)return n
-let id=logic12(h.ancient),a=catalog[h.ancient].gift
-if(id===100&&h.strike%3===0){quick12(party,.55);F.charge=Math.min(100,F.charge+18);n*=1.3}
-else if(id===102&&skill){n*=1.22;if(!h.scribed&&roll(100)<45){h.scribed=true;G.runes[roll(4)]++}}
-else if(id===209&&skill)heal12(party,28)
-else if(a.war){
-let fire=[h.strike===1,h.strike%3===0,skill,!skill,m.hp<m.max/2,m.type===2]
+let a=catalog[h.ancient].gift
+if(a.war){
+let fire=a.high26?[h.strike===1,h.strike%3===0,skill,!skill,m.hp<m.max/2,h.hp<hpmax(h)*.7]:[h.strike===1,h.strike%3===0,skill,!skill,m.hp<m.max/2,m.type===2]
 if(!fire[a.j])return n
 let v=a.amount
 switch(a.k){case 0:heal12([...party].filter(u=>u.hp>0).sort((a,b)=>a.hp/hpmax(a)-b.hp/hpmax(b)).slice(0,1),v);break;case 1:F.stun=Math.max(F.stun,v);break;case 2:F.shield=Math.max(F.shield,v);break;case 3:F.break=Math.max(F.break,v);break;case 4:F.charge=Math.min(100,F.charge+v);break;case 5:quick12(party,v);break;case 6:heal12(party,v);break;case 7:n*=1+v/100;break;case 8:h.mp=Math.min(maxi15(h),(h.mp||0)+maxi15(h)*v/100);break;case 9:h.sp=Math.min(mind15(h),(h.sp||0)+mind15(h)*v/100);break}
 }else return n
-h.proc12=G.time+(catalog[h.ancient].t?4:5);spark12(h);return n}
+h.proc12=G.time+([5,4,3][catalog[h.ancient].t]);spark12(h);return n}
 // Rift encounters use turn-based combat, not the normal field cooldown clock.
 // Return only realm-safe attack/mitigation adjustments, with no save mutation.
 function riftRelic21(h,z){
 let a=catalog[h.ancient];if(!a||!wearing(h,a.id)||!riftCanStrike14(h,z))return {attack:1,mit:0}
-let id=logic12(a.id),g=a.gift,attack=1,mit=0
-if(g.war){let s=a.t?2:1;attack+=([.025,.035,.015,.045,.035,.035,.025,.06,.025,.025][g.k])*s;mit+=([.025,.025,.04,0,0,.015,.035,0,.025,.015][g.k])*s}
-if(id===100||id===102)attack+=.12
-if(id===101)mit+=.1
-if(id===201)mit+=.16
-if(id===209)mit+=.08
-if(a.t===2&&awakened(h)){attack+=.10;mit+=.05}
-return {attack,mit}}
+let g=a.gift,attack=1,mit=relicLiveStats26(h).mit;
+if(g.war){let s=a.t?1.5:1;attack+=([.025,.035,.015,.045,.035,.035,.025,.06,.025,.025][g.k])*s;mit+=([.025,.025,.04,0,0,.015,.035,0,.025,.015][g.k])*s}
+if(a.t===2&&awakened(h)){attack+=.04;mit+=.02}
+return {attack,mit:Math.min(.22,mit)}}
 function hit12(h,dmg){
 if(!Number.isFinite(dmg)||dmg<=0)return;
-if(wearing(h,201)){dmg=Math.max(1,Math.round(dmg*.67));spark12(h)}
+dmg=Math.max(1,Math.round(dmg*(1-relicLiveStats26(h).mit)));
 if(special13(h,"镇岳铜身"))dmg=Math.max(1,Math.round(dmg*.82));if(h.hp>0&&h.hp<=dmg&&special13(h,"魂灯替命术")&&!h.ghost13){h.ghost13=true;h.hp=Math.ceil(hpmax(h)*.2);effect(h,"魂灯续命",gold);return}
-if(h.hp>0&&h.hp<=dmg&&wearing(h,105)&&!h.saved12){h.saved12=true;h.hp=Math.ceil(hpmax(h)*.45);spark12(h)}
-else h.hp=Math.max(0,h.hp-dmg)}
-function doom12(h){if(roll(100)>=deathRate(h))return false
-if(wearing(h,207)&&h.lamp12!==h.rounds){h.lamp12=h.rounds;h.lampRest21=true;spark12(h);chapter(h,'命灯替劫，保住此世性命');return false}return true}
-function years12(h){return Math.ceil(illYears[h.lv]*(wearing(h,203)?.35:h.lampRest21?.65:1))}
+h.hp=Math.max(0,h.hp-dmg)}
+function doom12(h){return roll(100)<deathRate(h)}
+function years12(h){return Math.ceil(illYears[h.lv])}
 function relicScale(a,h){return a.t===2&&!awakened(h)?.55:1}
+function relicAttributes26(a){
+ if(!a.t)return '';
+ return '<div class=spec15><b>认主战斗属性'+(a.t===2?' · 飞升解封后':'')+'</b>'+para(relicStatLine26(a))+para('神通共击：额外自身攻击 × '+relicPct26(relicBaseSoul26(a))+'（未含温养与淬炼）')+(a.t===2?para('人界未解封：'+relicStatLine26(a,false)+'；共击 × '+relicPct26(relicBaseSoul26(a)*.55)):'')+para('认主完好且达到宗门阶位才生效；同境减伤，不能跨大境界破防。')+'</div>'
+}
 function active12(h){let a=catalog[h.ancient]
 if(!a)return ''
-return '<div class="trait12"><b>'+a.name+' · '+a.gift.title+'</b>'+para(wearing(h,a.id)?a.gift.desc:'法宝破损或宗门阶位不足，效果暂停。')+(a.t===2?para(awakened(h)?mandateText[a.id-200]+'；冷却 5 秒':'持有者飞升灵界后解封第二特性。'):'')+btn('查看法宝','review('+a.id+','+h.i+')')+'</div>'}
+return '<div class="trait12"><b>'+a.name+' · '+a.gift.title+'</b>'+para(wearing(h,a.id)?a.gift.desc:'法宝破损或宗门阶位不足，效果暂停。')+(a.t?para((wearing(h,a.id)?'生效：':'未生效，预览：')+relicStatLine26(a,awakened(h))):'')+(a.t===2?para(awakened(h)?mandateText[a.id-200]+'；冷却 5 秒':'持有者飞升灵界后解封第二特性。'):'')+btn('查看法宝','review('+a.id+','+h.i+')')+'</div>'}
 function record12(a){
 let p=a.t===2&&a.id<208?'人界妖王亦可掉落，与上界共用唯一名额。':''
-return '<div class="trait12"><b class="glint g'+(a.t+2)+'">'+a.gift.title+'</b>'+para(a.gift.desc)+(a.gift.war||a.id>=100&&a.id<108||a.t===2?para('秘境按回合折算部分攻防增益，严格服从境界压制。'):'')+(a.t===2?'<b>飞升解封</b>'+para(mandateText[a.id-200]+'；冷却 5 秒，不突破境界压制。')+para('人界修士仅激活第一特性，共击威力按 55% 折算。持有者飞升灵界后恢复全部加成。'+p):'')+'</div>'}
+return relicAttributes26(a)+'<div class="trait12"><b class="glint g'+(a.t+2)+'">'+a.gift.title+'</b>'+para(a.gift.desc)+(a.gift.war||a.id>=100&&a.id<108||a.t===2?para('野外按秒触发；切磋、大比与秘境按回合折算，控制与加速转换为有上限的攻防效果，严格服从境界压制。'):'')+(a.t===2?'<b>飞升解封</b>'+para(mandateText[a.id-200]+'；冷却 5 秒，不突破境界压制。')+para('人界修士仅激活第一特性，共击威力按 55% 折算。持有者飞升灵界后恢复全部属性和共击加成。'+p):'')+'</div>'}
 function hunt12(k){
 if(k!=null){G.seek12=k;save()}
 let s=G.seek12??-1
@@ -849,7 +842,7 @@ return normal||higher}
 function sect12(){return Math.max(G.grade,G.maxGrade12||0)}
 function power12(a,h){return soulText15(h,a)}
 function giftList12(t,i,p,have,kind){
-return t===2?'':group(['全部特性','战斗','百业','专属'].map((v,j)=>j===3&&!t?'':btn(v,'collection('+[t,i,p,have,j].join(',')+')',j===kind)).join(''))}
+return t>0?para('本阶全部为战斗特性'):group(['全部特性','战斗','百业','专属'].map((v,j)=>j===3&&!t?'':btn(v,'collection('+[t,i,p,have,j].join(',')+')',j===kind)).join(''))}
 
 const classic13=[
 '雨芽生息谱 星雀点锋 雾汀踏波 岚篁流刃 岩鳞护脉',
@@ -900,7 +893,7 @@ function harm13(h,n){
 let s=h.sigil;if(!s?.bound||s.dur<=0||h.fallen)return
 let old=s.dur;s.dur=Math.max(0,s.dur-n)
 for(let b of [60,25,0])if(old>b&&s.dur<=b){s.loss+=b?8:14;chapter(h,s.name+' 受损，根基剩余 '+(100-s.loss)+'%');if(!b)wonder(h,s.name+' 破碎',4,9,'根基受创','法宝暂时失效，可在本命页修复，之后再重塑根基。')}
-h.hp=Math.min(h.hp,hpmax(h))}
+h.hp=Math.min(h.hp,hpmax(h));h.mp=Math.min(h.mp??maxi15(h),maxi15(h));h.sp=Math.min(h.sp??mind15(h),mind15(h))}
 const recipes13=[
 ['星铸','神通附带星铸共击',6,2,1,0],
 ['磐山','神通共击时回复 8% 气血',8,2,1,0],
@@ -1003,9 +996,11 @@ let i=v>=1e12?3:v>=1e8?2:v>=1e4?1:0
 return i?+(v/(10000**i)).toFixed(2)+['','万','亿','兆'][i]:Math.round(v).toLocaleString('en-US')}
 function vitality13(h){
 let raw=rawLife13(h)+sectBuff13(h,1)
-return scaled13(h,Math.max(90,Math.min(500,(raw>275?275+Math.sqrt(raw-275)*8:raw)*(1+(h.sub||0)*.12))*foundation13(h)))}
+let base=Math.max(90,Math.min(500,(raw>275?275+Math.sqrt(raw-275)*8:raw)*(1+(h.sub||0)*.12))*foundation13(h))
+return Math.round(scaled13(h,base)*(1+relicLiveStats26(h).hp))}
 function force13(h,n){
-return scaled13(h,Math.max(14,Math.min(104,(n>56?56+Math.sqrt(n-56)*3:n)*(1+(h.sub||0)*.12))*foundation13(h)*(has(h,0)?1.12:1)))}
+let base=Math.max(14,Math.min(104,(n>56?56+Math.sqrt(n-56)*3:n)*(1+(h.sub||0)*.12))*foundation13(h)*(has(h,0)?1.12:1))
+return Math.round(scaled13(h,base)*(1+relicLiveStats26(h).atk))}
 function hitPower13(h){return force13(h,24+h.lv*5+power(h))}
 function patchHP13(h,n){if(!h||h.fallen||h.hp<=0)return;if(h.riftRecovery14&&injured(h)){h.hp=1;return}h.hp=Math.min(hpmax(h),h.hp+scaled13(h,n))}
 function enemyHit13(h,n,f){
@@ -1027,7 +1022,7 @@ h??=f.team.map(i=>G.people[i]).filter(v=>v.hp&&strikeOK(v,f)).sort((a,b)=>b.lv-a
 return h&&strikeOK(h,f)?scaled13(h,n):0}
 function balance13(i){
 let h=G.people[i]
-panel('境界压制 · '+names(i),card('<b>'+stage(h)+'　'+(h.bio.grade===4?'天骄':'修士')+'</b>'+para('气血 '+h.hp.toLocaleString()+' / '+hpmax(h).toLocaleString()+'　攻击 '+hitPower13(h).toLocaleString())+para('最高可伤及 '+level11(cap11(h))+'期。高出一个大境界，低境攻击无效。高境命中可直接击败低境修士。')+para('组队只计算符合条件的出手者。灵兽、符箓、援军不能突破大境界。'))+para('每升一个大境界，换算倍率 ×8。功法已按境界折算，法器只影响催动效果，面板显示换算后的实值。金丹即结丹。')+realm.map((s,j)=>'<div class="row law13"><b>'+s+'</b><small>气血 '+pretty13(90*unit13(j))+'–'+pretty13(500*unit13(j))+'</small><small>攻 '+pretty13(14*unit13(j))+'–'+pretty13(104*unit13(j))+'</small></div>').join(''))}
+panel('境界压制 · '+names(i),card('<b>'+stage(h)+'　'+(h.bio.grade===4?'天骄':'修士')+'</b>'+para('气血 '+h.hp.toLocaleString()+' / '+hpmax(h).toLocaleString()+'　攻击 '+hitPower13(h).toLocaleString())+para('最高可伤及 '+level11(cap11(h))+'期。高出一个大境界，低境攻击无效。高境命中可直接击败低境修士。')+para('组队只计算符合条件的出手者。灵兽、符箓、援军不能突破大境界。'))+para('每升一个大境界，换算倍率 ×8。功法已按境界折算，普通储物袋法器只影响催动效果；通天灵宝与玄天至宝认主后另乘战斗属性。下表为未计高阶本命宝的基础范围。金丹即结丹。')+realm.map((s,j)=>'<div class="row law13"><b>'+s+'</b><small>气血 '+pretty13(90*unit13(j))+'–'+pretty13(500*unit13(j))+'</small><small>攻 '+pretty13(14*unit13(j))+'–'+pretty13(104*unit13(j))+'</small></div>').join(''))}
 function migrate13(){
 if(G.v13)return
 G.v13=true
