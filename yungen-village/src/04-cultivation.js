@@ -39,42 +39,68 @@ else if(diff<0)a[0]=(a[0]||0)-diff;
 G.cash=a.reduce((n,q,i)=>n+Math.max(0,q||0)*stoneValues14[i],0);
 }
 function stoneSummary14(){syncStoneWallet14();return stoneNames14.map((n,i)=>n+' ×'+(G.stoneWallet14?.[i]||0)).join('　')}
-function veinUnlocked14(i){let lv=G.people?.reduce((m,h)=>!h.fallen&&h.lv>m?h.lv:m,0)||0;return i===0||(i===1&&(G.grade>=1||lv>=2))||(i===2&&((G.grade>=3&&G.link14)||lv>=3))||(i===3&&((G.grade>=5&&G.link14)||lv>=4))}
+function highestLivingLv14(){return G.people?.reduce((m,h)=>!h.fallen&&h.lv>m?h.lv:m,0)||0}
+function pioneerCore14(){return highestLivingLv14()<4&&!(G.grade>=5&&G.link14)&&!!G.people?.some(h=>!h.fallen&&h.lv===3&&h.sub===2&&h.xp>=limit(h))}
+function veinUnlocked14(i){let lv=highestLivingLv14();return i===0||(i===1&&(G.grade>=1||lv>=2))||(i===2&&((G.grade>=3&&G.link14)||lv>=3))||(i===3&&((G.grade>=5&&G.link14)||lv>=4||pioneerCore14()))}
+// 元婴圆满可尝试核心裂隙，解决第一次化神所需极品灵石的循环门槛。
+// 探采一次最多1枚，连续8次未采出时保底；化神正式开采恢复普通核心产量。
+function veinMiningTerms14(i,b){let pioneer=i===3&&pioneerCore14(),rng=[[50,80],[8,12],[2,4],[1,2]][i],cd=Math.max(2,veinCooldown14[i]*b.cdScale),ch=Math.min(98,(pioneer?12:veinChances14[i])+b.chance);return {pioneer,cd,ch,lo:pioneer?1:Math.max(1,Math.round(rng[0]*b.yieldScale)),hi:pioneer?1:Math.max(1,Math.round(rng[1]*b.yieldScale)),yieldScale:b.yieldScale,rng}}
+function veinMiningSuccess14(i,t,v){let success=Math.random()*100<t.ch;if(t.pioneer){v.coreDry14=(v.coreDry14||0)+1;if(v.coreDry14>=8)success=true}if(i===3&&success)v.coreDry14=0;return success}
+function veinMiningQty14(t){return t.pioneer?1:Math.max(1,Math.floor((t.rng[0]+Math.floor(Math.random()*(t.rng[1]-t.rng[0]+1)))*t.yieldScale+.5))}
 function veinBonus14(){let pl=Math.max(1,Math.min(5,G.peaks17?.[1]||1));let gv=Math.min(4,(G.veinGuards14||[]).filter(id=>canGuard14(G.people?.[id])).length),gp=(G.puppets14||[]).filter(p=>p.job==='vein'&&(p.dur14??100)>0).length;return {peak:pl,chance:(pl-1)*3+gv*2+gp*3,cdScale:Math.max(.45,1-(pl-1)*.07-gv*.05-gp*.08),yieldScale:1+(pl-1)*.08+gv*.06+gp*.12}}
 function veinMenu14(){
-G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};
-let v=G.vein14,b=veinBonus14(),needDew=Math.max(0,taichuPrice14-(G.cash||0));
+G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};syncStoneWallet14();
+let v=G.vein14,b=veinBonus14(),top=G.stoneWallet14[3]||0;
 let rows=[0,1,2,3].map(i=>{
- let unlock=veinUnlocked14(i),cd=Math.max(2,+(veinCooldown14[i]*b.cdScale).toFixed(1)),ch=Math.min(98,veinChances14[i]+b.chance),left=Math.max(0,cd-(G.time-(v.last[i]??-999)));
- let lo=Math.round([[50,80],[8,12],[2,4],[1,2]][i][0]*b.yieldScale),hi=Math.round([[50,80],[8,12],[2,4],[1,2]][i][1]*b.yieldScale);
- let desc=['浅层灵脉 · 灵气平稳，适合初学采矿','中层灵脉 · 岩层坚硬，需要更强修为','深层灵脉 · 元婴修士可开采','核心灵眼 · 化神修士可开采'][i];
- let lock=i===1?'宗门升至一阶后开放':i===2?'元婴修士，或宗门三阶并贯通人界灵脉后开放':'化神修士，或宗门五阶并贯通人界灵脉后开放';
- return card('<div class=row><b>'+stoneNames14[i]+'灵脉</b><small>'+(unlock?'已开放':'尚未贯通')+'</small></div>'+para(desc)+para('成功率 '+ch+'% · 冷却 '+cd+' 秒 · 每次 '+lo+'～'+hi+' 枚 · 累计 '+(v.total[i]||0)+' 枚')+(unlock?(left>0?para('灵脉恢复中：'+left.toFixed(1)+' 秒'):btn('开采灵脉','mineVein14('+i+')',true)):para(lock)));
+ let unlock=veinUnlocked14(i),t=veinMiningTerms14(i,b),left=Math.max(0,t.cd-(G.time-(v.last[i]??-999)));
+ let desc=['浅层灵脉 · 灵气平稳，适合初学采矿','中层灵脉 · 岩层坚硬，需要更强修为','深层灵脉 · 元婴修士可开采',t.pioneer?'核心裂隙 · 元婴圆满试采，只产1枚极品':'核心灵眼 · 化神修士可正式开采'][i];
+ let lock=i===1?'宗门升至一阶后开放':i===2?'元婴修士，或宗门三阶并贯通人界灵脉后开放':'有元婴后期圆满修士即可试采；化神或宗门五阶并贯通人界灵脉后正式开放';
+ return card('<div class=row><b>'+stoneNames14[i]+'灵脉</b><small>'+(unlock?'已开放':'尚未贯通')+'</small></div>'+para(desc)+para('成功率 '+t.ch+'% · 冷却 '+t.cd.toFixed(1)+' 秒 · 每次 '+t.lo+'～'+t.hi+' 枚 · 累计 '+(v.total[i]||0)+' 枚')+(t.pioneer?para('核心裂隙保底：连续未出 '+(v.coreDry14||0)+' / 8 次，第8次必出。'):'')+(unlock?(left>0?para('灵脉恢复中：'+left.toFixed(1)+' 秒'):btn('开采灵脉','mineVein14('+i+')',true)):para(lock)));
 }).join('');
-panel('灵脉采集 · 灵石唯一来源',card('<b>灵石储量 · '+G.cash+'</b>'+para(stoneSummary14())+para('丹峰 '+b.peak+' 阶、驻守与傀儡合计加成：成功率 +'+b.chance+'% · 冷却 -'+Math.round((1-b.cdScale)*100)+'% · 产量 +'+Math.round((b.yieldScale-1)*100)+'%（升丹峰可提升效率）')+para(needDew?'距购入太初露（'+taichuPrice14+' 灵石）还差 '+needDew+' 灵石':'已可前往宗门商店购入太初露 ×'+Math.floor((G.cash||0)/taichuPrice14)) +para('自动采集仅维持各品阶经营储备：'+stoneNames14.map((n,i)=>n+' '+veinReserve14(i)+' 枚').join(' · ')+'。库存达到目标后暂停该层，消耗后恢复；手动开采不限库存。')+para('所有新灵石只从灵脉开采；兑换比 1 中品 = 10 初品，1 高品 = 10 中品，1 极品 = 10 高品。'))+rows+group(btn('驻守灵脉 ('+((G.veinGuards14||[]).length)+'人)','veinGuardMenu14()')+btn('自动采集：'+(G.veinAuto14!==false?'开':'关'),'toggleVeinAuto14()',G.veinAuto14!==false)+btn('材料图鉴','sourceBook14()'))+group(btn('宗门商店','sectShop14()')+btn('三峰议事','summits17(1)')+btn('返回宗门','hub()')));
+panel('灵脉采集 · 灵石唯一来源',card('<b>灵石储量 · '+G.cash+'</b>'+para(stoneSummary14())+para('丹峰 '+b.peak+' 阶、驻守与傀儡合计加成：成功率 +'+b.chance+'% · 冷却 -'+Math.round((1-b.cdScale)*100)+'% · 产量 +'+Math.round((b.yieldScale-1)*100)+'%（升丹峰可提升效率）')+para(top?'已可前往宗门商店购入太初露 ×'+top:'太初露需1枚极品灵石，其他品阶不能抵价。元婴后期圆满即可试采核心裂隙。')+para('自动采集仅维持各品阶经营储备：'+stoneNames14.map((n,i)=>n+' '+veinReserve14(i)+' 枚').join(' · ')+'。库存达到目标后暂停该层，消耗后恢复；手动开采不限库存。')+para('所有新灵石只从灵脉开采；兑换比 1 中品 = 10 初品，1 高品 = 10 中品，1 极品 = 10 高品。'))+rows+group(btn('驻守灵脉 ('+((G.veinGuards14||[]).length)+'人)','veinGuardMenu14()')+btn('自动采集：'+(G.veinAuto14!==false?'开':'关'),'toggleVeinAuto14()',G.veinAuto14!==false)+btn('材料图鉴','sourceBook14()'))+group(btn('宗门商店','sectShop14()')+btn('三峰议事','summits17(1)')+btn('返回宗门','hub()')));
 }
-function mineVein14(i){syncStoneWallet14();let v=G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};if(!veinUnlocked14(i))return note('尚未达到此阶灵脉的开采条件');let b=veinBonus14(),cd=Math.max(2,veinCooldown14[i]*b.cdScale),ch=Math.min(98,veinChances14[i]+b.chance);let left=cd-(G.time-(v.last[i]??-999));if(left>0)return note('灵脉尚未恢复：'+left.toFixed(1)+' 秒');v.last[i]=G.time;v.tries[i]=(v.tries[i]||0)+1;if(Math.random()*100>=ch){log('灵脉采集失败 · '+stoneNames14[i]+'灵脉');save(true);veinMenu14();return note('灵脉反噬，未能采得灵石；等待恢复后可再试')}let rawQty=[[50,80],[8,12],[2,4],[1,2]][i][0]+Math.floor(Math.random()*([[50,80],[8,12],[2,4],[1,2]][i][1]-[[50,80],[8,12],[2,4],[1,2]][i][0]+1));let qty=Math.max(1,Math.floor(rawQty*b.yieldScale+0.5));G.stoneWallet14??=[0,0,0,0];G.stoneWallet14[i]=(G.stoneWallet14[i]||0)+qty;G.cash=G.stoneWallet14.reduce((n,q,j)=>n+q*stoneValues14[j],0);syncStoneWallet14();v.total[i]=(v.total[i]||0)+qty;log('灵脉采集 · '+stoneNames14[i]+' ×'+qty+'（唯一灵石来源）');save(true);veinMenu14();note('采得 '+stoneNames14[i]+' ×'+qty)}
-const taichuPrice14=500;
-function sectShop14(){panel('宗门商店',card('<b>太初露</b>'+para('价格：'+taichuPrice14+' 灵石 / 瓶')+para('库存：'+(G.seeds||0)+' 瓶。太初露现已改为宗门商店专售，不再从秘境或战斗掉落。可用于赐予元婴后期圆满修士，解锁化神渡劫。')+para('当前灵石：'+(G.cash||0)+'　'+stoneSummary14())+btn('购买太初露 · '+taichuPrice14+' 灵石','buyTaichu14()',true))+group(btn('灵脉采集','veinMenu14()')+btn('返回宗门','sect()')))}
-function buyTaichu14(){if((G.cash||0)<taichuPrice14)return note('灵石不足，请先前往灵脉采集');G.cash-=taichuPrice14;G.seeds=(G.seeds||0)+1;log('宗门商店购入太初露 ×1');save();sectShop14();note('已购入太初露 ×1')}
+function mineVein14(i){syncStoneWallet14();let v=G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};if(!Number.isInteger(i)||!veinUnlocked14(i))return note('尚未达到此阶灵脉的开采条件');let t=veinMiningTerms14(i,veinBonus14()),left=t.cd-(G.time-(v.last[i]??-999));if(left>0)return note('灵脉尚未恢复：'+left.toFixed(1)+' 秒');v.last[i]=G.time;v.tries[i]=(v.tries[i]||0)+1;if(!veinMiningSuccess14(i,t,v)){log('灵脉采集失败 · '+stoneNames14[i]+'灵脉');save(true);veinMenu14();return note('灵脉反噬，未能采得灵石；等待恢复后可再试')}let qty=veinMiningQty14(t);G.stoneWallet14??=[0,0,0,0];G.stoneWallet14[i]=(G.stoneWallet14[i]||0)+qty;G.cash=G.stoneWallet14.reduce((n,q,j)=>n+q*stoneValues14[j],0);syncStoneWallet14();v.total[i]=(v.total[i]||0)+qty;log('灵脉采集 · '+stoneNames14[i]+' ×'+qty+'（唯一灵石来源）');save(true);veinMenu14();note('采得 '+stoneNames14[i]+' ×'+qty)}
+const taichuPrice14={grade:3,qty:1};
+const sectShopItems14=[
+ {key:'herb',name:'灵草',amount:25,grade:0,qty:100,minLv:0,desc:'炼丹、养伤与峰脉建设'},
+ {key:'ore',name:'玄铁',amount:12,grade:1,qty:8,minLv:0,desc:'炼器、傀儡与阵材基础'},
+ {key:'core',name:'妖核',amount:8,grade:1,qty:10,minLv:0,desc:'兽核精华，用于炼器与傀儡'},
+ {key:'jade',name:'灵髓',amount:4,grade:2,qty:4,minLv:3,desc:'高阶法宝温养、淬炼与傀儡'},
+ {key:'quench',name:'淬砂',amount:10,grade:2,qty:5,minLv:3,desc:'高阶法器与机关铸造'},
+ {key:'scroll',name:'典籍',amount:25,grade:1,qty:12,minLv:1,desc:'藏经阁研习与宗门传承'},
+ {key:'shard',name:'仙晶',amount:4,grade:1,qty:10,minLv:1,desc:'夺舍重修等机缘消耗'},
+ {key:'voidCrystal14',name:'太虚晶',amount:1,grade:3,qty:3,minLv:4,desc:'极稀有空间珍材'},
+ {key:'piece0',name:'裂界石',amount:1,grade:3,qty:2,minLv:4,desc:'定界盘材料，须有化神修士'},
+ {key:'piece1',name:'空痕砂',amount:1,grade:3,qty:2,minLv:4,desc:'定界盘材料，须有化神修士'},
+ {key:'piece2',name:'妖王髓',amount:1,grade:3,qty:2,minLv:4,desc:'定界盘材料，须有化神修士'}
+];
+function shopPriceText14(req){return req.qty+' 枚'+stoneNames14[req.grade]}
+function shopItemQty14(a){if(a.key==='shard')return G.over?.shard||0;if(a.key.startsWith('piece'))return G.pieces?.[Number(a.key.slice(5))]||0;return G[a.key]||0}
+function shopItemOpen14(a){return highestLivingLv14()>=a.minLv}
+function sectShop14(){syncStoneWallet14();let top=G.stoneWallet14[3]||0;panel('宗门商店 · 珍材古宝',card('<b>化神机缘 · 太初露</b>'+para('价格：1 枚极品灵石 / 瓶（不接受其他品阶抵价）')+para('库存：'+(G.seeds||0)+' 瓶 · 元婴后期圆满即可试采核心裂隙，正式化神后核心灵脉正常开放。')+para('当前极品灵石 '+top+' 枚 · '+stoneSummary14())+(top?btn('购买太初露 · 1 极品灵石','buyTaichu14()',true):para('极品灵石不足，无法购买。')))+group(btn('珍材商铺','sectShop14()',true)+btn('古宝商铺','shopAncient14()')+btn('灵脉采集','veinMenu14()'))+'<h3>各品阶材料</h3>'+sectShopItems14.map((a,i)=>card('<div class=row><b>'+a.name+' ×'+a.amount+'</b><small>持有 '+shopItemQty14(a)+'</small></div>'+para(a.desc)+para('单份 '+shopPriceText14(a)+(shopItemOpen14(a)?'':' · 需'+realm[a.minLv]+'修士解锁'))+(shopItemOpen14(a)&&canSubStone14(a)?btn('购买一份','buySectMat14('+i+')',true):para(shopItemOpen14(a)?'指定品阶灵石不足':'该商品尚未开放')))).join('')+group(btn('返回宗门','sect()')))}
+function buyTaichu14(){if(!takeSubStone14(taichuPrice14))return note('需1枚极品灵石，其他灵石不可抵价');G.seeds=(G.seeds||0)+1;log('宗门商店：以1枚极品灵石购入太初露 ×1');save(true);sectShop14();note('已购入太初露 ×1')}
+function buySectMat14(i){let a=Number.isInteger(i)?sectShopItems14[i]:null;if(!a||!shopItemOpen14(a))return note('商品未开放');if(!takeSubStone14(a))return note('指定品阶灵石不足');if(a.key==='shard'){G.over.shard=(G.over.shard||0)+a.amount}else if(a.key.startsWith('piece')){let p=Number(a.key.slice(5));G.pieces[p]=(G.pieces[p]||0)+a.amount}else G[a.key]=(G[a.key]||0)+a.amount;log('宗门商店：购入'+a.name+' ×'+a.amount);save(true);sectShop14();note('已购入'+a.name+' ×'+a.amount)}
+function shopAncientPrice14(a){return a.p===0?{grade:2,qty:8}:a.p===1?{grade:3,qty:2}:{grade:3,qty:4}}
+function shopAncient14(k=0){syncStoneWallet14();let p=plane(),list=catalog.filter(a=>a.t===0&&a.p===p&&(k<0||a.k===k));panel('宗门商店 · '+planes[p]+'古宝',card('<b>以实际品阶灵石选购本界古宝</b>'+para('古宝可重复购买并入万宝录；通天灵宝、玄天至宝不出售，保持唯一与寻宝途径。')+para(stoneSummary14()))+group(btn('珍材商铺','sectShop14()')+btn('古宝商铺','shopAncient14()',true)+btn('万宝录','collection()'))+group([btn('全部','shopAncient14(-1)',k<0),...schoolName.map((n,j)=>btn(n,'shopAncient14('+j+')',k===j))].join(''))+list.map(a=>{let price=shopAncientPrice14(a);return card('<div class=crest>'+icon11(a.k,4)+'<div><b>'+a.name+'</b>'+para(schoolName[a.k]+' · 持有 '+(G.hoard[a.id]||0))+'</div></div>'+para(a.gift?.title||attr11[a.fx])+para('单件 '+shopPriceText14(price))+(canSubStone14(price)?btn('购入古宝','buyShopAncient14('+a.id+','+k+')',true):para('指定品阶灵石不足')))}).join('')+group(btn('返回宗门','sect()')))}
+function buyShopAncient14(id,k=0){let a=Number.isInteger(id)?catalog[id]:null;if(!a||a.t!==0||a.p!==plane())return note('仅出售本界可重复古宝');if(!takeSubStone14(shopAncientPrice14(a)))return note('指定品阶灵石不足');G.hoard[id]=(G.hoard[id]||0)+1;log('宗门商店：购入古宝 '+a.name);save(true);shopAncient14(k);note('已购入 '+a.name+' ×1，前往万宝录认主')}
 function needsDew14(h){return !!h&&!h.fallen&&!h.world&&h.lv===3&&h.sub===2&&h.xp>=limit(h)&&!h.seed14&&!G.link14}
 function dewGuide14(i){let h=G.people[i];if(!needsDew14(h))return destiny(i);
- let have=G.seeds||0,can=have>0||G.cash>=taichuPrice14;
- panel('化神机缘 · '+names(i),card('<b>'+stage(h)+' · 修为圆满</b>'+para('需一瓶太初露才能引动化神之劫。商店单价 '+taichuPrice14+' 灵石；库存 '+have+'。')+para('现有 '+G.cash+' 灵石'+(can?'':'，还差 '+(taichuPrice14-G.cash)))+(can?btn(have?'赐予太初露':'购买并赐予 · 500 灵石','buyAndGrantDew14('+i+')',true):btn('前往灵脉采集','veinMenu14()',true)))+group(btn('查看修士','profile('+i+')')+btn('宗门','hub()')))}
+ syncStoneWallet14();let have=G.seeds||0,top=G.stoneWallet14[3]||0,can=have>0||canSubStone14(taichuPrice14);
+ panel('化神机缘 · '+names(i),card('<b>'+stage(h)+' · 修为圆满</b>'+para('需一瓶太初露才能引动化神之劫。商店单价 1 枚极品灵石；库存 '+have+'。')+para('现有极品灵石 '+top+' 枚'+(can?'':'，前往已开放的核心裂隙试采，连续8次未出必得1枚。'))+(can?btn(have?'赐予太初露':'购买并赐予 · 1 极品灵石','buyAndGrantDew14('+i+')',true):btn('前往灵脉采集','veinMenu14()',true)))+group(btn('查看修士','profile('+i+')')+btn('宗门','hub()')))}
 function buyAndGrantDew14(i){let h=G.people[i];if(!needsDew14(h))return note('该修士当前无需太初露');
- if(!G.seeds){if(G.cash<taichuPrice14)return dewGuide14(i);buyTaichu14()}
+ if(!G.seeds){if(!takeSubStone14(taichuPrice14))return dewGuide14(i);G.seeds=(G.seeds||0)+1;log('宗门商店：以1枚极品灵石购入太初露 ×1')}
  if(!G.seeds)return note('太初露库存不足');seed14(i);save(true);destiny(i);note('已赐太初露 · 可引动化神天劫')}
 function node14(){
 let n=G.rein14||0
 panel('空间节点 · '+(G.link14?'已贯通':G.node14?'星坠峡':'寻踪'),'<div class="gate14"><div class="ring14">'+(G.link14?'通':G.node14?'界':'寻')+'</div><b>'+(G.link14?'人界灵脉贯通 · 灵气仍仅为低浓度':G.node14?'裂隙稳固 '+n+' / 3　破界基础率 '+(18+10*n)+'%':'合成定界盘 · 探明坐标')+'</b></div>'+
 (!G.link14?card(pieces14.map((s,k)=>'<div class=row><b>'+s+'　'+G.pieces[k]+' / '+counts14[k]+'</b>'+'</div>').join('')+(n<3&&G.people.some(qual17)?group(btn(G.node14?'再耗一套 · 破界基础率 +10%':'合成定界盘','fuse14()',enough14())):'')+para('在人界收集，化神后才能合盘探索。首次偷渡成功前，化神初期封顶。须化神领路，单挑战胜化神妖王后再判机缘。战败有七成陨落，破界失败有五成陨落，幸存养伤三十年。')):para('空间节点贯通后，人界灵气略有回升，但仍远低于灵界；化神不再受太初露硬性限制。'))+
-group(btn('三界飞升台','sky()')+btn('成长规则','stagesGuide()'))+group(btn('进入星坠峡 · 十二境刷宝','openRiftMap14()',true))+para('十二境后期极限首领，建议同境后期六人组队；每副本滚动百年最多3次，同一修士同副本百年1次。胜利结算大量材料、极品以上法器、通天灵宝、玄天至宝及异虫；35%奇遇。此外围副本不同于化神偷渡单挑战。')+para('太初露 × '+G.seeds+' · 宗门商店购买，秘境与战斗不再掉落。')+group(btn('前往宗门商店','sectShop14()',true)+btn('灵脉采集','veinMenu14()')+btn('材料获取图鉴','sourceBook14()'))+G.people.filter(h=>!h.fallen&&!h.world).map(h=>card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para(ageText14(h))+group((h.lv===3&&!G.link14&&!h.seed14?btn('赐太初露','seed14('+h.i+')'):'')+(G.node14&&illicit(h)?btn('偷渡评估','risk('+h.i+')',true):'')+btn('详情','profile('+h.i+',1)')))).join(''))}
+group(btn('三界飞升台','sky()')+btn('成长规则','stagesGuide()'))+group(btn('进入星坠峡 · 十二境刷宝','openRiftMap14()',true))+para('十二境后期极限首领，建议同境后期六人组队；每副本滚动百年最多3次，同一修士同副本百年1次。胜利结算大量材料、极品以上法器、通天灵宝、玄天至宝及异虫；35%奇遇。此外围副本不同于化神偷渡单挑战。')+para('太初露 × '+G.seeds+' · 宗门商店1枚极品灵石购买，秘境与战斗不再掉落。')+group(btn('前往宗门商店','sectShop14()',true)+btn('灵脉采集','veinMenu14()')+btn('材料获取图鉴','sourceBook14()'))+G.people.filter(h=>!h.fallen&&!h.world).map(h=>card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para(ageText14(h))+group((h.lv===3&&!G.link14&&!h.seed14?btn('赐太初露','seed14('+h.i+')'):'')+(G.node14&&illicit(h)?btn('偷渡评估','risk('+h.i+')',true):'')+btn('详情','profile('+h.i+',1)')))).join(''))}
 function risk(i){let h=G.people[i];if(!h.world)return brief17(h);
 let p=riskPct14(h)
 panel('裂隙偷渡 · '+names(i),card('<b>'+planes[h.world]+' → '+planes[h.world+1]+'</b>'+para('每次 300 灵石和 30 典籍，至少留一人。')+'<p class=warning>破界基础率 '+p+'%　永久陨落 '+(100-p)+'%</p>'+para('失败无法正常复活，确认让该修士冒险？'))+group(btn('放弃','stepBack()',true)+btn('确认冒死偷渡','cross('+i+',true)')))}
 function announce14(i){let s=names(i)+' 偷渡成功，打通人界灵脉！';log(s);save();panel('三界通告','<div class=gate14><div class=ring14>通</div><b>'+s+'</b></div>'+para('人界灵脉略有复苏，但仍保持低浓度修行环境；解开化神初期限制，众生无需太初露也可尝试化神。')+group(btn('查看三界','sky()',true)))}
 function stagesGuide(){panel('修行路线',card('<b>人界 · 每 6 秒一年</b>'+para('不设固定年龄门槛；是否突破只看修为圆满、灵根资质、功法与渡劫。人界灵气浓度约 1%，修行速度极慢，正常修士往往需数百年至千年。')+para('基础寿元 100 / 220 / 520 / 1000 / 2000 年，血脉和延寿另计。伪灵根不能结丹。人界灵气稀薄，元婴突破依赖长期积累、功法与机缘。'))+para('化神起可挑战节点妖王。首人成功后解除灵薄，化神后期圆满可正常飞升。灵界合体可偷渡，渡劫后期圆满可飞升仙界。')+group(btn('寻找节点','node14()',true)+btn('三界','sky()')))}
-function sky(){panel('三界 · 飞升台','<div class=skyhead><b>'+planes[plane()]+'　修炼 ×'+[G.link14?1.4:.66,1.65,3.25][plane()]+'</b><br>人界'+(G.link14?'灵脉已通':'灵气浓度约 1% · 化神初期封顶')+'</div>'+group(planes.map((s,i)=>btn(s+(i>G.open?' · 封':''),'shiftTo('+i+')',i===plane())).join(''))+group(btn('空间节点','node14()',true)+btn('路线','stagesGuide()')+btn('御行','mountMenu()')+btn('九霄','ascend()'))+G.people.map((h,i)=>h.fallen?btn(names(i)+' · '+h.mode,'memorial('+i+')'):card('<b>'+names(i)+' · '+stage(h)+' · '+planes[h.world]+'</b>'+para(ageText14(h))+track(h.xp,limit(h))+group(btn('仙骨 · 4晶','immortal('+i+')')+btn('修炼','profile('+i+',1)')+(normal(h)?btn('飞升','cross('+i+',false)',true):illicit(h)?btn('偷渡','risk('+i+')'):'')))).join(''))}
+function sky(){panel('三界 · 飞升台','<div class=skyhead><b>'+planes[plane()]+'　修炼 ×'+[G.link14?1.4:.66,1.65,3.25][plane()]+'</b><br>人界'+(G.link14?'灵脉已通':'灵气浓度约 1% · 化神初期封顶')+'</div>'+group(planes.map((s,i)=>btn(s+(i>G.open?' · 封':''),'shiftTo('+i+')',i===plane())).join(''))+group(btn('空间节点','node14()',true)+btn('路线','stagesGuide()')+btn('九霄','ascend()'))+G.people.map((h,i)=>h.fallen?btn(names(i)+' · '+h.mode,'memorial('+i+')'):card('<b>'+names(i)+' · '+stage(h)+' · '+planes[h.world]+'</b>'+para(ageText14(h))+track(h.xp,limit(h))+group(btn('仙骨 · 4晶','immortal('+i+')')+btn('修炼','profile('+i+',1)')+(normal(h)?btn('飞升','cross('+i+',false)',true):illicit(h)?btn('偷渡','risk('+i+')'):'')))).join(''))}
 
 const artVal14=a=>4+(a.id%17)*.25+Math.floor(a.id/30)*.55
 const causes14=splitWords('气血低于一半 遭遇首领 同根共鸣 以多敌一 第三次出手')
@@ -155,7 +181,7 @@ let q=e.getContext('2d');q.drawImage(backdrop,a%3*512,80+Math.floor(a/3)*450,512
 q.fillStyle=hues14[a]+'35';q.fillRect(0,0,640,320);q.strokeStyle='#fff4c8';q.lineWidth=4;q.setLineDash([4,7]);q.beginPath();for(let [x,y] of [[114,72],[323,106],[518,68],[518,240],[307,206],[119,237],[114,72]])q.lineTo(x,y);q.stroke()}
 function school14(a,j,i){
 let h=G.people[i],d=6*a+j,r=G.rep14?.[d]||0
-panel(provinces[a]+' · '+sects14[d],card('<b>'+(G.treat14?.[d]?'已结盟 · 巡猎额外得典籍':'同道声望 '+r+' / 3')+'</b>'+track(r,3)+para('首胜一名门人得 1 声望。战胜三人可缔结盟约，获宗门传承一卷，此后在本州每胜额外获得 1 典籍。')+(!G.treat14?.[d]?group(btn('缔结盟约','pact14('+[a,j,i]+')',r>=3)):''))+para('我方 · '+names(i)+'　'+stage(h)+'　'+schoolName[school(h)])+schoolName.map((v,k)=>{let u=rival14(a,j,k);return card('<div class=row><b>'+u.name+' · '+v+'</b>'+btn('详情','outsider15('+u.id+','+i+')')+btn(G.wins14?.[u.id]?'再战':'切磋','match14('+[a,i,0,k,j]+')',k===school(h))+'</div>'+para(u.age+'岁 · '+level11(u.rank)+'期 · '+books[u.book]))}).join(''))}
+panel(provinces[a]+' · '+sects14[d],card('<b>'+(G.treat14?.[d]?'已结盟 · 巡猎额外得典籍':'同道声望 '+r+' / 3')+'</b>'+track(r,3)+para('首胜一名门人得 1 声望。战胜三人可缔结盟约，获宗门传承一卷，此后在本州每胜额外获得 1 典籍。')+(!G.treat14?.[d]?group(btn('缔结盟约','pact14('+[a,j,i]+')',r>=3)):''))+para('我方 · '+names(i)+'　'+stage(h)+'　'+schoolName[school(h)])+schoolName.map((v,k)=>{let u=rival14(a,j,k);return card('<div class=row><b>'+u.name+' · '+v+'</b>'+btn('详情','outsider15('+u.id+','+i+')')+btn(G.wins14?.[u.id]?'再战':'切磋','match14('+[a,i,0,k,j]+')',k===school(h))+'</div>'+para(u.age+'岁 · '+level11(u.rank)+'期 · '+books[u.book]+' · '+spouseText14(G.npcs15[u.id])))}).join(''))}
 function pact14(a,j,i){if(grudge16(a*6+j)>0)return note("请先化解恩怨");
 let d=6*a+j;if(G.treat14?.[d]||(G.rep14?.[d]||0)<3)return note('须战胜三名不同门人')
 ;(G.treat14??={})[d]=true;unlock14(3);save();school14(a,j,i);note('与'+sects14[d]+'结盟')}
@@ -253,7 +279,7 @@ let hp=Math.round(([342,404,2050][type]+Math.min(w,8)*(boss?70:12))*growth*(1+zo
 let atk=Math.round(([57,70,100][type]+zone*15+Math.min(w,5)*2)*growth*(1+p*.16))
 return {hp,atk}}
 function bestiary15(){
-panel('妖兽 · 境界图鉴',para('按当前驻地、胜场与界域折算单只基础值。精英威压、秘境、合击另外结算。')+G.herds.map(g=>{let v=beast15(g.rank,g.type);return card('<b>'+level11(g.rank)+'期 · '+(g.type===2?bossName({id:g.form}):wild()[g.type])+'</b>'+para('气血 '+pretty13(v.hp)+'　攻击 '+pretty13(v.atk))+btn('追猎','G.mark='+g.id+';G.auto=true;closePanel()'))}).join('')+realm.map((s,l)=>'<details><summary>'+s+'</summary>'+[0,1,2].map(j=>card('<b>'+level11(3*l+j)+'期</b>'+[0,1,2].map(k=>{let v=beast15(3*l+j,k);return para(['普通','精英','妖王'][k]+'　血 '+pretty13(v.hp)+' · 攻 '+pretty13(v.atk))}).join(''))).join('')+'</details>').join(''))}
+panel('妖兽 · 境界图鉴',para('同一驻地同时刷新低、中、高阶普通妖兽、精英及妖王；各界保留自己的境界范围。按当前驻地、胜场与界域折算单只基础值。精英威压、秘境、合击另外结算。')+G.herds.map(g=>{let v=beast15(g.rank,g.type);return card('<b>'+level11(g.rank)+'期 · '+(g.type===2?bossName({id:g.form}):wild()[g.type])+'</b>'+para('气血 '+pretty13(v.hp)+'　攻击 '+pretty13(v.atk))+btn('追猎','G.mark='+g.id+';G.auto=true;closePanel()'))}).join('')+realm.map((s,l)=>'<details><summary>'+s+'</summary>'+[0,1,2].map(j=>card('<b>'+level11(3*l+j)+'期</b>'+[0,1,2].map(k=>{let v=beast15(3*l+j,k);return para(['普通','精英','妖王'][k]+'　血 '+pretty13(v.hp)+' · 攻 '+pretty13(v.atk))}).join(''))).join('')+'</details>').join(''))}
 function compare15(i,k){let h=G.people[i],e=h.gear[k];if(!e)return profile(i)
 panel('同宝异主 · '+e.name,para('相同法器在不同修士手中的单次基础威力。仅比较，不转移法器。')+priority().sort((a,b)=>estimate15(b,e)-estimate15(a,e)).map(u=>card('<div class=row><b>'+names(u.i)+' · '+stage(u)+'</b><b>'+pretty13(estimate15(u,e))+'</b></div>'+para('自身攻击 '+pretty13(hitPower13(u))+' × '+(100*multiplier15(baseTool15(u),e)).toFixed(1)+'%　悟性 '+u.bio.mind))).join('')+group(btn('回储物袋','profile('+i+')')))}
 
@@ -357,7 +383,7 @@ panel((mode?'宗门实力榜':'天骄榜')+' · '+(provinces[a]||'人界'),rankL
 function outsider15(id,i=0){
 let n=G.npcs15[id],u=view15(n),b=n.bio,a=id/48|0,k=n.k
 if(!G.people[i]||G.people[i].fallen)i=priority()[0]?.i??0
-panel(n.name+' · '+n.sect,peerTools16(n)+card('<div class=row>'+avatar(faces[id%6],'mini')+'<b>'+stage(n)+' · '+schoolName[k]+'</b>'+btn('切磋','match14('+[a,i,0,k,n.code]+')',true)+'</div>'+para((leader14(a,k).id===id?provinces[a]+'第一'+schoolName[k]+' · ':'')+n.mode)+para('寿元 '+b.age+'/'+spanYears(n)+' · 历练 '+n.raids+'次 · '+n.wins+'胜 '+n.loss+'负')+para('气血 '+pretty13(u.hp)+'　攻 '+pretty13(u.atk)+'　我方 '+names(i))+meter15('法力',n.mp,maxi15(n),'#5ccaff')+meter15('神识',n.sp,mind15(n),'#cc9df7')+meter15('修为',n.xp,limit(n),'#ffda8b'))+group(btn('访宗','school14('+[a,n.code,i]+')')+btn('选出战者','peers14('+[a,i,0,k]+')'))+card('<b>'+rootLine(b)+' · '+ways[b.type]+'</b>'+para('根骨 '+b.bone+'　悟性 '+b.mind)+b.luck.map(j=>para(luck[j]+' · '+benefits[j])).join(''))+card('<b>主辅神通</b>'+n.focus.map((v,j)=>para(roles14[j]+'　'+books[v]+' · '+n.skills[v]+'重')).join(''))+card('<b>储物袋 · 离火符 ×'+n.charm15+'</b>'+n.gear.filter(Boolean).map(e=>para(quality[e.q]+' · '+e.name+' · 威力 '+pretty13(Math.round(u.atk*multiplier15(u,e)))+'　'+desc15[e.k])).join(''))+'<h3>生平</h3>'+n.history.map(para).join(''))}
+panel(n.name+' · '+n.sect,peerTools16(n)+card('<div class=row>'+avatar(faces[id%6],'mini')+'<b>'+stage(n)+' · '+schoolName[k]+'</b>'+btn('切磋','match14('+[a,i,0,k,n.code]+')',true)+'</div>'+para((leader14(a,k).id===id?provinces[a]+'第一'+schoolName[k]+' · ':'')+n.mode)+para('寿元 '+b.age+'/'+spanYears(n)+' · 历练 '+n.raids+'次 · '+n.wins+'胜 '+n.loss+'负')+para(spouseText14(n))+para('气血 '+pretty13(u.hp)+'　攻 '+pretty13(u.atk)+'　我方 '+names(i))+meter15('法力',n.mp,maxi15(n),'#5ccaff')+meter15('神识',n.sp,mind15(n),'#cc9df7')+meter15('修为',n.xp,limit(n),'#ffda8b'))+group(btn('访宗','school14('+[a,n.code,i]+')')+btn('选出战者','peers14('+[a,i,0,k]+')'))+card('<b>'+rootLine(b)+' · '+ways[b.type]+'</b>'+para('根骨 '+b.bone+'　悟性 '+b.mind)+b.luck.map(j=>para(luck[j]+' · '+benefits[j])).join(''))+card('<b>主辅神通</b>'+n.focus.map((v,j)=>para(roles14[j]+'　'+books[v]+' · '+n.skills[v]+'重')).join(''))+card('<b>储物袋 · 离火符 ×'+n.charm15+'</b>'+n.gear.filter(Boolean).map(e=>para(quality[e.q]+' · '+e.name+' · 威力 '+pretty13(Math.round(u.atk*multiplier15(u,e)))+'　'+desc15[e.k])).join(''))+'<h3>生平</h3>'+n.history.map(para).join(''))}
 function legacyDuel15(dt){
 let d=bystand15
 if(!d)return
@@ -636,6 +662,7 @@ if(npc){let t=walkers16().find(t=>t.ids.includes(u.id));b.x=t?.x??180;b.y=t?.y??
 if(items.length||paper)G.bags16.push(b);else{tale16(name+" · "+cause+"，储物袋已空");return b}
 tale16(name+' · '+cause+'，遗袋'+(held!=null?'落入'+G.npcs15[held].name+'之手':'可拾取'));return b}
 function replace16(n){
+if(n.partner14)unlinkMate14(n,'此世终结');
 let id=n.id,z=(id/48|0)*8+n.k
 if(G.lords15[z]===id){let next=rivals14(z>>3,n.k).find(u=>u.id!==id);G.lords15[z]=next.id;news15(next.name+'接任'+provinces[z>>3]+'第一'+schoolName[n.k])}
 if(G.wins14)delete G.wins14[id]
@@ -646,9 +673,10 @@ function fall16(h,n){
 if(h.line!=null){let prev=F;F=G.fronts[h.line];endFight(false);F=prev}
 let i=h.i;h.fallen=true;h.cause=n.name+'击杀';h.hp=0;h.mode='陨落';h.path=[];h.pending=null;h.line=null;h.mortality=G.time
 G.queue=G.queue.filter(j=>j!==i);G.focus=G.focus.filter(j=>j!==i)
-if(h.mate!=null){delete G.people[h.mate].mate;delete h.mate}
+unlinkMate14(h,'此世终结')
 chapter(h,'死于'+n.sect+n.name+'之手');G.foes16.push({name:names(i),id:n.id,gen:n.gen,killer:n.name,year:G.year});drop16(h,'斗法陨落',n.id)}
 function free16(n){
+unlinkMate14(n,'此世终结');
 for(let b of G.bags16)if(b.held===n.id){b.held=null;b.area=n.id/48|0;tale16('寻回'+b.owner+'的遗袋')}
 for(let f of G.foes16)if(f.id===n.id&&f.gen===n.gen&&!f.done)f.done=true
 if(G.hunt16?.id===n.id)G.hunt16=null}
@@ -923,7 +951,7 @@ let reason=won?'斩妖后破界失败 · 掷得 '+n+'，需 ≤ '+chance17(h):'�
 h.path=[];h.pending=null;h.delay=0;h.anim=0;G.queue=G.queue.filter(v=>v!==i);G.focus=G.focus.filter(v=>v!==i)
 let shieldIdx=G.puppets14?.findIndex(p=>puppetRealm14(p)>=3&&p.job==='guard'&&(p.dur14??100)>0)??-1;let usedShield=false;if(shieldIdx>=0){G.puppets14.splice(shieldIdx,1);usedShield=true;log('机关阁元婴灵傀替 '+names(i)+' 挡下致命劫波，损毁一具')}if((d.deathRoll17??roll(100))<(usedShield?15:(won?50:70))){
 drop16(h,'界隙');h.fallen=true;h.cause='星坠峡';h.mode='陨落';h.hp=0;h.mortality=G.time
-if(h.mate!=null){delete G.people[h.mate].mate;delete h.mate}
+unlinkMate14(h,'此世终结')
 chiefs17();chapter(h,reason+'，陨落星坠峡');log(names(i)+reason+'，身陨道消');save(true);return memorial(i)}
 harm13(h,30);h.restUntil=G.time+180;h.hp=1;h.mode='养伤';chapter(h,reason+'，重伤归峰');save(true)
 panel('星坠峡 · 劫后余生',card(names(i)+' · '+reason+para('已送回山中，静养三十年。'))+btn('回山','closePanel()'))}
@@ -945,7 +973,7 @@ function ready19(h,n){
 if(h.mode==="做工"){note("请等本批生产完成再入关");return false}if(!free19(h)){note('须先出关、结束战斗或养伤归峰');return false}
 if(remaining(h)<=n){note('余寿不足，请先延寿');return false}
 return true}
-function label19(d){return d.kind==='forge'?'铸造本命':d.kind==='sense'?'锤炼神识':d.kind==='qi'?'潜修':(d.l?'精研':'研习')+' · '+books[d.j]}
+function label19(d){return d.kind==='formation'?'阵法研习 · '+forms20[d.j].name:d.kind==='forge'?'铸造本命':d.kind==='sense'?'锤炼神识':d.kind==='qi'?'潜修':(d.l?'精研':'研习')+' · '+books[d.j]}
 function start19(h,kind,n,j=0,pin=false,auto=false){
 let d=h.deep19={kind,j,pin,l:h.skills?.[j]||0,n,start:G.year,end:G.year+n,auto}
 h.mode='闭关';h.path=[];h.pending=null;h.anim=h.delay=0;h.dir=0;h.timer=1;G.queue=G.queue.filter(i=>i!==h.i)
@@ -976,6 +1004,7 @@ else gain(h,6)
 if(G.year<d.end)return
 delete h.deep19;h.after19=G.year+8;h.lessons19=(h.lessons19||0)+1
 let msg=label19(d)
+if(d.kind==='formation')finishForm20(h,d);
 if(d.kind==='sense'){h.sense19=Math.min(60,(h.sense19||0)+10);h.sp=mind15(h);msg+=' · 神识 '+h.sp}
 if(d.kind==='forge'){finishBond19(h,-1,d.j);msg+=' · '+h.sigil.name}
 if(d.kind==='book'){let j=d.j,k=codex13[j].slot;h.skills[j]=Math.min(5,(h.skills[j]||0)+1);msg+=' '+h.skills[j]+'重'
@@ -1003,7 +1032,7 @@ group(btn('择法研习','manual('+i+')',true)+btn('本命法宝','shrine('+i+')
 card('<b>锤炼神识　'+z+' / 60</b>'+track(z,60)+para('每五年神识上限 +10，催宝倍率 +2 个百分点。每 20 点研习少一年，每 15 点铸造少一年。')+para('当前神识消耗降低 '+Math.round(100*(1-strain19(h)))+'%，普攻回复 '+Math.round(12+20*(1-strain19(h)))+'% 神识。')+(!h.deep19&&!injured(h)&&z<60?btn('锤炼 · 5 年','isolate19('+i+',5)',true):''))+
 para('自动闭关优先修习新法，间隔至少八年，固定出征队免自动闭关。手动安排不受人数限制。入关后不可撤销。'))}
 function draw19(h){
-let d=h.deep19,t=G.time,x=h.x,y=h.y,f={book:'#ffe196',forge:'#ff9963',sense:'#bbadff',qi:'#86ffdf'}[d.kind]
+let d=h.deep19,t=G.time,x=h.x,y=h.y,f={book:'#ffe196',forge:'#ff9963',sense:'#bbadff',qi:'#86ffdf',formation:'#ffe297'}[d.kind]
 c.save();c.translate(x,y);c.scale(1,.35);stroke(0,0,21,t,t+5.8,f,2);stroke(0,0,16,-t,5-t,f,1);c.restore()
 doll(h.i,x,y-3+sin(t*2)*2,0,0,0,1.05)
 for(let a=0;a<5;a++)orb(x+sin(t*2+a*1.26)*18,y-(a*8+t*12)%41,1.7,f)

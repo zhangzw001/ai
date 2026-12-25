@@ -31,10 +31,10 @@ if(g.run('riftState14().lootPending14'))g.click('closeRiftLoot14()');g.click('ri
 g.click('riftSetZone14(1)');g.click('riftChallenge14()');assert.match(g.nodes.get('note').textContent,/同境界/);close(g);
 hub(g,'sect()');assert(!g.options().some(x=>x.cmd==='rankUp()'),'不达晋升条件不显示可点击按钮');close(g);
 // Controlled late-game fixture: click the actual ready-for-dew action, not a new simulated economic rule.
-g=make(42);g.run("G.people[0].lv=3;G.people[0].sub=2;G.people[0].xp=limit(G.people[0]);G.cash=1000;syncStoneWallet14();G.people[0].line=null;G.people[0].mode='闲逛';delete G.people[0].deep19");
+g=make(42);g.run("G.people[0].lv=3;G.people[0].sub=2;G.people[0].xp=limit(G.people[0]);G.cash=1600;G.stoneWallet14=[600,0,0,1];syncStoneWallet14();G.people[0].line=null;G.people[0].mode='闲逛';delete G.people[0].deep19");
 assert.match(g.run('attention()[0]'),/太初露/);
 hub(g,'dewGuide14(0)');g.click('buyAndGrantDew14(0)');
 assert(g.run('G.people[0].seed14&&trialReady(G.people[0])'));
-assert.equal(g.run('G.cash'),500);assert.equal(g.run('G.seeds'),0);
-g.run('save(true)');const loaded=make(42,Object.fromEntries(g.store));assert.equal(loaded.run('G.cash'),500);assert(loaded.run('G.people[0].seed14'));
+assert.equal(g.run('G.cash'),600);assert.equal(g.run('G.seeds'),0);
+g.run('save(true)');const loaded=make(42,Object.fromEntries(g.store));assert.equal(loaded.run('G.cash'),600);assert(loaded.run('G.people[0].seed14'));
 console.log('PASS 3种开局、自动换岗/不参战、真天骄气运、星坠峡多回合/限级/冷却、晋升引导、太初露直达、存档重载');
