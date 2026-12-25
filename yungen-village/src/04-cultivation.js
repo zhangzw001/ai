@@ -371,13 +371,32 @@ let n={id,name,gen,delay16:roll(b.grade===4?6:25),world:0,k,code:j,sect:sects14[
 n.pref15=k%3
 for(let z=1;z<=n.lv;z++)for(let l=0;l<3;l++)n.scrolls.push(30*z+l*10+roll(10))
 peerLearn15(n);n.xp=roll(Math.ceil(limit(n)*.26));n.mp=maxi15(n);n.sp=mind15(n);chron15(n,'入'+n.sect+' · '+stage(n)+' · '+schoolName[k]);return n}
+// Existing lifespan table is unchanged. Only the starting age distribution of high-world NPCs is corrected.
+const realmPeerAgeBands23=[[1100,2600],[2200,4300],[3500,6500],[4800,7200],[6500,14000],[12000,28000],[24000,55000]];
+function realmPeerAge23(lv,sub,grade){
+ let [lo,hi]=realmPeerAgeBands23[Math.max(0,Math.min(6,lv-5))];
+ // Later small realms skew older; gifted cultivators can be younger, never beyond the lifespan table.
+ let f=(sub*.18)+(grade>=4?0:.12)+Math.random()*.52;
+ return Math.round(lo+(hi-lo)*Math.min(1,f));
+}
+function migrateRealmPeerAge23(n){
+ if(n.ageBand23)return;
+ let [lo,hi]=realmPeerAgeBands23[Math.max(0,Math.min(6,n.lv-5))],old=n.bio.age;
+ if(Number.isFinite(old)&&old<lo){
+  // Shift every recorded age by the same offset, preserving years already elapsed and all other progress.
+  let target=Math.min(spanYears(n)-1,lo+Math.floor((hi-lo)*(.08+(n.sub||0)*.15))+Math.max(0,old-(18+n.lv*45)));
+  let delta=Math.max(0,target-old);n.bio.age+=delta;
+  n.history=(n.history||[]).map(t=>typeof t==='string'?t.replace(/^(\d+)岁/,(_,a)=>(Number(a)+delta)+'岁'):t);
+ }
+ n.ageBand23=true;
+}
 // Stable additional NPC seats, separate from the 36 human sects. Each realm has 3 sects x 8 roles.
 function newRealmPeer14(id,gen=0){
  let seat=id-288,home=1+Math.floor(seat/24),d=Math.floor(seat%24/8),k=seat%8,b=makeBio();
  b.grade=k===0?4:k===1?3:2;b.bone=65+roll(30);b.mind=65+roll(30);delete b.elements;roots11(b);
  let lv=home===1?5+(gen?0:k%4):9+(gen?0:k%3),sub=gen?0:k%3;
- b.age=18+lv*45+roll(40);
- let n={id,gen,name:randName(),homeWorld14:home,world:home,k,code:d,sect:charts[home][2][d],bio:b,life:{policy:0},lv,sub,xp:0,skills:{},focus:[],scrolls:Array.from({length:18},(_,i)=>i),gear:[],history:[],wins:0,loss:0,raids:0,rest:0,seed14:true,charm15:3,mode:'闭关修炼',pref15:k%10};
+ b.age=realmPeerAge23(lv,sub,b.grade);
+ let n={id,gen,ageBand23:true,name:randName(),homeWorld14:home,world:home,k,code:d,sect:charts[home][2][d],bio:b,life:{policy:0},lv,sub,xp:0,skills:{},focus:[],scrolls:Array.from({length:18},(_,i)=>i),gear:[],history:[],wins:0,loss:0,raids:0,rest:0,seed14:true,charm15:3,mode:'闭关修炼',pref15:k%10};
  for(let r=1;r<=lv;r++)for(let j=0;j<3;j++)n.scrolls.push(30*r+j*10+roll(10));
  peerLearn15(n);n.xp=roll(Math.max(1,Math.floor(limit(n)*.18)));n.mp=maxi15(n);n.sp=mind15(n);chron15(n,'入'+planes[home]+' · '+n.sect);return n;
 }
@@ -393,13 +412,13 @@ function realmPeerTick14(){
   }
  }
 }
-function realmPeers14(p=plane()||1){
- let rows=G.npcs15.filter(n=>n.id>=288&&n.world===p).sort((a,b)=>step11(b)-step11(a)||b.wins-a.wins);
- panel(planes[p]+' · 外宗修士',group(btn('灵界','realmPeers14(1)',p===1)+btn('仙界','realmPeers14(2)',p===2)+btn('人界六州','provinces14()'))+para('本界三宗的实名修士每年修行、历练争宝、学习功法、突破及坐化；灵界圆满可飞升仙界。')+rows.map(n=>card('<b>'+n.name+' · '+n.sect+' · '+stage(n)+'</b>'+para(n.mode+' · '+spouseText14(n))+btn('生平','realmPeerBio14('+n.id+')'))).join(''))
+function realmPeers14(p=plane()||1,only=0){
+ let rows=G.npcs15.filter(n=>n.id>=288&&n.world===p&&(!only||realmAffinityMax23(n)>0)).sort((a,b)=>only?realmAffinityMax23(b)-realmAffinityMax23(a)||step11(b)-step11(a):step11(b)-step11(a)||b.wins-a.wins);
+ panel(planes[p]+' · 外宗修士',group(btn('灵界','realmPeers14(1)',p===1)+btn('仙界','realmPeers14(2)',p===2)+btn('人界六州','provinces14()'))+group(btn('全部修士','realmPeers14('+p+',0)',!only)+btn('已结交','realmPeers14('+p+',1)',!!only))+para('修士随年岁修行、历练、争宝、突破及坐化。'+(plane()===p?'同界弟子可寻访论道，亦有自主结交机缘。':'尚未身处此界，仅可查阅生平，不可隔界结交。'))+(rows.length?'':para('暂无此界结交记录。'))+rows.map(n=>card('<b>'+n.name+' · '+n.sect+' · '+stage(n)+'</b>'+para('道龄 '+n.bio.age+' / '+spanYears(n)+'岁 · '+n.mode)+para(spouseText14(n)+' · '+(realmAffinityMax23(n)?'最高好感 '+realmAffinityMax23(n)+' / 100 · '+realmAffinityLabel23(realmAffinityMax23(n)):'尚未结交'))+btn('生平 / 结交','realmPeerBio14('+n.id+')'))).join(''))
 }
-function realmPeerBio14(id){let n=G.npcs15[id];if(!n||id<288)return realmPeers14();let v=view15(n);panel(n.name+' · '+n.sect,card('<b>'+planes[n.world]+' · '+stage(n)+'</b>'+para(n.bio.age+'/'+spanYears(n)+'岁 · '+spouseText14(n))+para('攻击 '+pretty13(v.atk)+' · 气血 '+pretty13(v.hp)+' · 历练 '+n.raids+'次')+para(n.focus.map((j,k)=>roles14[k]+' '+books[j]+' '+n.skills[j]+'重').join(' / '))+para(n.gear.filter(Boolean).map(e=>quality[e.q]+'·'+e.name).join('、')||'暂无法宝'))+n.history.map(para).join('')+btn('本界外宗','realmPeers14('+n.world+')'))}
+function realmPeerBio14(id){let n=G.npcs15[id];if(!n||id<288)return realmPeers14();let v=view15(n);panel(n.name+' · '+n.sect,card('<b>'+planes[n.world]+' · '+stage(n)+'</b>'+para(n.bio.age+'/'+spanYears(n)+'岁 · '+spouseText14(n))+track(n.bio.age,spanYears(n))+para('攻击 '+pretty13(v.atk)+' · 气血 '+pretty13(v.hp)+' · 历练 '+n.raids+'次')+para(n.focus.map((j,k)=>roles14[k]+' '+books[j]+' '+n.skills[j]+'重').join(' / '))+para(n.gear.filter(Boolean).map(e=>quality[e.q]+'·'+e.name).join('、')||'暂无法宝'))+realmAffinityPanel23(n)+n.history.map(para).join('')+btn('本界外宗','realmPeers14('+n.world+')'))}
 function initPeers15(){
-G.news15??=[];G.npcs15??=Array.from({length:288},(_,id)=>newPeer15(id));G.lords15??={};G.skirmish15??=0;for(let id=288;id<336;id++)if(!G.npcs15[id])G.npcs15[id]=newRealmPeer14(id)
+G.news15??=[];G.npcs15??=Array.from({length:288},(_,id)=>newPeer15(id));G.lords15??={};G.skirmish15??=0;for(let id=288;id<336;id++){if(!G.npcs15[id])G.npcs15[id]=newRealmPeer14(id);else migrateRealmPeerAge23(G.npcs15[id])}
 for(let z=0;z<48;z++)G.lords15[z]??=rivals14(z>>3,z%8)[0].id}
 function view15(n){
 let r=step11(n),l=n.focus.reduce((s,j)=>s+n.skills[j],0)

@@ -25,8 +25,8 @@ function reconcileMates14(){
 function socialReady14(h){return !!h&&!h.fallen&&h.hp>0&&!h.deep19&&!injured(h)&&!h.rolling&&!h.pillJob22&&!puppetBusy14(h)&&!veinGuardBusy14(h)&&h.line==null&&h.mode!=='返村'}
 function matchReady14(h){return !!h&&!h.fallen&&h.bio.age>=18&&remaining(h)>12&&!spouse14(h)&&G.year>=(h.matchAfter14||0)&&(h.i!=null?socialReady14(h):(h.rest||0)<=0&&h.study19==null)}
 function closeKin14(a,b){let ar=mateRef14(a),br=mateRef14(b),ap=a.ancestors14||a.parents14||[],bp=b.ancestors14||b.parents14||[];return ap.some(ref=>sameMateRef14(ref,br))||bp.some(ref=>sameMateRef14(ref,ar))||ap.some(x=>bp.some(y=>sameMateRef14(x,y)))}
-function matchCompatible14(a,b){return a!==b&&!closeKin14(a,b)&&matchReady14(a)&&matchReady14(b)&&(a.world||0)===(b.world||0)&&Math.abs(a.lv-b.lv)<=1&&Math.abs(a.bio.age-b.bio.age)<=Math.max(50,30+Math.max(a.lv,b.lv)*65)}
-function matchScore14(a,b){return 100-Math.abs(a.bio.age-b.bio.age)/(1+Math.max(a.lv,b.lv)*.4)-Math.abs(a.lv-b.lv)*12+(a.i!=null&&b.i!=null?((a.life.friends[b.i]||0)+(b.life.friends[a.i]||0))/2:0)+(a.i!=null&&b.i==null&&G.treat14?.[b.id>>3]?30:0)}
+function matchCompatible14(a,b){return a!==b&&!closeKin14(a,b)&&matchReady14(a)&&matchReady14(b)&&(a.world||0)===(b.world||0)&&Math.abs(a.lv-b.lv)<=1&&Math.abs(a.bio.age-b.bio.age)<=Math.max(50,30+Math.max(a.lv,b.lv)*65,Math.min(spanYears(a),spanYears(b))*.18)}
+function matchScore14(a,b){return 100-Math.abs(a.bio.age-b.bio.age)/(1+Math.max(a.lv,b.lv)*.4)-Math.abs(a.lv-b.lv)*12+(a.i!=null&&b.i!=null?((a.life.friends[b.i]||0)+(b.life.friends[a.i]||0))/2:0)+(a.i!=null&&b.i==null?(b.id>=288?realmAffinity23(a,b)*.6:G.treat14?.[b.id>>3]?30:0):0)}
 function formMate14(a,b){if(!matchCompatible14(a,b))return false;
  a.partner14=mateRef14(b);b.partner14=mateRef14(a);a.bond=b.bond=1;a.mateYear14=b.mateYear14=G.year;
  if(a.i!=null&&b.i!=null){a.mate=b.i;b.mate=a.i}else{delete a.mate;delete b.mate}
@@ -51,7 +51,7 @@ function rosterControls14(sectTab=false){return group([['realm','境界↓'],['p
 function ageTick(dt){G.seasons+=dt;let newYear=false;if(G.seasons>=6){newYear=true;G.seasons-=6;G.year++;G.fortune19++;year17();season14();marketTick22()
 for(let h of G.people)if(!h.fallen){h.bio.age++;if(puppetBusy14(h)){advancePuppet14();continue}if(h.deep19){year19(h);continue}autoLearn14(h);let baseIn14=h.bio.grade>=3?(h.lv<2?14:10):h.bio.grade===0?3:5,upkeep14=Math.max(1,h.lv+1);if(marketCost22(upkeep14)){gain(h,baseIn14)}else{gain(h,Math.max(1,Math.floor(baseIn14*0.25)))}if(G.opts.storm&&(!G.safeStorm||h.lv<2)&&trialReady(h)&&h.line==null&&!h.path.length&&h.mode!=="做工"&&h.mode!=="返村")rollTrial(h);if(remaining(h)==10)log(names(h.i)+' 仅余十年寿元，可炼材延寿')}}
 if(G.cup&&!G.cup.done)return
-for(let h of G.people)if(!h.fallen&&remaining(h)<=0&&h.line==null)depart(h);if(newYear)annualMates14()}
+for(let h of G.people)if(!h.fallen&&remaining(h)<=0&&h.line==null)depart(h);if(newYear){realmAffinityTick23();annualMates14()}}
 function depart(h){if(h.pillJob22){delete h.pillJob22;log('丹炉 · 主持修士坐化，炼制中止')}delete h.bindPending13;if(puppetBusy14(h)){G.puppetJob14=null;log('机关阁 · 主持弟子坐化，铸造停止')}delete h.deep19;drop16(h,"坐化");
 let i=h.i;G.focus=G.focus.filter(j=>j!=i);G.queue=G.queue.filter(j=>j!=i)
 unlinkMate14(h,'此世终结')
@@ -221,7 +221,7 @@ let h=G.people[i],b=h.bio,u=h.life;if(h.fallen)return memorial(i)
 sheetPage=t;focusId=i;let s=group(['储物袋','修炼','天命','生平'].map((x,j)=>btn(x,'profile('+i+','+j+')',t===j)).join(''))
 s+='<div class=who>'+btn('‹','flip(-1)')+'<div><b>'+(G.star===i?'★ ':'')+badge11(b)+names(i)+'</b>　'+schoolName[school(h)]+'<small>'+stage(h)+' · '+rootLine(b)+' · '+(injured(h)?(h.riftRecovery14?'闭关疗伤 ':'养伤 ')+leftYears(h)+' 年':h.mode)+'</small></div>'+btn('›','flip(1)')+'</div>'
 s+=group(btn(titles14(i)||'切磋争榜','peers14('+(G.area14||0)+','+i+')',true)+btn('风云榜','hall14()'))
-s+=para(spouseText14(h));if(h.deep19)s+=progress19(h);if(!t)s+=pouch15(h)
+s+=para(spouseText14(h))+group(btn('结交录','realmContacts23('+i+')'));if(h.deep19)s+=progress19(h);if(!t)s+=pouch15(h)
 if(t==1)s+=senseCard19(h)+group(btn('境界数值与压制','balance13('+i+')'))+active12(h)+card('<b>'+stage(h)+' · '+planes[h.world]+'</b>'+vitals15(h)+para(h.xp+' / '+limit(h)+'　'+trialInfo(h))+card('<div class=row><b>主修功法 · '+books[slot14(h,0)]+'</b>'+btn('本命法宝','shrine('+i+')',true)+'</div>'+para('辅修/神通：'+builds14(h).slice(1).map(j=>books[j]).join(' · '))+(h.sub<2?para('下阶小境界突破需 '+subCostText14(h)):para('已至'+realm[h.lv]+'后期，可准备大境界渡劫')))+para(ageText14(h))+group(btn('功法','manual('+i+')')+btn('服丹','work(1,'+i+')')))+card('<b>'+trades[b.trade]+'　熟练度 '+u.xp[b.trade]+'</b>'+para('饱腹 '+u.food+'　精力 '+u.energy+'　心情 '+u.joy)+group(['自由','生产','出征'].map((x,j)=>btn(x,'policy('+i+','+j+')',j==u.policy)).join('')+btn('转职','industry('+i+')')))
 if(t==2)s+=card(rootExplain(b))+card('<b>'+clans[h.blood]+'血脉 · '+bloodEffects[h.blood]+'</b>'+para('根骨 '+b.bone+'　悟性 '+b.mind+'　'+roots[root(h)]+'主修')+para(ways[b.type]+' · '+effects[b.type])+'天赋 '+traits[h.feat]+' · '+talents[h.feat])+b.luck.map(v=>card('<b>'+luck[v]+'</b>　'+benefits[v]+(v===0?para('当前攻击 '+pretty13(hitPower13(h))+' · 天命贡献约 '+pretty13(Math.round(hitPower13(h)*.12/1.12))+'，不突破境界压制。'):''))).join('')+btn('传承与轮回','fateBook('+i+')')
 if(t==3)s+=card('<b>第 '+(h.rounds+1)+' 世　'+b.age+' 岁 · '+b.origin+'</b>'+para('历战 '+(h.battles||0)+' 场　渡劫 '+(h.passed||0)+' 次　'+spouseText14(h))+group(btn('命簿','fateBook('+i+')')+btn('道侣','ties()')+btn('仙史','historyPage()')))+[...(h.chapters||[]),...h.lineage].map(x=>card(x)).join('')+para('近日行踪')+u.notes.slice(0,4).map(para).join('')

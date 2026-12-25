@@ -988,7 +988,7 @@ function resolveLuck(k){
  if(![0,1].includes(k))return;let st=eventState14(),e=st.active;if(!e||e.world!==plane()||G.year>=e.until)return note('奇遇已经失效');let w=G.over;
  switch(e.kind){case 0:if(k)G.herb+=8;else{if(!pay(0,3))return;G.tracks[plane()*10]++}break;case 1:k?G.scroll+=12:G.insight+=6;break;case 2:k?G.runes[0]+=3:G.ore+=9;break;case 3:if(k)G.herb+=12;else{if(!pay(100,0))return;w.shard+=4}break;case 4:k?G.core+=5:G.jade+=2;break;
  case 5:k?G.scroll+=20:G.insight+=15;break;case 6:if(k)G.ore+=8;else{if(!pay(0,5))return;G.fame+=15}break;case 7:if(k)G.quench+=4;else pages14()[Math.floor(e.rank/3)]+=2;break;case 8:k?G.core+=8:G.fame+=10;break;case 9:if(k)G.tracks[plane()*10]+=2;else G.herb+=10;break;}
- let n=G.npcs15[e.peer];if(n&&n.gen===e.gen)chron15(n,'与本宗分享'+stories[e.kind][0]);if(roll(100)<35)unlock14(1,e.rank,'奇遇');shard14(1);st.active=null;st.next=G.year+30+roll(51);w.event=null;save(true);$('luck').textContent='奇遇';closePanel();note('奇遇奖励已入库')
+ let n=G.npcs15[e.peer],friend='';if(n&&n.gen===e.gen){chron15(n,'与本宗分享'+stories[e.kind][0]);friend=realmAffinityEvent23(n)}if(roll(100)<35)unlock14(1,e.rank,'奇遇');shard14(1);st.active=null;st.next=G.year+30+roll(51);w.event=null;save(true);$('luck').textContent='奇遇';closePanel();note('奇遇奖励已入库'+friend)
 }
 function sale(e){return 15+e.q*18+e.v}
 const attrs=['攻击','气血','术伤','防御','暴击率','吸血'],variants=['流星刃','风雷袍','灵犀环','落霞弓','云纹甲','紫晶坠','镇海枪','碧鳞衣','白虹珠','鹤鸣剑','日轮甲','龙骨印','碎星镰','广寒衣','星辉戒','天罚斧','极光铠','神威铃']
@@ -1320,8 +1320,8 @@ function reconcileMates14(){
 function socialReady14(h){return !!h&&!h.fallen&&h.hp>0&&!h.deep19&&!injured(h)&&!h.rolling&&!h.pillJob22&&!puppetBusy14(h)&&!veinGuardBusy14(h)&&h.line==null&&h.mode!=='返村'}
 function matchReady14(h){return !!h&&!h.fallen&&h.bio.age>=18&&remaining(h)>12&&!spouse14(h)&&G.year>=(h.matchAfter14||0)&&(h.i!=null?socialReady14(h):(h.rest||0)<=0&&h.study19==null)}
 function closeKin14(a,b){let ar=mateRef14(a),br=mateRef14(b),ap=a.ancestors14||a.parents14||[],bp=b.ancestors14||b.parents14||[];return ap.some(ref=>sameMateRef14(ref,br))||bp.some(ref=>sameMateRef14(ref,ar))||ap.some(x=>bp.some(y=>sameMateRef14(x,y)))}
-function matchCompatible14(a,b){return a!==b&&!closeKin14(a,b)&&matchReady14(a)&&matchReady14(b)&&(a.world||0)===(b.world||0)&&Math.abs(a.lv-b.lv)<=1&&Math.abs(a.bio.age-b.bio.age)<=Math.max(50,30+Math.max(a.lv,b.lv)*65)}
-function matchScore14(a,b){return 100-Math.abs(a.bio.age-b.bio.age)/(1+Math.max(a.lv,b.lv)*.4)-Math.abs(a.lv-b.lv)*12+(a.i!=null&&b.i!=null?((a.life.friends[b.i]||0)+(b.life.friends[a.i]||0))/2:0)+(a.i!=null&&b.i==null&&G.treat14?.[b.id>>3]?30:0)}
+function matchCompatible14(a,b){return a!==b&&!closeKin14(a,b)&&matchReady14(a)&&matchReady14(b)&&(a.world||0)===(b.world||0)&&Math.abs(a.lv-b.lv)<=1&&Math.abs(a.bio.age-b.bio.age)<=Math.max(50,30+Math.max(a.lv,b.lv)*65,Math.min(spanYears(a),spanYears(b))*.18)}
+function matchScore14(a,b){return 100-Math.abs(a.bio.age-b.bio.age)/(1+Math.max(a.lv,b.lv)*.4)-Math.abs(a.lv-b.lv)*12+(a.i!=null&&b.i!=null?((a.life.friends[b.i]||0)+(b.life.friends[a.i]||0))/2:0)+(a.i!=null&&b.i==null?(b.id>=288?realmAffinity23(a,b)*.6:G.treat14?.[b.id>>3]?30:0):0)}
 function formMate14(a,b){if(!matchCompatible14(a,b))return false;
  a.partner14=mateRef14(b);b.partner14=mateRef14(a);a.bond=b.bond=1;a.mateYear14=b.mateYear14=G.year;
  if(a.i!=null&&b.i!=null){a.mate=b.i;b.mate=a.i}else{delete a.mate;delete b.mate}
@@ -1346,7 +1346,7 @@ function rosterControls14(sectTab=false){return group([['realm','境界↓'],['p
 function ageTick(dt){G.seasons+=dt;let newYear=false;if(G.seasons>=6){newYear=true;G.seasons-=6;G.year++;G.fortune19++;year17();season14();marketTick22()
 for(let h of G.people)if(!h.fallen){h.bio.age++;if(puppetBusy14(h)){advancePuppet14();continue}if(h.deep19){year19(h);continue}autoLearn14(h);let baseIn14=h.bio.grade>=3?(h.lv<2?14:10):h.bio.grade===0?3:5,upkeep14=Math.max(1,h.lv+1);if(marketCost22(upkeep14)){gain(h,baseIn14)}else{gain(h,Math.max(1,Math.floor(baseIn14*0.25)))}if(G.opts.storm&&(!G.safeStorm||h.lv<2)&&trialReady(h)&&h.line==null&&!h.path.length&&h.mode!=="做工"&&h.mode!=="返村")rollTrial(h);if(remaining(h)==10)log(names(h.i)+' 仅余十年寿元，可炼材延寿')}}
 if(G.cup&&!G.cup.done)return
-for(let h of G.people)if(!h.fallen&&remaining(h)<=0&&h.line==null)depart(h);if(newYear)annualMates14()}
+for(let h of G.people)if(!h.fallen&&remaining(h)<=0&&h.line==null)depart(h);if(newYear){realmAffinityTick23();annualMates14()}}
 function depart(h){if(h.pillJob22){delete h.pillJob22;log('丹炉 · 主持修士坐化，炼制中止')}delete h.bindPending13;if(puppetBusy14(h)){G.puppetJob14=null;log('机关阁 · 主持弟子坐化，铸造停止')}delete h.deep19;drop16(h,"坐化");
 let i=h.i;G.focus=G.focus.filter(j=>j!=i);G.queue=G.queue.filter(j=>j!=i)
 unlinkMate14(h,'此世终结')
@@ -1516,7 +1516,7 @@ let h=G.people[i],b=h.bio,u=h.life;if(h.fallen)return memorial(i)
 sheetPage=t;focusId=i;let s=group(['储物袋','修炼','天命','生平'].map((x,j)=>btn(x,'profile('+i+','+j+')',t===j)).join(''))
 s+='<div class=who>'+btn('‹','flip(-1)')+'<div><b>'+(G.star===i?'★ ':'')+badge11(b)+names(i)+'</b>　'+schoolName[school(h)]+'<small>'+stage(h)+' · '+rootLine(b)+' · '+(injured(h)?(h.riftRecovery14?'闭关疗伤 ':'养伤 ')+leftYears(h)+' 年':h.mode)+'</small></div>'+btn('›','flip(1)')+'</div>'
 s+=group(btn(titles14(i)||'切磋争榜','peers14('+(G.area14||0)+','+i+')',true)+btn('风云榜','hall14()'))
-s+=para(spouseText14(h));if(h.deep19)s+=progress19(h);if(!t)s+=pouch15(h)
+s+=para(spouseText14(h))+group(btn('结交录','realmContacts23('+i+')'));if(h.deep19)s+=progress19(h);if(!t)s+=pouch15(h)
 if(t==1)s+=senseCard19(h)+group(btn('境界数值与压制','balance13('+i+')'))+active12(h)+card('<b>'+stage(h)+' · '+planes[h.world]+'</b>'+vitals15(h)+para(h.xp+' / '+limit(h)+'　'+trialInfo(h))+card('<div class=row><b>主修功法 · '+books[slot14(h,0)]+'</b>'+btn('本命法宝','shrine('+i+')',true)+'</div>'+para('辅修/神通：'+builds14(h).slice(1).map(j=>books[j]).join(' · '))+(h.sub<2?para('下阶小境界突破需 '+subCostText14(h)):para('已至'+realm[h.lv]+'后期，可准备大境界渡劫')))+para(ageText14(h))+group(btn('功法','manual('+i+')')+btn('服丹','work(1,'+i+')')))+card('<b>'+trades[b.trade]+'　熟练度 '+u.xp[b.trade]+'</b>'+para('饱腹 '+u.food+'　精力 '+u.energy+'　心情 '+u.joy)+group(['自由','生产','出征'].map((x,j)=>btn(x,'policy('+i+','+j+')',j==u.policy)).join('')+btn('转职','industry('+i+')')))
 if(t==2)s+=card(rootExplain(b))+card('<b>'+clans[h.blood]+'血脉 · '+bloodEffects[h.blood]+'</b>'+para('根骨 '+b.bone+'　悟性 '+b.mind+'　'+roots[root(h)]+'主修')+para(ways[b.type]+' · '+effects[b.type])+'天赋 '+traits[h.feat]+' · '+talents[h.feat])+b.luck.map(v=>card('<b>'+luck[v]+'</b>　'+benefits[v]+(v===0?para('当前攻击 '+pretty13(hitPower13(h))+' · 天命贡献约 '+pretty13(Math.round(hitPower13(h)*.12/1.12))+'，不突破境界压制。'):''))).join('')+btn('传承与轮回','fateBook('+i+')')
 if(t==3)s+=card('<b>第 '+(h.rounds+1)+' 世　'+b.age+' 岁 · '+b.origin+'</b>'+para('历战 '+(h.battles||0)+' 场　渡劫 '+(h.passed||0)+' 次　'+spouseText14(h))+group(btn('命簿','fateBook('+i+')')+btn('道侣','ties()')+btn('仙史','historyPage()')))+[...(h.chapters||[]),...h.lineage].map(x=>card(x)).join('')+para('近日行踪')+u.notes.slice(0,4).map(para).join('')
@@ -2868,13 +2868,32 @@ let n={id,name,gen,delay16:roll(b.grade===4?6:25),world:0,k,code:j,sect:sects14[
 n.pref15=k%3
 for(let z=1;z<=n.lv;z++)for(let l=0;l<3;l++)n.scrolls.push(30*z+l*10+roll(10))
 peerLearn15(n);n.xp=roll(Math.ceil(limit(n)*.26));n.mp=maxi15(n);n.sp=mind15(n);chron15(n,'入'+n.sect+' · '+stage(n)+' · '+schoolName[k]);return n}
+// Existing lifespan table is unchanged. Only the starting age distribution of high-world NPCs is corrected.
+const realmPeerAgeBands23=[[1100,2600],[2200,4300],[3500,6500],[4800,7200],[6500,14000],[12000,28000],[24000,55000]];
+function realmPeerAge23(lv,sub,grade){
+ let [lo,hi]=realmPeerAgeBands23[Math.max(0,Math.min(6,lv-5))];
+ // Later small realms skew older; gifted cultivators can be younger, never beyond the lifespan table.
+ let f=(sub*.18)+(grade>=4?0:.12)+Math.random()*.52;
+ return Math.round(lo+(hi-lo)*Math.min(1,f));
+}
+function migrateRealmPeerAge23(n){
+ if(n.ageBand23)return;
+ let [lo,hi]=realmPeerAgeBands23[Math.max(0,Math.min(6,n.lv-5))],old=n.bio.age;
+ if(Number.isFinite(old)&&old<lo){
+  // Shift every recorded age by the same offset, preserving years already elapsed and all other progress.
+  let target=Math.min(spanYears(n)-1,lo+Math.floor((hi-lo)*(.08+(n.sub||0)*.15))+Math.max(0,old-(18+n.lv*45)));
+  let delta=Math.max(0,target-old);n.bio.age+=delta;
+  n.history=(n.history||[]).map(t=>typeof t==='string'?t.replace(/^(\d+)岁/,(_,a)=>(Number(a)+delta)+'岁'):t);
+ }
+ n.ageBand23=true;
+}
 // Stable additional NPC seats, separate from the 36 human sects. Each realm has 3 sects x 8 roles.
 function newRealmPeer14(id,gen=0){
  let seat=id-288,home=1+Math.floor(seat/24),d=Math.floor(seat%24/8),k=seat%8,b=makeBio();
  b.grade=k===0?4:k===1?3:2;b.bone=65+roll(30);b.mind=65+roll(30);delete b.elements;roots11(b);
  let lv=home===1?5+(gen?0:k%4):9+(gen?0:k%3),sub=gen?0:k%3;
- b.age=18+lv*45+roll(40);
- let n={id,gen,name:randName(),homeWorld14:home,world:home,k,code:d,sect:charts[home][2][d],bio:b,life:{policy:0},lv,sub,xp:0,skills:{},focus:[],scrolls:Array.from({length:18},(_,i)=>i),gear:[],history:[],wins:0,loss:0,raids:0,rest:0,seed14:true,charm15:3,mode:'闭关修炼',pref15:k%10};
+ b.age=realmPeerAge23(lv,sub,b.grade);
+ let n={id,gen,ageBand23:true,name:randName(),homeWorld14:home,world:home,k,code:d,sect:charts[home][2][d],bio:b,life:{policy:0},lv,sub,xp:0,skills:{},focus:[],scrolls:Array.from({length:18},(_,i)=>i),gear:[],history:[],wins:0,loss:0,raids:0,rest:0,seed14:true,charm15:3,mode:'闭关修炼',pref15:k%10};
  for(let r=1;r<=lv;r++)for(let j=0;j<3;j++)n.scrolls.push(30*r+j*10+roll(10));
  peerLearn15(n);n.xp=roll(Math.max(1,Math.floor(limit(n)*.18)));n.mp=maxi15(n);n.sp=mind15(n);chron15(n,'入'+planes[home]+' · '+n.sect);return n;
 }
@@ -2890,13 +2909,13 @@ function realmPeerTick14(){
   }
  }
 }
-function realmPeers14(p=plane()||1){
- let rows=G.npcs15.filter(n=>n.id>=288&&n.world===p).sort((a,b)=>step11(b)-step11(a)||b.wins-a.wins);
- panel(planes[p]+' · 外宗修士',group(btn('灵界','realmPeers14(1)',p===1)+btn('仙界','realmPeers14(2)',p===2)+btn('人界六州','provinces14()'))+para('本界三宗的实名修士每年修行、历练争宝、学习功法、突破及坐化；灵界圆满可飞升仙界。')+rows.map(n=>card('<b>'+n.name+' · '+n.sect+' · '+stage(n)+'</b>'+para(n.mode+' · '+spouseText14(n))+btn('生平','realmPeerBio14('+n.id+')'))).join(''))
+function realmPeers14(p=plane()||1,only=0){
+ let rows=G.npcs15.filter(n=>n.id>=288&&n.world===p&&(!only||realmAffinityMax23(n)>0)).sort((a,b)=>only?realmAffinityMax23(b)-realmAffinityMax23(a)||step11(b)-step11(a):step11(b)-step11(a)||b.wins-a.wins);
+ panel(planes[p]+' · 外宗修士',group(btn('灵界','realmPeers14(1)',p===1)+btn('仙界','realmPeers14(2)',p===2)+btn('人界六州','provinces14()'))+group(btn('全部修士','realmPeers14('+p+',0)',!only)+btn('已结交','realmPeers14('+p+',1)',!!only))+para('修士随年岁修行、历练、争宝、突破及坐化。'+(plane()===p?'同界弟子可寻访论道，亦有自主结交机缘。':'尚未身处此界，仅可查阅生平，不可隔界结交。'))+(rows.length?'':para('暂无此界结交记录。'))+rows.map(n=>card('<b>'+n.name+' · '+n.sect+' · '+stage(n)+'</b>'+para('道龄 '+n.bio.age+' / '+spanYears(n)+'岁 · '+n.mode)+para(spouseText14(n)+' · '+(realmAffinityMax23(n)?'最高好感 '+realmAffinityMax23(n)+' / 100 · '+realmAffinityLabel23(realmAffinityMax23(n)):'尚未结交'))+btn('生平 / 结交','realmPeerBio14('+n.id+')'))).join(''))
 }
-function realmPeerBio14(id){let n=G.npcs15[id];if(!n||id<288)return realmPeers14();let v=view15(n);panel(n.name+' · '+n.sect,card('<b>'+planes[n.world]+' · '+stage(n)+'</b>'+para(n.bio.age+'/'+spanYears(n)+'岁 · '+spouseText14(n))+para('攻击 '+pretty13(v.atk)+' · 气血 '+pretty13(v.hp)+' · 历练 '+n.raids+'次')+para(n.focus.map((j,k)=>roles14[k]+' '+books[j]+' '+n.skills[j]+'重').join(' / '))+para(n.gear.filter(Boolean).map(e=>quality[e.q]+'·'+e.name).join('、')||'暂无法宝'))+n.history.map(para).join('')+btn('本界外宗','realmPeers14('+n.world+')'))}
+function realmPeerBio14(id){let n=G.npcs15[id];if(!n||id<288)return realmPeers14();let v=view15(n);panel(n.name+' · '+n.sect,card('<b>'+planes[n.world]+' · '+stage(n)+'</b>'+para(n.bio.age+'/'+spanYears(n)+'岁 · '+spouseText14(n))+track(n.bio.age,spanYears(n))+para('攻击 '+pretty13(v.atk)+' · 气血 '+pretty13(v.hp)+' · 历练 '+n.raids+'次')+para(n.focus.map((j,k)=>roles14[k]+' '+books[j]+' '+n.skills[j]+'重').join(' / '))+para(n.gear.filter(Boolean).map(e=>quality[e.q]+'·'+e.name).join('、')||'暂无法宝'))+realmAffinityPanel23(n)+n.history.map(para).join('')+btn('本界外宗','realmPeers14('+n.world+')'))}
 function initPeers15(){
-G.news15??=[];G.npcs15??=Array.from({length:288},(_,id)=>newPeer15(id));G.lords15??={};G.skirmish15??=0;for(let id=288;id<336;id++)if(!G.npcs15[id])G.npcs15[id]=newRealmPeer14(id)
+G.news15??=[];G.npcs15??=Array.from({length:288},(_,id)=>newPeer15(id));G.lords15??={};G.skirmish15??=0;for(let id=288;id<336;id++){if(!G.npcs15[id])G.npcs15[id]=newRealmPeer14(id);else migrateRealmPeerAge23(G.npcs15[id])}
 for(let z=0;z<48;z++)G.lords15[z]??=rivals14(z>>3,z%8)[0].id}
 function view15(n){
 let r=step11(n),l=n.focus.reduce((s,j)=>s+n.skills[j],0)
@@ -4573,6 +4592,96 @@ function contributionBalance22(){return Math.max(0,(G.salesL||0)-(G.contribution
 function contributionMenu22(){panel('宗门贡献兑换',card('<b>可用贡献 '+contributionBalance22()+' 点</b>'+para('累计贡献 '+(G.salesL||0)+' · 累计已用 '+(G.contributionSpent22||0)+'；不兑换灵石，每十年补货。')+para('功法券 '+(G.bookCoupons22||0)+' 张')+(G.bookCoupons22?btn('使用功法券','useBookCoupon22()',true):''))+contributionGoods22.map((a,i)=>{let slot=shopStock22('contrib'+i,a.cap,10);return card('<b>'+a.name+'</b>'+para(a.cost+' 贡献 · 本期 '+slot.left+'/'+a.cap+' · 需'+realm[a.lv])+(slot.left&&contributionBalance22()>=a.cost&&highestLivingLv14()>=a.lv?btn('兑换','redeemContribution22('+i+')',true):'') )}).join('')+btn('产销簿','ledger()'))}
 function redeemContribution22(i){let a=Number.isInteger(i)?contributionGoods22[i]:null;if(!a||highestLivingLv14()<a.lv)return note('兑换条件不足');let slot=shopStock22('contrib'+i,a.cap,10);if(!slot.left||contributionBalance22()<a.cost)return note('贡献不足或本期库存已空');G.contributionSpent22=(G.contributionSpent22||0)+a.cost;slot.left--;if(a.key==='coupon')G.bookCoupons22=(G.bookCoupons22||0)+a.qty;else G[a.key]=(G[a.key]||0)+a.qty;save(true);contributionMenu22()}
 function useBookCoupon22(){if(!(G.bookCoupons22>0))return note('没有功法券');let rank=Math.min(bookMaxRank14(),highestLivingLv14()*3+2),id=pick14(3,rank);if(id==null)return note('本境可兑换功法已收齐，保留功法券');if(!receive14(id,{source:'宗门传承 · 贡献兑换',rank}))return;G.bookCoupons22--;save(true);contributionMenu22()}
+// Personal, generation-scoped acquaintances in the Spirit and Immortal worlds.
+// Progress and cooldowns are per disciple across all contacts, not per menu/visit. No new stones are created.
+function realmAffinityRef23(h,n){return lifeGen14(h)+':'+n.id+':'+lifeGen14(n)}
+function realmAffinityRecord23(h,n,create=false){
+ if(!h||!n||n.id<288)return null;
+ if(!h.affinity23||typeof h.affinity23!=='object'||Array.isArray(h.affinity23)){if(!create)return null;h.affinity23={}}
+ let key=realmAffinityRef23(h,n),r=h.affinity23[key];
+ if(!r&&create)r=h.affinity23[key]={score:0,next:0,visits:0,last:'尚未谋面'};
+ return r||null
+}
+function realmAffinity23(h,n){return Math.max(0,Math.min(100,Number(realmAffinityRecord23(h,n)?.score)||0))}
+function realmAffinityLabel23(score){return score>=90?'生死之交':score>=70?'莫逆之交':score>=40?'知己':score>=15?'相识':score>0?'初识':'陌生'}
+function realmAffinityMax23(n){return Math.max(0,...G.people.filter(h=>!h.fallen).map(h=>realmAffinity23(h,n)))}
+function realmAffinityBlock23(h,n){
+ if(!h||!n||h.fallen||n.fallen||G.npcs15[n.id]!==n||n.id<288||remaining(h)<=0||remaining(n)<=0)return '此世已终结';
+ if(!plane()||h.world!==n.world||plane()!==n.world||G.open<n.world)return '须亲临同一界域';
+ if(!socialReady14(h)||!free19(h)||h.bindPending13||h.life.policy===1||n.rest>0||n.study19!=null||riftActive14)return '双方须结束战斗、闭关及其他事务';
+ if(n.lv-h.lv>2||h.lv-n.lv>2)return '境界相差过大，暂无机缘';
+ let r=realmAffinityRecord23(h,n),until=Math.max(h.affinityNext23||0,r?.next||0);
+ if(G.year<until)return '下次寻访：第 '+until+' 年';
+ return '';
+}
+function realmAffinityChance23(h,n){let d=Math.abs(h.lv-n.lv),score=realmAffinity23(h,n);return Math.min(95,[75,48,18][d]+Math.floor(score/4)+(h.bio.grade>=3?5:0))}
+function realmAffinityVisit23(i,id,gen,gift=false,automatic=false,heroGen=undefined){
+ let h=G.people[i],n=G.npcs15[id];
+ if(!n||lifeGen14(n)!==gen||!h||(heroGen!=null&&lifeGen14(h)!==heroGen))return automatic?false:note('缘分已变，请重新查看生平');
+ let block=realmAffinityBlock23(h,n);if(block)return automatic?false:note(block);
+ let cost=3+h.lv;
+ if(gift&&(!realmAffinity23(h,n)||G.scroll<cost||realmAffinity23(h,n)>=100))return note('须已相识且好感未满，并备足典籍');
+ let r=realmAffinityRecord23(h,n,true),before=realmAffinity23(h,n),gap=Math.abs(h.lv-n.lv);
+ h.affinityNext23=G.year+5;r.next=G.year+10;r.visits=(r.visits||0)+1;
+ let ok=gift||roll(100)<realmAffinityChance23(h,n),msg;
+ if(!ok){msg='寻访未遇或无缘论道';}
+ else{
+  if(gift)G.scroll-=cost;
+  let add=gift?8:[12,8,4][gap]+roll(4);
+  r.score=Math.min(100,before+add);msg=(gift?'赠典籍':'机缘论道')+' · 好感 +'+(r.score-before)+'（'+r.score+'/100）';
+  if(!gift&&gap<=1){
+   // Modest progress, strictly capped at the disciple's current cultivation limit.
+   let xp=Math.min(Math.max(0,limit(h)-h.xp),Math.max(1,Math.floor(limit(h)*(r.score>=40?.012:.005))));
+   h.xp+=xp;if(xp)msg+=' · 修为 +'+xp;
+   // Learning comes from the NPC's real library; never above the recipient's actual realm.
+   if(r.score>=70&&G.year>=(h.affinityBookAt23||0)){
+    let ids=n.scrolls.filter(j=>codex13[j]&&!known14(j)&&codex13[j].rank<=step11(h)&&codex13[j].rank<=step11(n));
+    let j=ids.sort((x,y)=>codex13[y].rank-codex13[x].rank)[0];
+    if(j!=null&&receive14(j,{source:'知己授法',rank:Math.min(step11(h),step11(n)),peer:n.id,gen:lifeGen14(n)})){h.affinityBookAt23=G.year+30;msg+=' · 获授《'+books[j]+'》'}
+   }
+  }
+ }
+ r.last='第'+G.year+'年 · '+msg;
+ chapter(h,'与'+n.name+' · '+msg);chron15(n,'与'+names(h.i)+' · '+msg);
+ save(true);if(!automatic){realmPeerBio14(id);note(msg)}return ok;
+}
+function realmAffinityTick23(){
+ // Preserve actual contacts through ascension, but discard old lives/retired NPC generations.
+ for(let h of G.people)if(h.affinity23&&typeof h.affinity23==='object'){
+  for(let k of Object.keys(h.affinity23)){let [hg,id,ng]=k.split(':').map(Number),n=G.npcs15[id];if(hg!==lifeGen14(h)||!n||ng!==lifeGen14(n))delete h.affinity23[k]}
+ }
+ if(!plane()||G.year%5!==0)return;
+ let candidates=[];
+ for(let h of G.people)for(let n of G.npcs15.slice(288))if(!realmAffinityBlock23(h,n))candidates.push([h,n]);
+ if(!candidates.length||roll(100)>=55)return;
+ // Prefer familiar contacts sometimes, also leave room for chance encounters.
+ let known=candidates.filter(([h,n])=>realmAffinity23(h,n)>0&&realmAffinity23(h,n)<100);
+ let pool=known.length&&roll(100)<65?known:candidates.filter(([h,n])=>realmAffinity23(h,n)<100);
+ if(!pool.length)return;let [h,n]=pool[roll(pool.length)];realmAffinityVisit23(h.i,n.id,lifeGen14(n),false,true,lifeGen14(h));
+}
+function realmAffinityPanel23(n){
+ let same=G.people.filter(h=>!h.fallen&&(h.world===n.world||realmAffinity23(h,n)>0));
+ return card('<b>机缘结交 · 好感度</b>'+para('0 陌生 · 15 相识 · 40 知己 · 70 莫逆 · 90 生死之交。每名弟子5年寻访一次，同一人10年一次；境界相近可论道增修为，70好感有机会获授合阶功法。')+(!same.length?para('尚无弟子亲临此界。'):'')+
+ same.map(h=>{let score=realmAffinity23(h,n),r=realmAffinityRecord23(h,n),block=realmAffinityBlock23(h,n),args=[h.i,n.id,lifeGen14(n)],hg=lifeGen14(h),cmd='realmAffinityVisit23('+args+',false,false,'+hg+')';
+ return '<div class=row><b>'+names(h.i)+' · '+stage(h)+'</b><small>'+realmAffinityLabel23(score)+' '+score+'/100</small></div>'+track(score,100)+(r?.last?para(r.last):'')+(block?para(block):group(btn('寻访论道 · '+realmAffinityChance23(h,n)+'%',''+cmd,true)+(score>0&&score<100?btn('馈赠典籍 ×'+(3+h.lv),'realmAffinityVisit23('+args+',true,false,'+hg+')') :'')));
+ }).join(''))
+}
+
+// A successfully resolved existing regional encounter can create a real relationship with its named NPC.
+function realmAffinityEvent23(n){
+ if(!n||n.id<288)return '';
+ let h=G.people.filter(h=>!realmAffinityBlock23(h,n)&&realmAffinity23(h,n)<100).sort((a,b)=>Math.abs(a.lv-n.lv)-Math.abs(b.lv-n.lv)||realmAffinity23(b,n)-realmAffinity23(a,n))[0];
+ if(!h)return '';
+ let r=realmAffinityRecord23(h,n,true),old=realmAffinity23(h,n);
+ r.score=Math.min(100,old+Math.max(4,12-Math.abs(h.lv-n.lv)*4));r.visits=(r.visits||0)+1;r.next=G.year+10;h.affinityNext23=G.year+5;
+ let msg='奇遇结交 · 好感 +'+(r.score-old)+'（'+r.score+'/100）';r.last='第'+G.year+'年 · '+msg;
+ chapter(h,'与'+n.name+' · '+msg);chron15(n,'与'+names(h.i)+' · '+msg);return '；'+names(h.i)+'结交'+n.name
+}
+function realmContacts23(i){
+ let h=G.people[i];if(!h||h.fallen)return peopleMenu();
+ let rows=G.npcs15.slice(288).filter(n=>realmAffinity23(h,n)>0).sort((a,b)=>realmAffinity23(h,b)-realmAffinity23(h,a));
+ panel(names(i)+' · 结交录',para('同一人跨界飞升仍保留情谊；坐化、转世或继任后不继承前世好感。')+(rows.length?rows.map(n=>{let score=realmAffinity23(h,n);return card('<b>'+n.name+' · '+n.sect+'</b>'+para(planes[n.world]+' · '+stage(n)+' · '+realmAffinityLabel23(score)+' '+score+'/100')+track(score,100)+para(realmAffinityRecord23(h,n).last)+btn('生平 / 寻访','realmPeerBio14('+n.id+')'))}).join(''):para('尚无灵仙两界知交，可前往本界寻访，也可能于山野奇遇结识。'))+group(btn('灵仙外宗','realmPeers14('+Math.max(1,h.world||1)+')')+btn('弟子详情','profile('+i+',3)')))
+}
 // ==== 开局天赐灵宝（自动配给灵根品阶最高的角色，老存档亦仅补发一次） ====
 function grantStarterTreasure14(){
   if(!G||G.starterTreasure14||!G.people?.length)return;

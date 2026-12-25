@@ -1,0 +1,32 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+let g=make(713);
+assert(g.run('G.npcs15.slice(288).every(n=>n.bio.age>=realmPeerAgeBands23[n.lv-5][0]&&n.bio.age<=realmPeerAgeBands23[n.lv-5][1]&&remaining(n)>0)'));
+assert(g.run('G.npcs15.slice(288).filter(n=>n.lv===11).every(n=>n.bio.age>=24000&&spanYears(n)===64000)'));
+assert(g.run('G.npcs15.slice(288).filter(n=>n.lv===11).some(n=>n.bio.age!==G.npcs15.find(x=>x.lv===11).bio.age)'));
+g.run('var original=G.npcs15[312];delete original.ageBand23;original.bio.age=500;original.history=["480岁 · 入仙界","500岁 · 修行"];save(true)');
+g=make(713,Object.fromEntries(g.store));
+let age=g.run('G.npcs15[312].bio.age');
+assert(age>=6500);
+assert.equal(g.run('G.npcs15[312].history[0]'),(age-20)+'岁 · 入仙界');
+g.run('save(true)');g=make(713,Object.fromEntries(g.store));assert.equal(g.run('G.npcs15[312].bio.age'),age,'migration once');
+g.run('realmPeers14(2)');assert.match(g.nodes.get('content').innerHTML,/不可隔界结交/);
+g.click('realmPeerBio14(312)');assert(!g.options().some(b=>b.cmd.startsWith('realmAffinityVisit23(')));
+// Controlled world assignment, actual visible interaction through profile and regional event.
+g.run('G.open=2;land(2);var h=G.people[0],n=G.npcs15[312];h.world=2;h.lv=n.lv;h.sub=n.sub;h.xp=0;h.bio.age=7000;h.line=null;h.path=[];h.rolling=null;h.restUntil=0;h.mode="闲逛";h.life.policy=0;delete h.deep19;delete h.bindPending13;h.hp=hpmax(h);n.rest=0;delete n.study19;G.scroll=1000;var originalRandom=Math.random;Math.random=()=>.01;realmPeerBio14(312)');
+let visit=g.options().find(b=>b.cmd.startsWith('realmAffinityVisit23(0,312,0,false'));assert(visit);
+let oldCash=g.run('G.cash');g.click(visit.cmd);assert(g.run('realmAffinity23(h,n)>0&&realmAffinity23(h,n)<20&&h.xp>0'));
+let after=g.run('realmAffinity23(h,n)'),xp=g.run('h.xp');g.run(visit.cmd);assert.equal(g.run('realmAffinity23(h,n)'),after);assert.equal(g.run('h.xp'),xp);assert.equal(g.run('G.cash'),oldCash);
+g.run('G.year+=10;realmPeerBio14(312)');let gift=g.options().find(b=>b.cmd.startsWith('realmAffinityVisit23(0,312,0,true'));let scroll=g.run('G.scroll'),cost=g.run('3+h.lv');g.click(gift.cmd);assert.equal(g.run('realmAffinity23(h,n)'),after+8);assert.equal(g.run('G.scroll'),scroll-cost);
+g.run('G.year+=10;G.worldEvents14??={};G.worldEvents14[2]={next:G.year,active:{kind:1,world:2,zone:0,rank:step11(h),peer:n.id,gen:n.gen,who:n.name,until:G.year+8}};fortune()');
+g.click('resolveLuck(1)');assert(g.run('realmAffinity23(h,n)>'+ (after+8)));let eventScore=g.run('realmAffinity23(h,n)');g.run('resolveLuck(1)');assert.equal(g.run('realmAffinity23(h,n)'),eventScore);
+g.run('G.year+=10;var r=realmAffinityRecord23(h,n);r.score=69;var j=n.scrolls.find(j=>codex13[j].rank<=step11(h)&&!known14(j));if(j==null){j=30*h.lv;delete G.shelf14[j];n.scrolls.push(j)};realmPeerBio14(n.id)');
+visit=g.options().find(b=>b.cmd.startsWith('realmAffinityVisit23(0,312,0,false'));g.click(visit.cmd);
+assert(g.run('realmAffinity23(h,n)>=70&&G.bookHistory14&&Object.values(G.bookHistory14).some(v=>v.source==="知己授法"&&v.rank<=step11(h))'));
+g.run('Math.random=originalRandom;profile(0,3)');g.click('realmContacts23(0)');assert.match(g.nodes.get('content').innerHTML,/莫逆之交/);
+g.run('save(true)');let persisted=g.run('realmAffinity23(h,n)');g=make(713,Object.fromEntries(g.store));assert.equal(g.run('realmAffinity23(G.people[0],G.npcs15[312])'),persisted);
+g.run('var h=G.people[0],n=G.npcs15[312];n.bio.age=spanYears(n)-1;yearPeer15(n)');assert.equal(g.run('realmAffinity23(h,G.npcs15[312])'),0,'new NPC no inheritance');g.run(visit.cmd);assert.equal(g.run('realmAffinity23(h,G.npcs15[312])'),0,'stale generation rejected');
+g.run('n=G.npcs15[312];n.rest=0;delete n.study19;realmAffinityRecord23(h,n,true).score=50;h.rounds++');assert.equal(g.run('realmAffinity23(h,n)'),0,'new life no inheritance');
+// Yearly autonomous chance path, same world and genuine eligibility; no clicks.
+g.run('G.people.slice(1).forEach(x=>x.world=0);h.affinityNext23=0;h.mode="闲逛";h.line=null;h.hp=hpmax(h);h.life.policy=0;h.world=2;h.lv=9;h.restUntil=0;h.rolling=null;delete h.deep19;delete h.bindPending13;G.year=Math.ceil(G.year/5)*5+10;Math.random=()=>.01;realmAffinityTick23()');
+assert(g.run('Object.values(h.affinity23).some(r=>r.score>0&&r.last.includes("机缘论道"))'));
+console.log('PASS 灵仙年龄分布、旧档迁移幂等、跨界禁止、真实寻访/赠礼、奇遇结交、授法境界限制、冷却防刷、存档及新世隔离、自动机缘');

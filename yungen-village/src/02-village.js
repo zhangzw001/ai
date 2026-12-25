@@ -707,7 +707,7 @@ function resolveLuck(k){
  if(![0,1].includes(k))return;let st=eventState14(),e=st.active;if(!e||e.world!==plane()||G.year>=e.until)return note('奇遇已经失效');let w=G.over;
  switch(e.kind){case 0:if(k)G.herb+=8;else{if(!pay(0,3))return;G.tracks[plane()*10]++}break;case 1:k?G.scroll+=12:G.insight+=6;break;case 2:k?G.runes[0]+=3:G.ore+=9;break;case 3:if(k)G.herb+=12;else{if(!pay(100,0))return;w.shard+=4}break;case 4:k?G.core+=5:G.jade+=2;break;
  case 5:k?G.scroll+=20:G.insight+=15;break;case 6:if(k)G.ore+=8;else{if(!pay(0,5))return;G.fame+=15}break;case 7:if(k)G.quench+=4;else pages14()[Math.floor(e.rank/3)]+=2;break;case 8:k?G.core+=8:G.fame+=10;break;case 9:if(k)G.tracks[plane()*10]+=2;else G.herb+=10;break;}
- let n=G.npcs15[e.peer];if(n&&n.gen===e.gen)chron15(n,'与本宗分享'+stories[e.kind][0]);if(roll(100)<35)unlock14(1,e.rank,'奇遇');shard14(1);st.active=null;st.next=G.year+30+roll(51);w.event=null;save(true);$('luck').textContent='奇遇';closePanel();note('奇遇奖励已入库')
+ let n=G.npcs15[e.peer],friend='';if(n&&n.gen===e.gen){chron15(n,'与本宗分享'+stories[e.kind][0]);friend=realmAffinityEvent23(n)}if(roll(100)<35)unlock14(1,e.rank,'奇遇');shard14(1);st.active=null;st.next=G.year+30+roll(51);w.event=null;save(true);$('luck').textContent='奇遇';closePanel();note('奇遇奖励已入库'+friend)
 }
 function sale(e){return 15+e.q*18+e.v}
 const attrs=['攻击','气血','术伤','防御','暴击率','吸血'],variants=['流星刃','风雷袍','灵犀环','落霞弓','云纹甲','紫晶坠','镇海枪','碧鳞衣','白虹珠','鹤鸣剑','日轮甲','龙骨印','碎星镰','广寒衣','星辉戒','天罚斧','极光铠','神威铃']
