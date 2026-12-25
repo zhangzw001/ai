@@ -146,6 +146,8 @@ body.rift-open{overflow:hidden}body.rift-open #app{display:none}
 #panelClock14{font-size:12px;color:#cce8db;margin:5px 0 8px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 #panelClock14 button{min-height:40px;white-space:normal}
 #saveText14,#saveFile14{display:block;width:100%;margin:8px 0;color:#fff5d8;background:#163c36;border:1px solid #779582;border-radius:8px;padding:8px}
+/* Manual route scroll restoration owns the offset after list refresh. */
+#cover section,#rinse{overflow-anchor:none}
 @media(pointer:coarse){#cover button,#rinse button,#nav button{min-height:44px}#cover .group button{white-space:normal;overflow-wrap:anywhere}#cover section{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#riftWorld button{min-height:44px}}
 @media(max-width:380px){#cover{padding:5px}#cover section{padding:9px}#cover .grid{gap:5px}#cover button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
@@ -572,7 +574,16 @@ c.save();c.translate(h.x,h.y);c.scale(1,.42);stroke(0,0,23,0,7,'#84291f',2);stro
 label('蓄力 '+F.warn.toFixed(1)+'秒',m.x,m.y-90,12,cream,'#8e2719f2')}
 const ult=['踏地震','焚心火','霜封阵']
 
-function panel(title,html){modal='more';$('cover').hidden=false;$('title').textContent=title;$('content').innerHTML=html;document.querySelector('section').scrollTop=0}
+// A page refresh is not a navigation. Preserve the user's position only on the same route.
+function renderPanel14(title,html,mode='more'){
+ let section=document.querySelector('section'),body=$('content'),id=panelRenderRoute14??('title:'+title),same=!$('cover').hidden&&lastPanelRoute14===id,at=same?section.scrollTop:0;
+ let prev=trail.at(-1);if(!same&&!$('cover').hidden&&prev?.id===lastPanelRoute14)prev.scroll=section.scrollTop;
+ let detailKey=(d,i)=>i+':'+(d.querySelector('summary')?.textContent||''),expanded=same?new Map(Array.from(body.querySelectorAll('details'),(d,i)=>[detailKey(d,i),d.open])):null;
+ modal=mode;$('cover').hidden=false;$('title').textContent=title;body.innerHTML=html;
+ if(expanded)Array.from(body.querySelectorAll('details')).forEach((d,i)=>{let key=detailKey(d,i);if(expanded.has(key))d.open=expanded.get(key)});
+ section.scrollTop=at;lastPanelRoute14=id;panelSerial14++;
+}
+function panel(title,html){renderPanel14(title,html)}
 const group=s=>'<div class=group>'+s+'</div>',card=s=>'<article>'+s+'</article>',para=s=>'<p>'+s+'</p>',btn=(s,fn,a=false)=>pill(s,a,fn),track=(v,m)=>'<div class=track><div style="width:'+Math.min(100,100*v/m)+'%"></div></div>'
 // 旧私铜与工钱只作历史数据清理，不兑换任何灵石。温养与消费统一从宗门现有初品灵石支出。
 const lifeStoneReserve14=20;
@@ -607,7 +618,7 @@ function loot(i){if(!G.choice.length)return;G.choice.shift();G.relic[i]++;sect(3
 const apprentices=['温小满','秦铮','林霜','方逐月','乔离','顾松风','徐白露','燕青','祝灵芝','容雀','姜策','墨兰'],ranks=['外门','内门','真传'],jobs=['抄经','商贸','采药'],posts=['掌门','长老','执事']
 function sect(t=0){tab=t;let a=G.grade,b=occupiedNovices14(),m=a+1
 let s=group(['宗务','弟子','秘典','宗门令'].map((x,j)=>btn(x+(j==3&&G.choice.length?' ◆':''),'sect('+j+')',j==t)).join(''))+para('声望 '+G.fame+'　典籍 '+G.scroll+'　灵石 '+G.cash+'　草 '+G.herb+'　'+stoneSummary14())
-s+=group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()'))+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()'))+group(btn('解锁预告','unlocks()'))+group(btn('宗门大比','tourney()',true)+btn('功法传承','manual(0)')+btn('护山阵','siegeMenu()'));if(t==0){s+=card('<div class=row><b>'+grades[a]+' · '+G.sect+'</b>'+btn('改名','renameSect()')+'</div>'+para('弟子 '+b+'/'+limitPeople()+' · 宗门每升一阶，全队气血 +5、伤害 +1。')+(a<5?rankProgress14():'三境圣地 · 功德圆满'))
+s+=group(btn('灵脉采集','veinMenu14()',true)+btn('珍材商店','sectShop14()')+btn('古宝商店','shopAncient14()',true))+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()'))+group(btn('解锁预告','unlocks()'))+group(btn('宗门大比','tourney()',true)+btn('功法传承','manual(0)')+btn('护山阵','siegeMenu()'));if(t==0){s+=card('<div class=row><b>'+grades[a]+' · '+G.sect+'</b>'+btn('改名','renameSect()')+'</div>'+para('弟子 '+b+'/'+limitPeople()+' · 宗门每升一阶，全队气血 +5、伤害 +1。')+(a<5?rankProgress14():'三境圣地 · 功德圆满'))
 s+=group(btn('三峰议事','summits17()',true)+btn('分灵',"openPanel('qi')")+btn('存档',"openPanel('log')"))}
 if(t==1){s+=para('弟子会消费、修炼、结队讨妖并承担堂务；灵石不再由堂务自动产出。')+group(btn('开山收徒 '+b+'/'+limitPeople(),'recruit()',true))
 s+=rosterControls14(true)+discipleRows14(undefined,G.people.slice(6)).map(h=>{let j=h.i-6,p=G.novices[j];return card('<div class=row><b>'+ranks[p.rank]+' · '+names(6+j)+'</b>'+btn('拜师 / 调职','assign('+j+')')+'</div>'+para('师承 '+(p.teacher>=0?names(p.teacher):'待拜师')+' · 擅长'+jobs[p.gift]+' · 当值'+jobs[p.job])+group(btn(avatar(p.id,'mini')+stage(G.people[6+j])+' · '+G.people[6+j].mode,'hero('+(6+j)+')')+btn('传功','manual('+(6+j)+')')+btn('法器','work(0,'+(6+j)+')'))+track(p.xp,(p.rank+1)*15)+(p.rank<2?btn('晋升'+ranks[p.rank+1]+' '+p.xp+'/'+(p.rank+1)*15+' · 4 草','promote('+j+')') :'已出师 · 继续主持堂务'))}).join('')}
@@ -1452,7 +1463,7 @@ function guide22(){
 }
 function toggleLowPower22(){G.lowPower22=!G.lowPower22;document.body.classList.toggle('lowPower22',G.lowPower22);save();guide22()}
 function hub(){
-let next=attention(),dew=G.people.find(needsDew14);panel('宗门事务',group(btn('掌门手册 · 新手指引','guide22()',true))+(next?card('<b>掌门当前目标</b>'+para(next[0])+btn('前往处理',next[1],true)):'')+(dew&&next?.[1]!=='dewGuide14('+dew.i+')'?card('<b>化神机缘 · '+names(dew.i)+'</b>'+btn('准备太初露','dewGuide14('+dew.i+')',true)):'')+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()',true))+group(btn('闭关 · '+G.people.filter(h=>h.deep19).length,'deepMenu19()',true)+btn('寻访 · '+G.fortune19+' 气运','recruit()'))+links16()+rankLinks15()+group(btn('妖兽图鉴 · 分境界','bestiary15()'))+group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()')+btn('六州论道','provinces14()',true)+btn('空间节点','node14()')+btn('藏经阁','manual(0)'))+gateStrip()+group(btn('掌门令','ordersMenu()',true)+btn('宗门仙史','historyPage()',true))+card('<b>'+G.sect+' · '+grades[G.grade]+'</b>　声望 '+G.fame+para('典籍 '+G.scroll+'　仙晶 '+G.over.shard+'　灵草 '+G.herb+'　灵石 '+G.cash+'（'+stoneSummary14()+'）'))+[
+let next=attention(),dew=G.people.find(needsDew14);panel('宗门事务',group(btn('掌门手册 · 新手指引','guide22()',true))+(next?card('<b>掌门当前目标</b>'+para(next[0])+btn('前往处理',next[1],true)):'')+(dew&&next?.[1]!=='dewGuide14('+dew.i+')'?card('<b>化神机缘 · '+names(dew.i)+'</b>'+btn('准备太初露','dewGuide14('+dew.i+')',true)):'')+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()',true))+group(btn('闭关 · '+G.people.filter(h=>h.deep19).length,'deepMenu19()',true)+btn('寻访 · '+G.fortune19+' 气运','recruit()'))+links16()+rankLinks15()+group(btn('妖兽图鉴 · 分境界','bestiary15()'))+group(btn('灵脉采集','veinMenu14()',true)+btn('珍材商店','sectShop14()')+btn('古宝商店','shopAncient14()',true)+btn('六州论道','provinces14()',true)+btn('空间节点','node14()')+btn('藏经阁','manual(0)'))+gateStrip()+group(btn('掌门令','ordersMenu()',true)+btn('宗门仙史','historyPage()',true))+card('<b>'+G.sect+' · '+grades[G.grade]+'</b>　声望 '+G.fame+para('典籍 '+G.scroll+'　仙晶 '+G.over.shard+'　灵草 '+G.herb+'　灵石 '+G.cash+'（'+stoneSummary14()+'）'))+[
 ['经营',['三峰议事','summits17()'],['异虫榜','bugs17()'],['百业工坊','industry()'],['听涛钓鱼台','fishingMenu()'],['行会订单','orderBoard()'],['珍材炼化','resources()']],
 ['修士',['开山收徒','recruit()'],['道侣','ties()'],['轮回殿','family()']],
 ['修炼',['渡劫','work(4)'],['飞升台','sky()'],['功法','manual(0)'],['驯兽','work(3)']],
@@ -1816,13 +1827,13 @@ function closeSlot(){hideItem();if(slotK===10)return shrine(slotI);profile(slotI
 function slotView(i,k,j=0){
 let changed=!popup().open||slotI!==i||slotK!==k||chosenMod!==j
 slotI=i;slotK=k;chosenMod=j
-let h=G.people[i],e=currentItem(),s=chosenMod,trial=e?.rolls?.[s],at=popup().scrollTop
+let h=G.people[i],e=currentItem(),s=chosenMod,trial=e?.rolls?.[s],at=popup().scrollTop,detailOpen=!changed&&Array.from(popup().querySelectorAll('details')).some(d=>d.open&&d.querySelector('summary')?.textContent.includes('基础词条洗练'))
 let content='<div class="row rinseHead"><b>'+names(i)+' · '+kinds[k]+'</b>'+btn('完成','closeSlot()',true)+'</div>'
 if(!e)content+=card('此处尚无法宝'+para('随队讨妖并夺得战利品，优先放入参战弟子的空位。也可用妖器胚炼制。')+btn('前往讨妖','hideItem();fieldMenu()',true))
 if(e){
 let r=charts[plane()][4][2]
 content+=(k<10?perf15(h,e)+toolPanel15(h,e):'')+'<div class=row>'+(k<10?token15(k,e.q):gearPic(k,e.q))+'<div style="flex:1">'+itemText(e)+'<small style="display:block">'+e.base.map(fmt).join(' · ')+'</small></div>'+btn(e.lock?'解锁':'锁定','lockAt('+i+','+k+')')+'</div>'+
-polishView(e)+'<details '+(trial?.length?'open':'')+'><summary>基础词条洗练 · 另选一条</summary>'+group(e.mods.map((a,n)=>btn('词条 '+(n+1)+'　'+fmt(a)+(e.rolls?.[n]?.length?' ◆':''),'slotView('+i+','+k+','+n+')',s===n)).join(''))+
+polishView(e)+'<details '+(trial?.length||detailOpen?'open':'')+'><summary>基础词条洗练 · 另选一条</summary>'+group(e.mods.map((a,n)=>btn('词条 '+(n+1)+'　'+fmt(a)+(e.rolls?.[n]?.length?' ◆':''),'slotView('+i+','+k+','+n+')',s===n)).join(''))+
 '<div class=stockline>玄铁 '+G.ore+'　妖核 '+G.core+'　仙晶 '+G.over.shard+'　'+r+' '+G.goods[2]+'</div>'+
 (e.lock?para('法器已锁定，解锁后才可洗练或替换。'):trial?.length?'<p>选择一条替换「'+fmt(e.mods[s])+'」，其余候选将消失。<br><b>保存消耗 1 仙晶 + 1 '+r+'</b></p>'+trial.map(([k,v,t],n)=>'<button class=offer onclick="adopt('+n+')"><span style="color:'+tierColor[t]+'">'+tierName[t]+'</span><b>'+fmt([k,v])+'</b><span>保存 ›</span></button>').join('')+group(btn('放弃本批，保留原词条','discardAsk()')):para('每次消耗 2 玄铁、1 妖核。选定时另需 1 仙晶和 1 '+r+'。')+group([1,5,10].map(n=>btn('洗 '+n+' 次','batchRoll('+n+')',n===5)).join('')))+
 '<details><summary>概率、数值与材料来源</summary>'+para('锋、岩、炎、玄、星、月六类器纹影响催动倍率、资源消耗、暴击与附加效果；不提供常驻属性。普通 50% · 精良 30% · 稀有 14% · 绝品 5% · 天赐 1%。')+para('仙晶来自行会订单或珍材炼化。'+r+'来自本界第三驻地讨妖或九域领地产出。候选随法器保存，关闭后仍可选择。')+'</details></details>'
@@ -1835,7 +1846,7 @@ function tell(s){$('advice').hidden=false;$('advice').textContent=s}
 function batchRoll(n){
 let e=currentItem();if(!e||e.lock||![1,5,10].includes(n)||e.rolls?.[chosenMod]?.length)return
 if(G.ore<2*n||G.core<n)return tell('本批需要 '+2*n+' 玄铁和 '+n+' 妖核')
-G.ore-=2*n;G.core-=n;e.rolls??={};e.rolls[chosenMod]=Array.from({length:n},()=>affixRoll(e.q));save();slotView(slotI,slotK,chosenMod);popup().scrollTop=0
+G.ore-=2*n;G.core-=n;e.rolls??={};e.rolls[chosenMod]=Array.from({length:n},()=>affixRoll(e.q));save();slotView(slotI,slotK,chosenMod)
 }
 function discardAsk(){tell('本批材料不退回。');$('advice').innerHTML+=btn('确认放弃','discardRolls()')}
 function discardRolls(){delete currentItem().rolls[chosenMod];save();slotView(slotI,slotK,chosenMod)}
@@ -1845,7 +1856,7 @@ if(G.over.shard<1||G.goods[2]<1)return tell('材料不足，候选已保留。�
 G.over.shard--;G.goods[2]--;e.mods[chosenMod]=v.slice(0,2);delete e.rolls[chosenMod];h.hp=Math.min(h.hp,hpmax(h))
 chapter(h,e.name+' 洗得'+tierName[v[2]]+' · '+fmt(v))
 if(v[2]>=3)wonder(h,fmt(v),v[2]+1,e.k,tierName[v[2]]+'词条',e.name,e)
-save();slotView(slotI,slotK,chosenMod);popup().scrollTop=0;tell('已保存 '+fmt(v))}
+save();slotView(slotI,slotK,chosenMod);tell('已保存 '+fmt(v))}
 function pending(e){return !!e?.try11||Object.values(e?.rolls||{}).some(a=>a?.length)}
 
 const arms=splitWords('剑 拳套 法杖 符笔 阵盘 驭铃 药鼎 魔镰')
@@ -2026,7 +2037,7 @@ Array.from({length:5},(_,j)=>{let a=data[j],pre=old[j];return '<div class="line1
 '<div class=stock11>淬砂 '+G.quench+'　妖核 '+G.core+'　灵髓 '+G.jade+'</div>'+(!all&&G.grade?'<div class=stock11>每次 '+etchCost(e)+' 砂 1 核　保存另需 1 灵髓</div>':'')+
 (e.lock?para('法器已锁定，解锁后可淬炼。'):G.grade<1?group(btn('晋升山门后开启 ›','hideItem();unlocks(1)',true)):all?group(btn('‹','page11(-1)')+btn((idx+1)+' / '+all.length+' · '+(points===Math.max(...all.map(etchSum))?'最高':'看最高'),'page11(0)')+btn('›','page11(1)'))+group(btn('放弃本批','tellDrop11()')+btn('保存本组 · 1 灵髓','use11()',true)):group(btn('淬炼一次','fire11(1)',true)+btn('五连','fire11(5)')+btn(G.grade>=4?'十连':'洞天 · 十连','fire11(10)')))+'</div>'+
 '<details><summary>淬炼规则 · 材料与概率</summary>'+para('每次 '+etchCost(e)+' 淬砂、1 妖核，同时刷新所有未锁行。每锁一行多花 1 砂，最多四锁。道院开启锁定，洞天开启十连。保存一整组消耗 1 灵髓。巡山得砂，击败妖王必得灵髓。')+para('百分数为该行灵韵，五行相加为总灵韵，并非实际增伤。凡火 46% · 灵焰 30% · 紫霄 16% · 金曜 6.8% · 赤极 1.2%。')+para('攻击 24% · 气血 23% · 术伤 20% · 防御 16% · 暴击 10% · 攻速 7%。高阶法器上限更高。全身淬炼与法宝合计上限依次为 190、800、185、36、45%、35%。')+'</details>'}
-function rerender11(){save();if(slotK===10)return polishSoul13(slotI);slotView(slotI,slotK,chosenMod);popup().scrollTop=0}
+function rerender11(){save();if(slotK===10)return polishSoul13(slotI);slotView(slotI,slotK,chosenMod)}
 function pin11(j){
 let e=currentItem();if(e.q<4||e.lock||e.try11||!e.etch?.[j])return
 if(G.grade<2)return tell('晋升道院后可以锁定')
@@ -2315,9 +2326,9 @@ function polishSoul13(i){
 let h=G.people[i],s=h.sigil
 if(!s.bound||!s.dur||!(isUnique22(h.ancient)))return note('需绑定完好的通天灵宝或玄天至宝')
 s.gem13??={q:isSupreme22(h.ancient)?6:5,k:9,name:s.name,id:++G.gid}
-slotI=i;slotK=10;chosenMod=0
-let d=popup();d.innerHTML='<div class="row rinseHead"><b>'+s.name+' · 本命淬炼</b>'+btn('完成','closeSlot()',true)+'</div>'+polishView(s.gem13)+'<p id=advice hidden></p>'
-if(!d.open)d.showModal();d.scrollTop=0}
+let d=popup(),at=d.open&&slotI===i&&slotK===10?d.scrollTop:0;slotI=i;slotK=10;chosenMod=0
+d.innerHTML='<div class="row rinseHead"><b>'+s.name+' · 本命淬炼</b>'+btn('完成','closeSlot()',true)+'</div>'+polishView(s.gem13)+'<p id=advice hidden></p>'
+if(!d.open)d.showModal();d.scrollTop=at}
 
 const unit13=lv=>16*8**lv,scaled13=(h,n)=>Math.round(unit13(h.lv)*n)
 function pretty13(v){
@@ -2581,7 +2592,7 @@ let rows=[0,1,2,3].map(i=>{
  let lock=i===1?'宗门升至一阶后开放':i===2?'元婴修士，或宗门三阶并贯通人界灵脉后开放':'有元婴后期圆满修士即可试采；化神或宗门五阶并贯通人界灵脉后正式开放';
  return card('<div class=row><b>'+stoneNames14[i]+'灵脉</b><small>'+(unlock?'已开放':'尚未贯通')+'</small></div>'+para(desc)+para('正在驻守岗位 '+Object.values(v.jobs22||{}).filter(j=>j.layer===i&&j.until>G.time).length+' · 手动：')+para('成功率 '+t.ch+'% · 冷却 '+t.cd.toFixed(1)+' 秒 · 每次 '+t.lo+'～'+t.hi+' 枚 · 累计 '+(v.total[i]||0)+' 枚')+(t.pioneer?para('核心裂隙保底：连续未出 '+(v.coreDry14||0)+' / 8 次，第8次必出。'):'')+(unlock?(left>0?para('灵脉恢复中：'+left.toFixed(1)+' 秒'):btn('开采灵脉','mineVein14('+i+')',true)):para(lock)));
 }).join('');
-panel('灵脉采集 · 灵石唯一来源',card('<b>灵石储量 · '+G.cash+'</b>'+para(stoneSummary14())+para('丹峰 '+b.peak+' 阶 · 手动采集基础加成：成功率 +'+b.chance+'% · 冷却 -'+Math.round((1-b.cdScale)*100)+'% · 产量 +'+Math.round((b.yieldScale-1)*100)+'%（升丹峰可提升效率）')+para(top?'已可前往宗门商店购入太初露 ×'+top:'太初露需1枚极品灵石，其他品阶不能抵价。元婴后期圆满即可试采核心裂隙。')+para('自动采集仅维持各品阶经营储备：'+stoneNames14.map((n,i)=>n+' '+veinReserve14(i)+' 枚').join(' · ')+'。库存达到目标后暂停该层，消耗后恢复；手动开采不限库存。')+para('自动采矿每名弟子或傀儡同一时间仅可占一个矿层，矿层作业冷却完成后才能调岗。所有新灵石只从灵脉开采；普通花费仅支付初品，不自动拆分。兑换比 1 中品 = 10 初品，1 高品 = 10 中品，1 极品 = 10 高品。'))+group([1,2,3].map(i=>btn('拆分1 '+stoneNames14[i],'marketChange22('+i+')')).join(''))+rows+group(btn('驻守灵脉 ('+((G.veinGuards14||[]).length)+'人)','veinGuardMenu14()')+btn('自动采集：'+(G.veinAuto14!==false?'开':'关'),'toggleVeinAuto14()',G.veinAuto14!==false)+btn('材料图鉴','sourceBook14()'))+group(btn('宗门商店','sectShop14()')+btn('三峰议事','summits17(1)')+btn('返回宗门','hub()')));
+panel('灵脉采集 · 灵石唯一来源',card('<b>灵石储量 · '+G.cash+'</b>'+para(stoneSummary14())+para('丹峰 '+b.peak+' 阶 · 手动采集基础加成：成功率 +'+b.chance+'% · 冷却 -'+Math.round((1-b.cdScale)*100)+'% · 产量 +'+Math.round((b.yieldScale-1)*100)+'%（升丹峰可提升效率）')+para(top?'已可前往宗门商店购入太初露 ×'+top:'太初露需1枚极品灵石，其他品阶不能抵价。元婴后期圆满即可试采核心裂隙。')+para('自动采集仅维持各品阶经营储备：'+stoneNames14.map((n,i)=>n+' '+veinReserve14(i)+' 枚').join(' · ')+'。库存达到目标后暂停该层，消耗后恢复；手动开采不限库存。')+para('自动采矿每名弟子或傀儡同一时间仅可占一个矿层，矿层作业冷却完成后才能调岗。所有新灵石只从灵脉开采；普通花费仅支付初品，不自动拆分。兑换比 1 中品 = 10 初品，1 高品 = 10 中品，1 极品 = 10 高品。'))+group([1,2,3].map(i=>btn('拆分1 '+stoneNames14[i],'marketChange22('+i+')')).join(''))+rows+group(btn('驻守灵脉 ('+((G.veinGuards14||[]).length)+'人)','veinGuardMenu14()')+btn('自动采集：'+(G.veinAuto14!==false?'开':'关'),'toggleVeinAuto14()',G.veinAuto14!==false)+btn('材料图鉴','sourceBook14()'))+group(btn('珍材商店','sectShop14()')+btn('古宝商店','shopAncient14()')+btn('三峰议事','summits17(1)')+btn('返回宗门','hub()')));
 }
 function mineVein14(i){syncStoneWallet14();let v=G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};if(!Number.isInteger(i)||!veinUnlocked14(i))return note('尚未达到此阶灵脉的开采条件');let t=veinMiningTerms14(i,veinBonus14(0,0)),left=t.cd-(G.time-(v.last[i]??-999));if(left>0)return note('灵脉尚未恢复：'+left.toFixed(1)+' 秒');v.last[i]=G.time;v.tries[i]=(v.tries[i]||0)+1;if(!veinMiningSuccess14(i,t,v)){log('灵脉采集失败 · '+stoneNames14[i]+'灵脉');save(true);veinMenu14();return note('灵脉反噬，未能采得灵石；等待恢复后可再试')}let qty=veinMiningQty14(t);G.stoneWallet14??=[0,0,0,0];G.stoneWallet14[i]=(G.stoneWallet14[i]||0)+qty;G.cash=G.stoneWallet14.reduce((n,q,j)=>n+q*stoneValues14[j],0);syncStoneWallet14();v.total[i]=(v.total[i]||0)+qty;log('灵脉采集 · '+stoneNames14[i]+' ×'+qty+'（唯一灵石来源）');save(true);veinMenu14();note('采得 '+stoneNames14[i]+' ×'+qty)}
 const taichuPrice14={grade:3,qty:1};
@@ -2602,12 +2613,43 @@ function shopPriceText14(req){return req.qty+' 枚'+stoneNames14[req.grade]}
 function shopItemQty14(a){if(a.key==='shard')return G.over?.shard||0;if(a.key.startsWith('piece'))return G.pieces?.[Number(a.key.slice(5))]||0;return G[a.key]||0}
 function shopItemOpen14(a){return highestLivingLv14()>=a.minLv}
 function shopStock22(key,cap,period){let m=market22(),r=Math.floor(G.year/period);let a=m.shop[key];if(!a||a.round!==r)a=m.shop[key]={round:r,left:cap};return a}
-function sectShop14(){syncStoneWallet14();let top=G.stoneWallet14[3]||0;panel('宗门商店 · 珍材古宝',card('<b>化神机缘 · 太初露</b>'+para('价格：1 枚极品灵石 / 瓶（不接受其他品阶抵价）')+para('库存：'+(G.seeds||0)+' 瓶 · 元婴后期圆满即可试采核心裂隙，正式化神后核心灵脉正常开放。')+para('当前极品灵石 '+top+' 枚 · '+stoneSummary14())+(top?btn('购买太初露 · 1 极品灵石','buyTaichu14()',true):para('极品灵石不足，无法购买。')))+group(btn('珍材商铺','sectShop14()',true)+btn('古宝商铺','shopAncient14()')+btn('灵脉采集','veinMenu14()'))+'<h3>各品阶材料</h3>'+sectShopItems14.map((a,i)=>card('<div class=row><b>'+a.name+' ×'+a.amount+'</b><small>持有 '+shopItemQty14(a)+'</small></div>'+para(a.desc)+(a.grade>=2?para('本期库存 '+shopStock22('mat'+i,3,10).left+' / 3 · 每十年补货'):'')+para('单份 '+shopPriceText14(a)+(shopItemOpen14(a)?'':' · 需'+realm[a.minLv]+'修士解锁'))+(shopItemOpen14(a)&&canSubStone14(a)&&(a.grade<2||shopStock22('mat'+i,3,10).left)?btn('购买一份','buySectMat14('+i+')',true):para(shopItemOpen14(a)?'指定品阶灵石不足':'该商品尚未开放')))).join('')+group(btn('返回宗门','sect()')))}
+function shopTabs14(ancient=false){return group(btn('珍材商店','sectShop14()',!ancient)+btn('古宝商店','shopAncient14()',ancient)+btn('灵脉采集','veinMenu14()'))}
+function sectShop14(){syncStoneWallet14();let top=G.stoneWallet14[3]||0;panel('宗门商店 · 珍材商店',shopTabs14(false)+card('<b>化神机缘 · 太初露</b>'+para('价格：1 枚极品灵石 / 瓶（不接受其他品阶抵价）')+para('库存：'+(G.seeds||0)+' 瓶 · 元婴后期圆满即可试采核心裂隙，正式化神后核心灵脉正常开放。')+para('当前极品灵石 '+top+' 枚 · '+stoneSummary14())+(top?btn('购买太初露 · 1 极品灵石','buyTaichu14()',true):para('极品灵石不足，无法购买。')))+'<h3>各品阶材料</h3>'+sectShopItems14.map((a,i)=>card('<div class=row><b>'+a.name+' ×'+a.amount+'</b><small>持有 '+shopItemQty14(a)+'</small></div>'+para(a.desc)+(a.grade>=2?para('本期库存 '+shopStock22('mat'+i,3,10).left+' / 3 · 每十年补货'):'')+para('单份 '+shopPriceText14(a)+(shopItemOpen14(a)?'':' · 需'+realm[a.minLv]+'修士解锁'))+(shopItemOpen14(a)&&canSubStone14(a)&&(a.grade<2||shopStock22('mat'+i,3,10).left)?btn('购买一份','buySectMat14('+i+')',true):para(!shopItemOpen14(a)?'需'+realm[a.minLv]+'修士解锁':a.grade>=2&&!shopStock22('mat'+i,3,10).left?'本期已售罄，十年一期补货':'指定品阶不足：持有 '+(G.stoneWallet14[a.grade]||0)+' 枚'+stoneNames14[a.grade])))).join('')+group(btn('返回宗门','sect()')))}
 function buyTaichu14(){if(!takeSubStone14(taichuPrice14))return note('需1枚极品灵石，其他灵石不可抵价');G.seeds=(G.seeds||0)+1;log('宗门商店：以1枚极品灵石购入太初露 ×1');save(true);sectShop14();note('已购入太初露 ×1')}
 function buySectMat14(i){let a=Number.isInteger(i)?sectShopItems14[i]:null;if(!a||!shopItemOpen14(a))return note('商品未开放');let slot=a.grade>=2?shopStock22('mat'+i,3,10):null;if(slot&&!slot.left)return note('本期珍材售罄，十年一期补货');if(!takeSubStone14(a))return note('指定品阶灵石不足');if(slot)slot.left--;if(a.key==='shard'){G.over.shard=(G.over.shard||0)+a.amount}else if(a.key.startsWith('piece')){let p=Number(a.key.slice(5));G.pieces[p]=(G.pieces[p]||0)+a.amount}else G[a.key]=(G[a.key]||0)+a.amount;log('宗门商店：购入'+a.name+' ×'+a.amount);save(true);sectShop14();note('已购入'+a.name+' ×'+a.amount)}
 function shopAncientPrice14(a){let premium=Math.max(0,a.v-[6,9,12][a.p]);return a.p===0?{grade:2,qty:8+premium}:a.p===1?{grade:3,qty:2+Math.floor(premium/2)}:{grade:3,qty:4+Math.floor(premium/2)}}
-function shopAncient14(k=0){syncStoneWallet14();let p=plane(),list=catalog.filter(a=>a.t===0&&a.p===p&&(k<0||a.k===k));panel('宗门商店 · '+planes[p]+'古宝',card('<b>以实际品阶灵石选购本界古宝</b>'+para('古宝可重复购买并入万宝录；通天灵宝、玄天至宝不出售，保持唯一与寻宝途径。')+para(stoneSummary14()))+group(btn('珍材商铺','sectShop14()')+btn('古宝商铺','shopAncient14()',true)+btn('万宝录','collection()'))+group([btn('全部','shopAncient14(-1)',k<0),...schoolName.map((n,j)=>btn(n,'shopAncient14('+j+')',k===j))].join(''))+list.map(a=>{let price=shopAncientPrice14(a);return card('<div class=crest>'+icon11(a.k,4)+'<div><b>'+a.name+'</b>'+para(schoolName[a.k]+' · 持有 '+(G.hoard[a.id]||0))+'</div></div>'+para(a.gift?.title||attr11[a.fx])+para('单件 '+shopPriceText14(price)+' · 本期库存 '+shopStock22('ancient'+a.id,2,20).left+' / 2')+(canSubStone14(price)&&shopStock22('ancient'+a.id,2,20).left?btn('购入古宝','buyShopAncient14('+a.id+','+k+')',true):para('指定品阶灵石不足')))}).join('')+group(btn('返回宗门','sect()')))}
-function buyShopAncient14(id,k=0){let a=Number.isInteger(id)?catalog[id]:null;if(!a||a.t!==0||a.p!==plane())return note('仅出售本界可重复古宝');let slot=shopStock22('ancient'+id,2,20);if(!slot.left)return note('本期古宝售罄，二十年一期补货');if(!takeSubStone14(shopAncientPrice14(a)))return note('指定品阶灵石不足');slot.left--;G.hoard[id]=(G.hoard[id]||0)+1;log('宗门商店：购入古宝 '+a.name);save(true);shopAncient14(k);note('已购入 '+a.name+' ×1，前往万宝录认主')}
+function shopAncientStatus14(a){
+ if(a.t!==0)return '唯一至宝，仅展示，不出售';
+ if(a.p!==plane())return '须实际进驻'+planes[a.p]+'后在本界商店购买';
+ if(!shopStock22('ancient'+a.id,2,20).left)return '本期已售罄 · 二十年一期补货';
+ let req=shopAncientPrice14(a);if(!canSubStone14(req))return '指定品阶不足 · 持有 '+(G.stoneWallet14[req.grade]||0)+' 枚'+stoneNames14[req.grade];
+ return '';
+}
+function shopAncient14(k=-1,p=plane(),tier=0,stock=0,page=0){
+ syncStoneWallet14();
+ if(!Number.isInteger(k)||k<-1||k>=schoolName.length)k=-1;
+ if(!Number.isInteger(p)||p<0||p>=planes.length)p=plane();
+ if(![0,1,2].includes(tier))tier=0;
+ if(![0,1,2].includes(stock))stock=0;
+ let list=catalog.filter(a=>a.t===tier&&a.p===p&&(k<0||a.k===k)&&(!stock||(stock===1?a.t===0&&shopStock22('ancient'+a.id,2,20).left>0:(G.hoard[a.id]||0)>0)));
+ let count=Math.max(1,Math.ceil(list.length/12));page=Math.max(0,Math.min(count-1,Number.isInteger(page)?page:0));
+ let show=(kk=k,pp=p,tt=tier,ss=stock,nn=0)=>'shopAncient14('+[kk,pp,tt,ss,nn].join(',')+')';
+ let pager=group((page>0?btn('上一页',show(k,p,tier,stock,page-1)):'')+para('第 '+(page+1)+' / '+count+' 页 · '+list.length+' 件商品')+(page<count-1?btn('下一页',show(k,p,tier,stock,page+1)):''));
+ let rows=list.slice(page*12,(page+1)*12).map(a=>{
+  let price=a.t===0?shopAncientPrice14(a):null,reason=shopAncientStatus14(a),owned=G.hoard[a.id]||0;
+  let status=price?'单件 '+shopPriceText14(price)+' · 本期库存 '+shopStock22('ancient'+a.id,2,20).left+' / 2':'本存档唯一 · 非卖品';
+  return card('<div class=crest>'+icon11(a.k,4+a.t)+'<div><b>'+a.name+'</b>'+para(relicTitles[a.t]+' · '+schoolName[a.k]+' · 持有 '+owned)+'</div></div>'+para((a.gift?.title||attr11[a.fx])+' · '+(a.gift?.desc||''))+para(status)+group(reason?para(reason):btn('购入古宝 · '+shopPriceText14(price),'buyShopAncient14('+[a.id,k,p,tier,stock,page].join(',')+')',true))+btn('查看宝物','review('+a.id+')'))
+ }).join('');
+ panel('宗门商店 · 古宝商店',shopTabs14(true)+card('<b>'+planes[p]+' · '+relicTitles[tier]+'</b>'+para('在此预览三界全部宝物。仅实际驻地的可重复古宝出售；通天灵宝、玄天至宝均非卖品，保持唯一。购买古宝按实际品阶支付，每二十年每件补货2份。')+para(stoneSummary14())+btn('万宝录','collection()'))+group(planes.map((n,i)=>btn(n+(i===plane()?' · 本界':''),show(k,i),p===i)).join(''))+group(relicTitles.map((n,i)=>btn(n+(i?' · 展示':''),show(k,p,i,0),tier===i)).join(''))+group([btn('全部流派',show(-1),k<0),...schoolName.map((n,j)=>btn(n,show(j),k===j))].join(''))+group([btn('全部库存',show(k,p,tier,0),stock===0),btn('有库存',show(k,p,tier,1),stock===1),btn('已拥有',show(k,p,tier,2),stock===2)].join(''))+pager+(rows||card('无匹配宝物'+para('切换三界、稀有度、流派或库存筛选可查看其它商品。')+btn('清除筛选',show(-1,p,0,0))))+pager+group(btn('返回宗门','sect()')));
+}
+function buyShopAncient14(id,k=-1,p=plane(),tier=0,stock=0,page=0){
+ let a=Number.isInteger(id)?catalog[id]:null;
+ if(!a||a.t!==0||a.p!==plane())return note('仅出售实际进驻界域的可重复古宝');
+ let reason=shopAncientStatus14(a);if(reason)return note(reason);
+ let slot=shopStock22('ancient'+id,2,20);if(!takeSubStone14(shopAncientPrice14(a)))return note('指定品阶灵石不足');
+ slot.left--;G.hoard[id]=(G.hoard[id]||0)+1;log('宗门商店：购入古宝 '+a.name);save(true);
+ shopAncient14(k,p,tier,stock,page);note('已购入 '+a.name+' ×1，前往万宝录认主')
+}
 function needsDew14(h){return !!h&&!h.fallen&&!h.world&&h.lv===3&&h.sub===2&&h.xp>=limit(h)&&!h.seed14&&!G.link14}
 function dewGuide14(i){let h=G.people[i];if(!needsDew14(h))return destiny(i);
  syncStoneWallet14();let have=G.seeds||0,top=G.stoneWallet14[3]||0,can=have>0||canSubStone14(taichuPrice14);
@@ -3680,35 +3722,63 @@ for(let a=0;a<5;a++)orb(x+sin(t*2+a*1.26)*18,y-(a*8+t*12)%41,1.7,f)
 bar(x,y+5,(G.year-d.start)/d.n,f,30);if(zoom>.65)label('闭关 '+(d.end-G.year)+'年',x,y-43,11,f)}
 function ordinary19(){if(!pay(10,0))return;G.batch=null;recruit()}
 
-let trail=[],inside=false,restoring=false
-function resetTrail(){trail=[];hideItem()}
+let trail=[],inside=false,restoring=false,panelRenderRoute14=null,lastPanelRoute14=null,panelSerial14=0
+const screenRoute14=(key,args)=>key+':'+JSON.stringify(args);
+function screenArgs14(key,a){
+ switch(key){
+  case 'sect':case 'summits17':return [a[0]??0];
+  case 'vault':case 'industry':return [a[0]??-1];
+  case 'manual':return [a[0]??focusId];
+  case 'review':return [a[0],a[1]??-1];
+  case 'rank15':return [a[0]??0,a[1]??-1,a[2]??0];
+  case 'realmPeers14':return [a[0]??(plane()||1),a[1]??0];
+  case 'petRank':return [a[0]??plane()];
+  case 'shopAncient14':return [a[0]??-1,a[1]??plane(),a[2]??0,a[3]??0,a[4]??0];
+  case 'collection':{let [t=0,i=-1,p=-1,have=false,kind=0,page=null]=a;if(t===2||!t&&kind===3)kind=0;return [t,i,p,have,kind,page??([t,i,p,have,kind].join(',')===relicSig22?relicPage22:0)]}
+  // A paid refresh is an action, not a page identity. Back must never repeat it.
+  case 'recruit':return [false];
+  default:return a;
+ }
+}
+function resetTrail(){trail=[];lastPanelRoute14=null;hideItem()}
 function previousLabel(){$('previous').hidden=trail.length<2;$('previous').textContent='‹ 返回'}
 function stepBack(){
-if(popup().open)return closeSlot()
-if(trail.length<2)return closePanel()
-trail.pop();let a=trail.at(-1);restoring=true
-try{window[a.key](...a.args);document.querySelector('section').scrollTop=a.scroll}finally{restoring=false;previousLabel()}}
+ if(popup().open)return closeSlot()
+ if(trail.length<2)return closePanel()
+ trail.pop();let a=trail.at(-1);restoring=true;let old=panelRenderRoute14;panelRenderRoute14=a.id;
+ try{window[a.key](...a.args);document.querySelector('section').scrollTop=a.scroll;lastPanelRoute14=a.id}finally{panelRenderRoute14=old;restoring=false;previousLabel()}
+}
 function screens(){
-let views='deepMenu19 summits17 spirit17 bugs17 history16 wild16 ledger16 ask16 duel16 bag16 party16 place16 yield16 compare15 cacheMenu15 bestiary15 rank15 outsider15 paper15 log15 school14 node14 provinces14 peers14 match14 hall14 balance13 bindAsk13 design13 sutra13 hunt12 foundationPlan unlocks collection shrine petRank review profile peopleMenu ordersMenu family historyPage destiny flyBook mountMenu hub atlasMenu diplomacy plot resources regions sky stagesGuide work vault inspectItem prizeDetail policyPanel recruit industry ledger showTrade pickWorker orderBoard fateBook askEnd descend ties choosePair fortune auction marketClaimsMenu22 marketHistory22 marketSell22 manual chooseStudent runeMenu warRoom fieldMenu formationMenu ruinMenu siegeMenu sect staff assign selectHero huntPet checkRisk risk memorial post newLot lot removeLot renameSect seeLinks tourney openPanel selectHero selectStudent'.split(' ')
-for(let key of new Set(views)){
-let fn=window[key];if(typeof fn!='function')continue
-window[key]=function(...args){
-if(gateNeed[key]>G.grade)return unlocks(gateNeed[key]);if(inside||restoring)return fn(...args)
-let s=document.querySelector('section'),scroll=s.scrollTop,prev=trail.at(-1),name=key
-if(key==='openPanel'&&args[0]==='hero'){name='profile';args=[focusId];return profile(focusId)}
-if(key==='work'&&(args[0]||0)===0)return profile(args[1]??focusId)
-if(key==='profile'&&G.people[args[0]]?.fallen)return memorial(args[0])
-if(key==='profile'&&args[1]==null)args[1]=0
-if(key==='work'&&args[1]==null)args[1]=focusId
-if(prev)prev.scroll=scroll
-inside=true;let result
-try{result=fn(...args)}finally{inside=false}
-if(!modal||$('cover').hidden)return result
-let idx=trail.findIndex(a=>a.key===name&&(name!=="work"&&name!=="openPanel"||a.args[0]===args[0]))
-if(idx>=0){let entry=trail[idx];trail.length=idx+1;if(JSON.stringify(entry.args)==JSON.stringify(args))s.scrollTop=entry.scroll;entry.args=args}
-else{trail.push({key:name,args,scroll:0});if(trail.length>16)trail.shift()}
-previousLabel();return result
-}}
+ let views='deepMenu19 summits17 spirit17 bugs17 history16 wild16 ledger16 ask16 duel16 bag16 party16 place16 yield16 compare15 cacheMenu15 bestiary15 rank15 outsider15 paper15 log15 school14 node14 provinces14 peers14 match14 hall14 balance13 bindAsk13 design13 sutra13 hunt12 foundationPlan unlocks collection shrine petRank review profile peopleMenu ordersMenu family historyPage destiny flyBook mountMenu hub atlasMenu diplomacy plot resources regions sky stagesGuide work vault inspectItem prizeDetail policyPanel recruit industry ledger showTrade pickWorker orderBoard fateBook askEnd descend ties choosePair fortune auction marketClaimsMenu22 marketHistory22 marketSell22 manual chooseStudent runeMenu warRoom fieldMenu formationMenu ruinMenu siegeMenu sect staff assign selectHero huntPet checkRisk risk memorial post newLot lot removeLot renameSect seeLinks tourney openPanel selectHero selectStudent sectShop14 shopAncient14 veinMenu14 contributionMenu22 realmPeers14 realmPeerBio14 realmContacts23 patrolOverview23 saveManager14 importSaveMenu14 guide22 veinGuardMenu14 puppetMenu14 sourceBook14 formStudyMenu20 dewGuide14 fishingMenu lineage14'.split(' ')
+ for(let key of new Set(views)){
+  let fn=window[key];if(typeof fn!='function')continue
+  window[key]=function(...args){
+   if(gateNeed[key]>G.grade)return unlocks(gateNeed[key]);
+   if(inside||restoring)return fn(...args);
+   let section=document.querySelector('section'),prev=trail.at(-1),name=key;
+   if(key==='openPanel'&&args[0]==='hero')return profile(focusId);
+   if(key==='work'&&(args[0]||0)===0)return profile(args[1]??focusId);
+   if(key==='profile'&&G.people[args[0]]?.fallen)return memorial(args[0]);
+   if(key==='profile'&&args[1]==null)args[1]=0;
+   if(key==='work'&&args[1]==null)args[1]=focusId;
+   let invokeArgs=args;args=screenArgs14(name,args);if(name!=='recruit')invokeArgs=args;let id=screenRoute14(name,args),serial=panelSerial14,oldRoute=panelRenderRoute14;
+   if(prev&&!$('cover').hidden&&prev.id===lastPanelRoute14)prev.scroll=section.scrollTop;
+   inside=true;panelRenderRoute14=id;let result;
+   try{result=fn(...invokeArgs)}finally{inside=false;panelRenderRoute14=oldRoute}
+   // A failed action or a note is not a page transition.
+   if(panelSerial14===serial||!modal||$('cover').hidden)return result;
+   let idx=trail.findIndex(a=>a.id===id);
+   if(idx>=0){let entry=trail[idx];trail.length=idx+1;section.scrollTop=entry.scroll;entry.args=args}
+   else{
+    // A deliberate tab/filter/character change starts at the top, replacing the
+    // current view of the same screen instead of clogging the Back stack.
+    let current=trail.at(-1),sameView=current?.key===name&&(name!=='work'&&name!=='openPanel'||current.args[0]===args[0]);
+    if(sameView)trail.pop();
+    trail.push({id,key:name,args,scroll:section.scrollTop});if(trail.length>16)trail.shift()
+   }
+   lastPanelRoute14=id;previousLabel();return result
+  }
+ }
 }
 screens()
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal&&!popup().open){e.preventDefault();stepBack()}})
@@ -3723,13 +3793,13 @@ function hero(i){focusId=i;openPanel('hero')}
 function pill(s,on,fn){return '<button class="'+(on?'on':'')+'" onclick="'+fn+'">'+s+'</button>'}
 const skillDesc=['穿云剑额外造成 13 基础伤害','金钟罡让全队减伤 10，持续 2.4 秒','回春诀为存活队友各恢复 17 气血','镇妖符使敌人停手 1.25 秒','碎甲锤让全队增伤 5，持续 3 秒','灵狐引额外造成 9 点伤害，自疗 13']
 function openPanel(which,z=-1){
-if(which=="shop")return buildMode();modal=which;$('cover').hidden=false;$('title').textContent=({hero:'修士录',shop:'三峰议事',qi:'灵泉分流',raid:'山门讨妖',log:'三境村志',reset:'重开三境'})[which]
+if(which=="shop")return buildMode();let title=({hero:'修士录',shop:'三峰议事',qi:'灵泉分流',raid:'山门讨妖',log:'三境村志',reset:'重开三境'})[which]
 let body='',h=G.people[focusId],i=h.i
 if(which=='hero')return profile(focusId)
 if(which=='qi'){body='<p>共 6 点灵气，剩余 <b>'+(6-G.qi.reduce((a,b)=>a+b))+'</b>。先减后加，调整立即生效。</p>'+['洞府','药田','山林'].map((s,j)=>'<article><div class=row><b>'+s+'</b>'+pill('－',false,'qi('+j+',-1)')+G.qi[j]+pill('＋',true,'qi('+j+',1)')+'</div><p>'+['每次修炼额外获得 '+G.qi[0]*2+' 修为','每 14 秒额外产出 '+G.qi[1]+' 灵草','每次遭受攻击减伤 '+G.qi[2]*2][j]+'</p></article>').join('')}
 if(which=='raid')return fieldMenu();if(which=='log')body=book()+'<p>点山峰议事，点修士看详情。村外自动战斗胜利可得灵草。灵石只能通过灵脉采集入库。</p><article>灵石制后日常消费记录 <b>'+G.sales+' 灵石</b><br>完成 '+G.wins+' 次讨妖 · '+Math.floor(G.time)+' 秒</article><div class=group>'+pill('存档管理',false,'saveManager14()')+pill('重新开局',false,"openPanel('reset')")+'</div>'+G.log.slice(0,25).map(l=>'<p><small>'+l[0]+'s　</small>'+l[1]+'</p>').join('')
 if(which=='reset')body='<p>当前进度将被新村覆盖，建议先导出存档。</p><div class=group>'+pill('取消',false,'closePanel()')+pill('确认重开',true,'if(!checkSaveConflict14()){backupSave14(saveBaseline14,true);particles=[];fresh();syncTown();closePanel();draw();save(true)}')+'</div>'
-$('content').innerHTML=body;document.querySelector('section').scrollTop=0
+renderPanel14(title,body,which)
 }
 function manualSave(){save(true);try{let s=JSON.stringify(G);note(localStorage.getItem(key)===s?'进度已保存在此浏览器':'存档不可用')}catch{note('浏览器未开放本地存档')}}
 function heal(){if(!alive().length||G.herb<3)return note('需要出征队伍和 3 灵草');G.herb-=3;alive().forEach(h=>patchHP13(h,40));closePanel();note('回春散已使用')}
@@ -4620,9 +4690,9 @@ function auction(){
 }
 function marketHistory22(id){let a=market22().lots.find(a=>a.id===id);panel('竞价流水 · #'+id,card(a?marketName22(a):'历史拍品')+market22().history.filter(x=>x.id===id).map(x=>card(para(x.year+'年 · '+x.kind+' · '+(x.buyer==='player'?G.sect:x.buyer!=null?marketNpcName22(x.buyer):'')+' '+(x.qty||'')+' '+(stoneNames14[x.grade]||'')))).join('')+btn('返回拍卖','auction()'))}
 function marketBid22(id){let a=market22().lots.find(a=>a.id===id);if(!a||a.bidder==='player'||!marketOffer22(a,'player',marketNext22(a)))return note('不能竞价或指定品阶余额不足');save(true);auction()}
-function marketSell22(){panel('寄售法器',G.bag.map((e,j)=>!e.lock&&!pending(e)&&!e.bound&&!e.etch?card(itemText(e)+btn('寄售起价 · '+Math.max(10,Math.floor(sale(e)*.6))+' 初品','sellMarketItem22('+e.id+')')):'').join('')+btn('返回拍卖','auction()'))}
+function marketSell22(){let count=market22().lots.filter(a=>a.status==='open'&&a.seller==='player').length;panel('寄售法器',card('<b>已寄售 '+count+' / 4</b>'+group(btn('返回拍卖','auction()')+btn('待领取 '+market22().claims.length+' 件','marketClaimsMenu22()')))+G.bag.map((e,j)=>!e.lock&&!pending(e)&&!e.bound&&!e.etch?card(itemText(e)+btn('寄售起价 · '+Math.max(10,Math.floor(sale(e)*.6))+' 初品','sellMarketItem22('+e.id+')')):'').join('')+btn('返回拍卖','auction()'))}
 function sellMarketItem22(id){let j=G.bag.findIndex(e=>e.id===id);if(j<0)return note('该法器已寄售或移出宝库');return sell(j)}
-function sell(j){let e=G.bag[j];if(!e||e.lock||pending(e)||e.bound||e.etch)return note('法器已锁定、淬炼或绑定');if(market22().lots.filter(a=>a.status==='open'&&a.seller==='player').length>=4)return note('最多同时寄售四件');G.bag.splice(j,1);marketAdd22('player','gear',{item:e},0,Math.max(10,Math.floor(sale(e)*.6)));save(true);auction()}
+function sell(j){let e=G.bag[j];if(!e||e.lock||pending(e)||e.bound||e.etch)return note('法器已锁定、淬炼或绑定');if(market22().lots.filter(a=>a.status==='open'&&a.seller==='player').length>=4)return note('最多同时寄售四件');G.bag.splice(j,1);marketAdd22('player','gear',{item:e},0,Math.max(10,Math.floor(sale(e)*.6)));save(true);marketSell22();note('已寄售 · 可继续选择其他法器')}
 function cancelMarket22(id){let a=market22().lots.find(a=>a.id===id);if(!a||a.status!=='open'||a.seller!=='player'||a.bidder!=null)return;marketSettle22(a);save(true);auction()}
 // Work contribution is a separate non-monetary reward. Existing accumulated contribution remains historical.
 const contributionGoods22=[

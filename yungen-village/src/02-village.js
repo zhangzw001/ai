@@ -291,7 +291,16 @@ c.save();c.translate(h.x,h.y);c.scale(1,.42);stroke(0,0,23,0,7,'#84291f',2);stro
 label('蓄力 '+F.warn.toFixed(1)+'秒',m.x,m.y-90,12,cream,'#8e2719f2')}
 const ult=['踏地震','焚心火','霜封阵']
 
-function panel(title,html){modal='more';$('cover').hidden=false;$('title').textContent=title;$('content').innerHTML=html;document.querySelector('section').scrollTop=0}
+// A page refresh is not a navigation. Preserve the user's position only on the same route.
+function renderPanel14(title,html,mode='more'){
+ let section=document.querySelector('section'),body=$('content'),id=panelRenderRoute14??('title:'+title),same=!$('cover').hidden&&lastPanelRoute14===id,at=same?section.scrollTop:0;
+ let prev=trail.at(-1);if(!same&&!$('cover').hidden&&prev?.id===lastPanelRoute14)prev.scroll=section.scrollTop;
+ let detailKey=(d,i)=>i+':'+(d.querySelector('summary')?.textContent||''),expanded=same?new Map(Array.from(body.querySelectorAll('details'),(d,i)=>[detailKey(d,i),d.open])):null;
+ modal=mode;$('cover').hidden=false;$('title').textContent=title;body.innerHTML=html;
+ if(expanded)Array.from(body.querySelectorAll('details')).forEach((d,i)=>{let key=detailKey(d,i);if(expanded.has(key))d.open=expanded.get(key)});
+ section.scrollTop=at;lastPanelRoute14=id;panelSerial14++;
+}
+function panel(title,html){renderPanel14(title,html)}
 const group=s=>'<div class=group>'+s+'</div>',card=s=>'<article>'+s+'</article>',para=s=>'<p>'+s+'</p>',btn=(s,fn,a=false)=>pill(s,a,fn),track=(v,m)=>'<div class=track><div style="width:'+Math.min(100,100*v/m)+'%"></div></div>'
 // 旧私铜与工钱只作历史数据清理，不兑换任何灵石。温养与消费统一从宗门现有初品灵石支出。
 const lifeStoneReserve14=20;
@@ -326,7 +335,7 @@ function loot(i){if(!G.choice.length)return;G.choice.shift();G.relic[i]++;sect(3
 const apprentices=['温小满','秦铮','林霜','方逐月','乔离','顾松风','徐白露','燕青','祝灵芝','容雀','姜策','墨兰'],ranks=['外门','内门','真传'],jobs=['抄经','商贸','采药'],posts=['掌门','长老','执事']
 function sect(t=0){tab=t;let a=G.grade,b=occupiedNovices14(),m=a+1
 let s=group(['宗务','弟子','秘典','宗门令'].map((x,j)=>btn(x+(j==3&&G.choice.length?' ◆':''),'sect('+j+')',j==t)).join(''))+para('声望 '+G.fame+'　典籍 '+G.scroll+'　灵石 '+G.cash+'　草 '+G.herb+'　'+stoneSummary14())
-s+=group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()'))+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()'))+group(btn('解锁预告','unlocks()'))+group(btn('宗门大比','tourney()',true)+btn('功法传承','manual(0)')+btn('护山阵','siegeMenu()'));if(t==0){s+=card('<div class=row><b>'+grades[a]+' · '+G.sect+'</b>'+btn('改名','renameSect()')+'</div>'+para('弟子 '+b+'/'+limitPeople()+' · 宗门每升一阶，全队气血 +5、伤害 +1。')+(a<5?rankProgress14():'三境圣地 · 功德圆满'))
+s+=group(btn('灵脉采集','veinMenu14()',true)+btn('珍材商店','sectShop14()')+btn('古宝商店','shopAncient14()',true))+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()'))+group(btn('解锁预告','unlocks()'))+group(btn('宗门大比','tourney()',true)+btn('功法传承','manual(0)')+btn('护山阵','siegeMenu()'));if(t==0){s+=card('<div class=row><b>'+grades[a]+' · '+G.sect+'</b>'+btn('改名','renameSect()')+'</div>'+para('弟子 '+b+'/'+limitPeople()+' · 宗门每升一阶，全队气血 +5、伤害 +1。')+(a<5?rankProgress14():'三境圣地 · 功德圆满'))
 s+=group(btn('三峰议事','summits17()',true)+btn('分灵',"openPanel('qi')")+btn('存档',"openPanel('log')"))}
 if(t==1){s+=para('弟子会消费、修炼、结队讨妖并承担堂务；灵石不再由堂务自动产出。')+group(btn('开山收徒 '+b+'/'+limitPeople(),'recruit()',true))
 s+=rosterControls14(true)+discipleRows14(undefined,G.people.slice(6)).map(h=>{let j=h.i-6,p=G.novices[j];return card('<div class=row><b>'+ranks[p.rank]+' · '+names(6+j)+'</b>'+btn('拜师 / 调职','assign('+j+')')+'</div>'+para('师承 '+(p.teacher>=0?names(p.teacher):'待拜师')+' · 擅长'+jobs[p.gift]+' · 当值'+jobs[p.job])+group(btn(avatar(p.id,'mini')+stage(G.people[6+j])+' · '+G.people[6+j].mode,'hero('+(6+j)+')')+btn('传功','manual('+(6+j)+')')+btn('法器','work(0,'+(6+j)+')'))+track(p.xp,(p.rank+1)*15)+(p.rank<2?btn('晋升'+ranks[p.rank+1]+' '+p.xp+'/'+(p.rank+1)*15+' · 4 草','promote('+j+')') :'已出师 · 继续主持堂务'))}).join('')}

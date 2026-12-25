@@ -107,9 +107,9 @@ function auction(){
 }
 function marketHistory22(id){let a=market22().lots.find(a=>a.id===id);panel('竞价流水 · #'+id,card(a?marketName22(a):'历史拍品')+market22().history.filter(x=>x.id===id).map(x=>card(para(x.year+'年 · '+x.kind+' · '+(x.buyer==='player'?G.sect:x.buyer!=null?marketNpcName22(x.buyer):'')+' '+(x.qty||'')+' '+(stoneNames14[x.grade]||'')))).join('')+btn('返回拍卖','auction()'))}
 function marketBid22(id){let a=market22().lots.find(a=>a.id===id);if(!a||a.bidder==='player'||!marketOffer22(a,'player',marketNext22(a)))return note('不能竞价或指定品阶余额不足');save(true);auction()}
-function marketSell22(){panel('寄售法器',G.bag.map((e,j)=>!e.lock&&!pending(e)&&!e.bound&&!e.etch?card(itemText(e)+btn('寄售起价 · '+Math.max(10,Math.floor(sale(e)*.6))+' 初品','sellMarketItem22('+e.id+')')):'').join('')+btn('返回拍卖','auction()'))}
+function marketSell22(){let count=market22().lots.filter(a=>a.status==='open'&&a.seller==='player').length;panel('寄售法器',card('<b>已寄售 '+count+' / 4</b>'+group(btn('返回拍卖','auction()')+btn('待领取 '+market22().claims.length+' 件','marketClaimsMenu22()')))+G.bag.map((e,j)=>!e.lock&&!pending(e)&&!e.bound&&!e.etch?card(itemText(e)+btn('寄售起价 · '+Math.max(10,Math.floor(sale(e)*.6))+' 初品','sellMarketItem22('+e.id+')')):'').join('')+btn('返回拍卖','auction()'))}
 function sellMarketItem22(id){let j=G.bag.findIndex(e=>e.id===id);if(j<0)return note('该法器已寄售或移出宝库');return sell(j)}
-function sell(j){let e=G.bag[j];if(!e||e.lock||pending(e)||e.bound||e.etch)return note('法器已锁定、淬炼或绑定');if(market22().lots.filter(a=>a.status==='open'&&a.seller==='player').length>=4)return note('最多同时寄售四件');G.bag.splice(j,1);marketAdd22('player','gear',{item:e},0,Math.max(10,Math.floor(sale(e)*.6)));save(true);auction()}
+function sell(j){let e=G.bag[j];if(!e||e.lock||pending(e)||e.bound||e.etch)return note('法器已锁定、淬炼或绑定');if(market22().lots.filter(a=>a.status==='open'&&a.seller==='player').length>=4)return note('最多同时寄售四件');G.bag.splice(j,1);marketAdd22('player','gear',{item:e},0,Math.max(10,Math.floor(sale(e)*.6)));save(true);marketSell22();note('已寄售 · 可继续选择其他法器')}
 function cancelMarket22(id){let a=market22().lots.find(a=>a.id===id);if(!a||a.status!=='open'||a.seller!=='player'||a.bidder!=null)return;marketSettle22(a);save(true);auction()}
 // Work contribution is a separate non-monetary reward. Existing accumulated contribution remains historical.
 const contributionGoods22=[

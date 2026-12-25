@@ -1,0 +1,30 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+const g=make(83),at=()=>g.run("document.querySelector('section').scrollTop"),set=n=>g.run("document.querySelector('section').scrollTop="+n);
+const has=cmd=>g.options().some(b=>b.cmd===cmd&&!b.disabled),click=cmd=>g.click(cmd);
+const stays=(cmd,n,what=cmd)=>{set(n);click(cmd);assert.equal(at(),n,what)};
+g.run('G.stoneWallet14=[100000,1000,1000,1000];G.cash=G.stoneWallet14.reduce((s,q,i)=>s+q*stoneValues14[i],0);G.salesL=10000;G.people[0].lv=3;G.people[0].sub=1;G.people[0].hp=hpmax(G.people[0]);G.people[0].line=null;G.people[0].mode="闲逛";G.herb=1000;G.ore=1000;G.core=1000');
+g.click('hub()');g.click('sectShop14()');
+stays('buySectMat14(0)',420);stays('buySectMat14(1)',630);stays('buyTaichu14()',280);
+set(512);click('shopAncient14()');assert.equal(at(),0,'new shop tab starts at top');
+let buy=g.options().find(x=>x.cmd.startsWith('buyShopAncient14('));assert(buy);
+stays(buy.cmd,930,'default args equal explicit buy refresh');
+stays(buy.cmd,930,'sold out stays in same view');
+let page='shopAncient14(-1,0,0,0,1)';assert(has(page));click(page);assert.equal(at(),0);
+buy=g.options().find(x=>x.cmd.startsWith('buyShopAncient14('));stays(buy.cmd,680);
+let review=g.options().find(x=>x.cmd.startsWith('review('));set(740);click(review.cmd);assert.equal(at(),0);click('stepBack()');assert.equal(at(),740);assert.match(g.nodes.get('content').innerHTML,/第 2 \/ 5 页/);
+click('sectShop14()');assert.equal(at(),512,'returning to existing material page restores previous position');
+// True direct menu calls and buttons.
+g.run('veinMenu14()');stays('mineVein14(0)',460);
+g.run('contributionMenu22()');stays('redeemContribution22(0)',530);
+g.run('auction()');let bid=g.options().find(b=>b.cmd.startsWith('marketBid22('));assert(bid);stays(bid.cmd,360);
+g.run('G.bag=Array.from({length:10},()=>createItem(0,1));marketSell22()');
+let sell=g.options().find(b=>b.cmd.startsWith('sellMarketItem22('));stays(sell.cmd,550);assert.match(g.nodes.get('title').textContent,/寄售法器/);assert(g.options().some(b=>b.cmd.startsWith('sellMarketItem22(')));
+g.run('work(1,0)');let pill=g.options().find(b=>b.cmd==='brew(0)');assert(pill);stays(pill.cmd,390);
+g.run('profile(0,3)');stays('favorite(0)',640);assert.match(g.nodes.get('title').textContent,/弟子/);
+g.run('recruit()');let cash=g.run('G.cash');set(490);g.run('recruit(true)');assert.equal(at(),490);assert.equal(g.run('G.cash'),cash-10);let spent=g.run('G.cash');click('roster()');g.run('stepBack()');assert.equal(g.run('G.cash'),spent,'back never replays paid refresh');assert.equal(at(),490);assert.match(g.nodes.get('title').textContent,/寻访/);
+// Gear detail modal stays at the current enhancement area on repeated real roll actions.
+g.run('G.people[0].gear[0]=createItem(0,4);G.people[0].gear[0].lock=false;G.ore=1000;G.core=1000;slotView(0,0);popup().scrollTop=280');
+assert.match(g.nodes.get('rinse').innerHTML,/batchRoll\(1\)/);g.run('batchRoll(1)');assert.equal(g.run('popup().scrollTop'),280);
+g.run('popup().scrollTop=320;discardRolls()');assert.equal(g.run('popup().scrollTop'),320);
+g.run('slotView(0,1)');assert.equal(g.run('popup().scrollTop'),0,'a different item resets dialog position');
+console.log('PASS 实际按钮同页购买/售罄/古宝分页与返回、灵脉、贡献兑换、竞价/连续寄售、炼丹、弟子标记、寻访回退防重复扣费、洗练位置保留');

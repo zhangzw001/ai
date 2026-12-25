@@ -129,7 +129,7 @@ function guide22(){
 }
 function toggleLowPower22(){G.lowPower22=!G.lowPower22;document.body.classList.toggle('lowPower22',G.lowPower22);save();guide22()}
 function hub(){
-let next=attention(),dew=G.people.find(needsDew14);panel('宗门事务',group(btn('掌门手册 · 新手指引','guide22()',true))+(next?card('<b>掌门当前目标</b>'+para(next[0])+btn('前往处理',next[1],true)):'')+(dew&&next?.[1]!=='dewGuide14('+dew.i+')'?card('<b>化神机缘 · '+names(dew.i)+'</b>'+btn('准备太初露','dewGuide14('+dew.i+')',true)):'')+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()',true))+group(btn('闭关 · '+G.people.filter(h=>h.deep19).length,'deepMenu19()',true)+btn('寻访 · '+G.fortune19+' 气运','recruit()'))+links16()+rankLinks15()+group(btn('妖兽图鉴 · 分境界','bestiary15()'))+group(btn('灵脉采集','veinMenu14()',true)+btn('宗门商店','sectShop14()')+btn('六州论道','provinces14()',true)+btn('空间节点','node14()')+btn('藏经阁','manual(0)'))+gateStrip()+group(btn('掌门令','ordersMenu()',true)+btn('宗门仙史','historyPage()',true))+card('<b>'+G.sect+' · '+grades[G.grade]+'</b>　声望 '+G.fame+para('典籍 '+G.scroll+'　仙晶 '+G.over.shard+'　灵草 '+G.herb+'　灵石 '+G.cash+'（'+stoneSummary14()+'）'))+[
+let next=attention(),dew=G.people.find(needsDew14);panel('宗门事务',group(btn('掌门手册 · 新手指引','guide22()',true))+(next?card('<b>掌门当前目标</b>'+para(next[0])+btn('前往处理',next[1],true)):'')+(dew&&next?.[1]!=='dewGuide14('+dew.i+')'?card('<b>化神机缘 · '+names(dew.i)+'</b>'+btn('准备太初露','dewGuide14('+dew.i+')',true)):'')+group(btn('材料获取图鉴','sourceBook14()',true)+btn('机关阁傀儡','puppetMenu14()',true))+group(btn('闭关 · '+G.people.filter(h=>h.deep19).length,'deepMenu19()',true)+btn('寻访 · '+G.fortune19+' 气运','recruit()'))+links16()+rankLinks15()+group(btn('妖兽图鉴 · 分境界','bestiary15()'))+group(btn('灵脉采集','veinMenu14()',true)+btn('珍材商店','sectShop14()')+btn('古宝商店','shopAncient14()',true)+btn('六州论道','provinces14()',true)+btn('空间节点','node14()')+btn('藏经阁','manual(0)'))+gateStrip()+group(btn('掌门令','ordersMenu()',true)+btn('宗门仙史','historyPage()',true))+card('<b>'+G.sect+' · '+grades[G.grade]+'</b>　声望 '+G.fame+para('典籍 '+G.scroll+'　仙晶 '+G.over.shard+'　灵草 '+G.herb+'　灵石 '+G.cash+'（'+stoneSummary14()+'）'))+[
 ['经营',['三峰议事','summits17()'],['异虫榜','bugs17()'],['百业工坊','industry()'],['听涛钓鱼台','fishingMenu()'],['行会订单','orderBoard()'],['珍材炼化','resources()']],
 ['修士',['开山收徒','recruit()'],['道侣','ties()'],['轮回殿','family()']],
 ['修炼',['渡劫','work(4)'],['飞升台','sky()'],['功法','manual(0)'],['驯兽','work(3)']],
@@ -493,13 +493,13 @@ function closeSlot(){hideItem();if(slotK===10)return shrine(slotI);profile(slotI
 function slotView(i,k,j=0){
 let changed=!popup().open||slotI!==i||slotK!==k||chosenMod!==j
 slotI=i;slotK=k;chosenMod=j
-let h=G.people[i],e=currentItem(),s=chosenMod,trial=e?.rolls?.[s],at=popup().scrollTop
+let h=G.people[i],e=currentItem(),s=chosenMod,trial=e?.rolls?.[s],at=popup().scrollTop,detailOpen=!changed&&Array.from(popup().querySelectorAll('details')).some(d=>d.open&&d.querySelector('summary')?.textContent.includes('基础词条洗练'))
 let content='<div class="row rinseHead"><b>'+names(i)+' · '+kinds[k]+'</b>'+btn('完成','closeSlot()',true)+'</div>'
 if(!e)content+=card('此处尚无法宝'+para('随队讨妖并夺得战利品，优先放入参战弟子的空位。也可用妖器胚炼制。')+btn('前往讨妖','hideItem();fieldMenu()',true))
 if(e){
 let r=charts[plane()][4][2]
 content+=(k<10?perf15(h,e)+toolPanel15(h,e):'')+'<div class=row>'+(k<10?token15(k,e.q):gearPic(k,e.q))+'<div style="flex:1">'+itemText(e)+'<small style="display:block">'+e.base.map(fmt).join(' · ')+'</small></div>'+btn(e.lock?'解锁':'锁定','lockAt('+i+','+k+')')+'</div>'+
-polishView(e)+'<details '+(trial?.length?'open':'')+'><summary>基础词条洗练 · 另选一条</summary>'+group(e.mods.map((a,n)=>btn('词条 '+(n+1)+'　'+fmt(a)+(e.rolls?.[n]?.length?' ◆':''),'slotView('+i+','+k+','+n+')',s===n)).join(''))+
+polishView(e)+'<details '+(trial?.length||detailOpen?'open':'')+'><summary>基础词条洗练 · 另选一条</summary>'+group(e.mods.map((a,n)=>btn('词条 '+(n+1)+'　'+fmt(a)+(e.rolls?.[n]?.length?' ◆':''),'slotView('+i+','+k+','+n+')',s===n)).join(''))+
 '<div class=stockline>玄铁 '+G.ore+'　妖核 '+G.core+'　仙晶 '+G.over.shard+'　'+r+' '+G.goods[2]+'</div>'+
 (e.lock?para('法器已锁定，解锁后才可洗练或替换。'):trial?.length?'<p>选择一条替换「'+fmt(e.mods[s])+'」，其余候选将消失。<br><b>保存消耗 1 仙晶 + 1 '+r+'</b></p>'+trial.map(([k,v,t],n)=>'<button class=offer onclick="adopt('+n+')"><span style="color:'+tierColor[t]+'">'+tierName[t]+'</span><b>'+fmt([k,v])+'</b><span>保存 ›</span></button>').join('')+group(btn('放弃本批，保留原词条','discardAsk()')):para('每次消耗 2 玄铁、1 妖核。选定时另需 1 仙晶和 1 '+r+'。')+group([1,5,10].map(n=>btn('洗 '+n+' 次','batchRoll('+n+')',n===5)).join('')))+
 '<details><summary>概率、数值与材料来源</summary>'+para('锋、岩、炎、玄、星、月六类器纹影响催动倍率、资源消耗、暴击与附加效果；不提供常驻属性。普通 50% · 精良 30% · 稀有 14% · 绝品 5% · 天赐 1%。')+para('仙晶来自行会订单或珍材炼化。'+r+'来自本界第三驻地讨妖或九域领地产出。候选随法器保存，关闭后仍可选择。')+'</details></details>'
@@ -512,7 +512,7 @@ function tell(s){$('advice').hidden=false;$('advice').textContent=s}
 function batchRoll(n){
 let e=currentItem();if(!e||e.lock||![1,5,10].includes(n)||e.rolls?.[chosenMod]?.length)return
 if(G.ore<2*n||G.core<n)return tell('本批需要 '+2*n+' 玄铁和 '+n+' 妖核')
-G.ore-=2*n;G.core-=n;e.rolls??={};e.rolls[chosenMod]=Array.from({length:n},()=>affixRoll(e.q));save();slotView(slotI,slotK,chosenMod);popup().scrollTop=0
+G.ore-=2*n;G.core-=n;e.rolls??={};e.rolls[chosenMod]=Array.from({length:n},()=>affixRoll(e.q));save();slotView(slotI,slotK,chosenMod)
 }
 function discardAsk(){tell('本批材料不退回。');$('advice').innerHTML+=btn('确认放弃','discardRolls()')}
 function discardRolls(){delete currentItem().rolls[chosenMod];save();slotView(slotI,slotK,chosenMod)}
@@ -522,7 +522,7 @@ if(G.over.shard<1||G.goods[2]<1)return tell('材料不足，候选已保留。�
 G.over.shard--;G.goods[2]--;e.mods[chosenMod]=v.slice(0,2);delete e.rolls[chosenMod];h.hp=Math.min(h.hp,hpmax(h))
 chapter(h,e.name+' 洗得'+tierName[v[2]]+' · '+fmt(v))
 if(v[2]>=3)wonder(h,fmt(v),v[2]+1,e.k,tierName[v[2]]+'词条',e.name,e)
-save();slotView(slotI,slotK,chosenMod);popup().scrollTop=0;tell('已保存 '+fmt(v))}
+save();slotView(slotI,slotK,chosenMod);tell('已保存 '+fmt(v))}
 function pending(e){return !!e?.try11||Object.values(e?.rolls||{}).some(a=>a?.length)}
 
 const arms=splitWords('剑 拳套 法杖 符笔 阵盘 驭铃 药鼎 魔镰')
@@ -703,7 +703,7 @@ Array.from({length:5},(_,j)=>{let a=data[j],pre=old[j];return '<div class="line1
 '<div class=stock11>淬砂 '+G.quench+'　妖核 '+G.core+'　灵髓 '+G.jade+'</div>'+(!all&&G.grade?'<div class=stock11>每次 '+etchCost(e)+' 砂 1 核　保存另需 1 灵髓</div>':'')+
 (e.lock?para('法器已锁定，解锁后可淬炼。'):G.grade<1?group(btn('晋升山门后开启 ›','hideItem();unlocks(1)',true)):all?group(btn('‹','page11(-1)')+btn((idx+1)+' / '+all.length+' · '+(points===Math.max(...all.map(etchSum))?'最高':'看最高'),'page11(0)')+btn('›','page11(1)'))+group(btn('放弃本批','tellDrop11()')+btn('保存本组 · 1 灵髓','use11()',true)):group(btn('淬炼一次','fire11(1)',true)+btn('五连','fire11(5)')+btn(G.grade>=4?'十连':'洞天 · 十连','fire11(10)')))+'</div>'+
 '<details><summary>淬炼规则 · 材料与概率</summary>'+para('每次 '+etchCost(e)+' 淬砂、1 妖核，同时刷新所有未锁行。每锁一行多花 1 砂，最多四锁。道院开启锁定，洞天开启十连。保存一整组消耗 1 灵髓。巡山得砂，击败妖王必得灵髓。')+para('百分数为该行灵韵，五行相加为总灵韵，并非实际增伤。凡火 46% · 灵焰 30% · 紫霄 16% · 金曜 6.8% · 赤极 1.2%。')+para('攻击 24% · 气血 23% · 术伤 20% · 防御 16% · 暴击 10% · 攻速 7%。高阶法器上限更高。全身淬炼与法宝合计上限依次为 190、800、185、36、45%、35%。')+'</details>'}
-function rerender11(){save();if(slotK===10)return polishSoul13(slotI);slotView(slotI,slotK,chosenMod);popup().scrollTop=0}
+function rerender11(){save();if(slotK===10)return polishSoul13(slotI);slotView(slotI,slotK,chosenMod)}
 function pin11(j){
 let e=currentItem();if(e.q<4||e.lock||e.try11||!e.etch?.[j])return
 if(G.grade<2)return tell('晋升道院后可以锁定')
@@ -992,9 +992,9 @@ function polishSoul13(i){
 let h=G.people[i],s=h.sigil
 if(!s.bound||!s.dur||!(isUnique22(h.ancient)))return note('需绑定完好的通天灵宝或玄天至宝')
 s.gem13??={q:isSupreme22(h.ancient)?6:5,k:9,name:s.name,id:++G.gid}
-slotI=i;slotK=10;chosenMod=0
-let d=popup();d.innerHTML='<div class="row rinseHead"><b>'+s.name+' · 本命淬炼</b>'+btn('完成','closeSlot()',true)+'</div>'+polishView(s.gem13)+'<p id=advice hidden></p>'
-if(!d.open)d.showModal();d.scrollTop=0}
+let d=popup(),at=d.open&&slotI===i&&slotK===10?d.scrollTop:0;slotI=i;slotK=10;chosenMod=0
+d.innerHTML='<div class="row rinseHead"><b>'+s.name+' · 本命淬炼</b>'+btn('完成','closeSlot()',true)+'</div>'+polishView(s.gem13)+'<p id=advice hidden></p>'
+if(!d.open)d.showModal();d.scrollTop=at}
 
 const unit13=lv=>16*8**lv,scaled13=(h,n)=>Math.round(unit13(h.lv)*n)
 function pretty13(v){

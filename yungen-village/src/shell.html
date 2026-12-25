@@ -146,6 +146,8 @@ body.rift-open{overflow:hidden}body.rift-open #app{display:none}
 #panelClock14{font-size:12px;color:#cce8db;margin:5px 0 8px;display:flex;gap:8px;align-items:center;justify-content:space-between}
 #panelClock14 button{min-height:40px;white-space:normal}
 #saveText14,#saveFile14{display:block;width:100%;margin:8px 0;color:#fff5d8;background:#163c36;border:1px solid #779582;border-radius:8px;padding:8px}
+/* Manual route scroll restoration owns the offset after list refresh. */
+#cover section,#rinse{overflow-anchor:none}
 @media(pointer:coarse){#cover button,#rinse button,#nav button{min-height:44px}#cover .group button{white-space:normal;overflow-wrap:anywhere}#cover section{max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#riftWorld button{min-height:44px}}
 @media(max-width:380px){#cover{padding:5px}#cover section{padding:9px}#cover .grid{gap:5px}#cover button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}}
