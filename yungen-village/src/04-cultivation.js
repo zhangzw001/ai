@@ -47,7 +47,7 @@ function veinUnlocked14(i){let lv=highestLivingLv14();return i===0||(i===1&&(G.g
 function veinMiningTerms14(i,b){let pioneer=i===3&&pioneerCore14(),rng=[[50,80],[8,12],[2,4],[1,2]][i],cd=Math.max(2,veinCooldown14[i]*b.cdScale),ch=Math.min(98,(pioneer?12:veinChances14[i])+b.chance);return {pioneer,cd,ch,lo:pioneer?1:Math.max(1,Math.round(rng[0]*b.yieldScale)),hi:pioneer?1:Math.max(1,Math.round(rng[1]*b.yieldScale)),yieldScale:b.yieldScale,rng}}
 function veinMiningSuccess14(i,t,v){let success=Math.random()*100<t.ch;if(t.pioneer){v.coreDry14=(v.coreDry14||0)+1;if(v.coreDry14>=8)success=true}if(i===3&&success)v.coreDry14=0;return success}
 function veinMiningQty14(t){return t.pioneer?1:Math.max(1,Math.floor((t.rng[0]+Math.floor(Math.random()*(t.rng[1]-t.rng[0]+1)))*t.yieldScale+.5))}
-function veinBonus14(guardCount,puppetCount){let pl=Math.max(1,Math.min(5,G.peaks17?.[1]||1));let gv=Math.min(4,(G.veinGuards14||[]).filter(id=>canGuard14(G.people?.[id])).length),gp=Math.min(4,(G.puppets14||[]).filter(p=>p.job==='vein'&&(p.dur14??100)>0).length);gv=guardCount??gv;gp=puppetCount??gp;return {peak:pl,chance:(pl-1)*3+gv*2+gp*3,cdScale:Math.max(.45,1-(pl-1)*.07-gv*.05-gp*.08),yieldScale:Math.min(2,1+(pl-1)*.08+gv*.06+gp*.12)}}
+function veinBonus14(guardCount,puppetCount){let pl=Math.max(1,Math.min(5,G.peaks17?.[1]||1));let gv=Math.min(4,(G.veinGuards14||[]).filter(id=>canGuard14(G.people?.[id])).length),gp=Math.min(4,(G.puppets14||[]).filter(p=>p.job==='vein'&&(p.dur14??100)>0).length);gv=guardCount??gv;gp=puppetCount??gp;return {peak:pl,chance:(pl-1)*3+gv*2+gp*3,cdScale:Math.max(.45,1-(pl-1)*.07-gv*.05-gp*.08),yieldScale:Math.min(2.6,Math.min(2,1+(pl-1)*.08+gv*.06+gp*.12)*(1+rankMining27()))}}
 function veinMenu14(){
 G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};syncStoneWallet14();
 let v=G.vein14,b=veinBonus14(0,0),top=G.stoneWallet14[3]||0;
@@ -57,7 +57,7 @@ let rows=[0,1,2,3].map(i=>{
  let lock=i===1?'宗门升至一阶后开放':i===2?'元婴修士，或宗门三阶并贯通人界灵脉后开放':'有元婴后期圆满修士即可试采；化神或宗门五阶并贯通人界灵脉后正式开放';
  return card('<div class=row><b>'+stoneNames14[i]+'灵脉</b><small>'+(unlock?'已开放':'尚未贯通')+'</small></div>'+para(desc)+para('正在驻守岗位 '+Object.values(v.jobs22||{}).filter(j=>j.layer===i&&j.until>G.time).length+' · 手动：')+para('成功率 '+t.ch+'% · 冷却 '+t.cd.toFixed(1)+' 秒 · 每次 '+t.lo+'～'+t.hi+' 枚 · 累计 '+(v.total[i]||0)+' 枚')+(t.pioneer?para('核心裂隙保底：连续未出 '+(v.coreDry14||0)+' / 8 次，第8次必出。'):'')+(unlock?(left>0?para('灵脉恢复中：'+left.toFixed(1)+' 秒'):btn('开采灵脉','mineVein14('+i+')',true)):para(lock)));
 }).join('');
-panel('灵脉采集 · 灵石唯一来源',card('<b>灵石储量 · '+G.cash+'</b>'+para(stoneSummary14())+para('丹峰 '+b.peak+' 阶 · 手动采集基础加成：成功率 +'+b.chance+'% · 冷却 -'+Math.round((1-b.cdScale)*100)+'% · 产量 +'+Math.round((b.yieldScale-1)*100)+'%（升丹峰可提升效率）')+para(top?'已可前往宗门商店购入太初露 ×'+top:'太初露需1枚极品灵石，其他品阶不能抵价。元婴后期圆满即可试采核心裂隙。')+para('自动采集仅维持各品阶经营储备：'+stoneNames14.map((n,i)=>n+' '+veinReserve14(i)+' 枚').join(' · ')+'。库存达到目标后暂停该层，消耗后恢复；手动开采不限库存。')+para('自动采矿每名弟子或傀儡同一时间仅可占一个矿层，矿层作业冷却完成后才能调岗。所有新灵石只从灵脉开采；普通花费仅支付初品，不自动拆分。兑换比 1 中品 = 10 初品，1 高品 = 10 中品，1 极品 = 10 高品。'))+group([1,2,3].map(i=>btn('拆分1 '+stoneNames14[i],'marketChange22('+i+')')).join(''))+rows+group(btn('驻守灵脉 ('+((G.veinGuards14||[]).length)+'人)','veinGuardMenu14()')+btn('自动采集：'+(G.veinAuto14!==false?'开':'关'),'toggleVeinAuto14()',G.veinAuto14!==false)+btn('材料图鉴','sourceBook14()'))+group(btn('珍材商店','sectShop14()')+btn('古宝商店','shopAncient14()')+btn('三峰议事','summits17(1)')+btn('返回宗门','hub()')));
+panel('灵脉采集 · 灵石唯一来源',card('<b>灵石储量 · '+G.cash+'</b>'+para(stoneSummary14())+para('丹峰 '+b.peak+' 阶 · 手动采集基础加成：成功率 +'+b.chance+'% · 冷却 -'+Math.round((1-b.cdScale)*100)+'% · 产量 +'+Math.round((b.yieldScale-1)*100)+'%（含最高宗门阶位产量 +'+rankPct27(rankMining27())+'，另可升丹峰提升效率）')+para(top?'已可前往宗门商店购入太初露 ×'+top:'太初露需1枚极品灵石，其他品阶不能抵价。元婴后期圆满即可试采核心裂隙。')+para('自动采集仅维持各品阶经营储备：'+stoneNames14.map((n,i)=>n+' '+veinReserve14(i)+' 枚').join(' · ')+'。库存达到目标后暂停该层，消耗后恢复；手动开采不限库存。')+para('自动采矿每名弟子或傀儡同一时间仅可占一个矿层，矿层作业冷却完成后才能调岗。所有新灵石只从灵脉开采；普通花费仅支付初品，不自动拆分。兑换比 1 中品 = 10 初品，1 高品 = 10 中品，1 极品 = 10 高品。'))+group([1,2,3].map(i=>btn('拆分1 '+stoneNames14[i],'marketChange22('+i+')')).join(''))+rows+group(btn('驻守灵脉 ('+((G.veinGuards14||[]).length)+'人)','veinGuardMenu14()')+btn('自动采集：'+(G.veinAuto14!==false?'开':'关'),'toggleVeinAuto14()',G.veinAuto14!==false)+btn('材料图鉴','sourceBook14()'))+group(btn('珍材商店','sectShop14()')+btn('古宝商店','shopAncient14()')+btn('三峰议事','summits17(1)')+btn('返回宗门','hub()')));
 }
 function mineVein14(i){syncStoneWallet14();let v=G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};if(!Number.isInteger(i)||!veinUnlocked14(i))return note('尚未达到此阶灵脉的开采条件');let t=veinMiningTerms14(i,veinBonus14(0,0)),left=t.cd-(G.time-(v.last[i]??-999));if(left>0)return note('灵脉尚未恢复：'+left.toFixed(1)+' 秒');v.last[i]=G.time;v.tries[i]=(v.tries[i]||0)+1;if(!veinMiningSuccess14(i,t,v)){log('灵脉采集失败 · '+stoneNames14[i]+'灵脉');save(true);veinMenu14();return note('灵脉反噬，未能采得灵石；等待恢复后可再试')}let qty=veinMiningQty14(t);G.stoneWallet14??=[0,0,0,0];G.stoneWallet14[i]=(G.stoneWallet14[i]||0)+qty;G.cash=G.stoneWallet14.reduce((n,q,j)=>n+q*stoneValues14[j],0);syncStoneWallet14();v.total[i]=(v.total[i]||0)+qty;log('灵脉采集 · '+stoneNames14[i]+' ×'+qty+'（唯一灵石来源）');save(true);veinMenu14();note('采得 '+stoneNames14[i]+' ×'+qty)}
 const taichuPrice14={grade:3,qty:1};
@@ -256,7 +256,8 @@ const tools15=splitWords('倒悬岫 眠星炉 绛翎焰 照汐鉴 囚岚绫 砾�
 const desc15=['镇压 · 短暂定身','吞灵 · 返还法力并疗伤','焚脉 · 后续两击灼烧','映月 · 减免下次来袭','拘魂 · 削神识与破甲','沙海 · 下次减伤','引雷 · 高额爆发','春生 · 大幅疗伤','疾风 · 额外回神','穿云 · 重击破甲']
 const cost15=[44,32,40,35,36,37,56,34,32,48],sense15=[16,23,14,9,15,11,22,14,5,18]
 kinds.splice(0,kinds.length,...types15)
-const maxi15=h=>Math.round((105+h.bio.mind*.7+step11(h)*12)*(1+h.lv*.38)*(1+relicLiveStats26(h).mp)),mind15=h=>Math.floor((48+h.bio.mind*.38+step11(h)*6+(h.sense19||0))*(1+relicLiveStats26(h).sp))
+const baseMp27=h=>(105+h.bio.mind*.7+step11(h)*12)*(1+h.lv*.38),baseSp27=h=>48+h.bio.mind*.38+step11(h)*6;
+const maxi15=h=>Math.round(baseMp27(h)*(1+rankHeroPerk27(h,2))*(1+relicLiveStats26(h).mp)),mind15=h=>Math.floor((baseSp27(h)+(h.sense19||0))*(1+rankHeroPerk27(h,3))*(1+relicLiveStats26(h).sp))
 function initBag15(h){
 if(!h.bio)return
 h.mp=Math.min(h.mp??maxi15(h),maxi15(h));h.sp=Math.min(h.sp??mind15(h),mind15(h));h.charm15??=3;h.gear??=[]
@@ -274,7 +275,7 @@ if(!h.pack15)initBag15(h)
 let calm=h.line==null
 h.mp=Math.min(maxi15(h),h.mp+dt*maxi15(h)*(calm?.065:.012))
 h.sp=Math.min(mind15(h),h.sp+dt*mind15(h)*(calm?.052:.005))}
-function stats15(h){return {...(h.i!=null?baseTool15(h):{insight15:h.bio.mind*.002}),soul:hasSoul15(h)?soulFactor15(h):0,lv:h.lv,relic22:wearing(h,h.ancient)?h.ancient:null,relicMit26:relicLiveStats26(h).mit,awaken22:awakened(h),book22:h.i!=null?slot14(h,2):h.focus?.[2],build22:h.i!=null?builds14(h):h.focus||[],elements22:h.bio?.elements||[],mp:h.mp,sp:h.sp,maxMp:maxi15(h),maxSp:mind15(h),baseSp19:mind15(h)-(h.sense19||0),strain19:strain19(h),gear:h.gear,pref:h.pref15,off:h.off15||{},paper:h.charm15,policy:h.tactic15||0}}
+function stats15(h){return {...(h.i!=null?baseTool15(h):{insight15:h.bio.mind*.002}),soul:hasSoul15(h)?soulFactor15(h):0,lv:h.lv,relic22:wearing(h,h.ancient)?h.ancient:null,relicMit26:relicLiveStats26(h).mit,awaken22:awakened(h),book22:h.i!=null?slot14(h,2):h.focus?.[2],build22:h.i!=null?builds14(h):h.focus||[],elements22:h.bio?.elements||[],mp:h.mp,sp:h.sp,maxMp:maxi15(h),maxSp:mind15(h),baseMp27:Math.round(baseMp27(h)),baseSp19:Math.floor(baseSp27(h)),strain19:strain19(h),gear:h.gear,pref:h.pref15,off:h.off15||{},paper:h.charm15,policy:h.tactic15||0}}
 // Every item has independent active-use attributes. Derived from stored runes and quality,
 // so old saves, wash rolls and polish immediately use the same rules without rerolling.
 const highGrade15=[0,0,0,0,.13,.28,.46]
@@ -290,7 +291,7 @@ function itemTraits15(e){
   drain:e.k===4?Math.min(.35,.2*strength):0,burn:e.k===2?.32*strength:0};
 }
 function itemCosts15(u,k){
- let m=u.maxMp/160,s=(u.baseSp19||u.maxSp)/80*(u.strain19??1),e=u.gear?.[k],t=e?itemTraits15(e):{mp:1,sp:1};
+ let m=(u.baseMp27||u.maxMp)/160,s=(u.baseSp19||u.maxSp)/80*(u.strain19??1),e=u.gear?.[k],t=e?itemTraits15(e):{mp:1,sp:1};
  return [Math.ceil((cost15[k]??27)*m*t.mp),Math.ceil((sense15[k]??12)*s*t.sp)];
 }
 function choose15(u,turn,life,force=-1){
@@ -1088,7 +1089,7 @@ box(x-2,y-4,4,9,gold);box(x-2,y-1,4,2,ink)}
 
 let pass17=-1
 const qual17=h=>!h.fallen&&!h.world&&h.lv>=4,chance17=h=>18+10*(G.rein14||0)+(h.bio.mind>=90?6:0)+(h.bio.grade===4?4:0)
-function guard17(h){return {...stats15(h),name:'裂穹吞霞犼',beast17:true,relic22:null,relicMit26:0,awaken22:false,book22:120,build22:[],hp:unit13(4)*380,atk:unit13(4)*54,rank:12,cap:12,book:120,k:0,gear:[],soul:0,policy:0,paper:0,mp:500,maxMp:500,sp:160,maxSp:160}}
+function guard17(h){return {...stats15(h),name:'裂穹吞霞犼',beast17:true,relic22:null,relicMit26:0,awaken22:false,book22:120,build22:[],hp:unit13(4)*380,atk:unit13(4)*54,rank:12,cap:12,book:120,k:0,gear:[],soul:0,policy:0,paper:0,mp:500,maxMp:500,baseMp27:500,sp:160,maxSp:160,baseSp19:160}}
 function brief17(h){
 if(!qual17(h))return note('须人界化神修士')
 if(!G.node14)return node14()

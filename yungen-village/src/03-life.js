@@ -222,7 +222,7 @@ sheetPage=t;focusId=i;let s=group(['储物袋','修炼','天命','生平'].map((
 s+='<div class=who>'+btn('‹','flip(-1)')+'<div><b>'+(G.star===i?'★ ':'')+badge11(b)+names(i)+'</b>　'+schoolName[school(h)]+'<small>'+stage(h)+' · '+rootLine(b)+' · '+(injured(h)?(h.riftRecovery14?'闭关疗伤 ':'养伤 ')+leftYears(h)+' 年':h.mode)+'</small></div>'+btn('›','flip(1)')+'</div>'
 s+=group(btn(titles14(i)||'切磋争榜','peers14('+(G.area14||0)+','+i+')',true)+btn('风云榜','hall14()'))
 s+=para(spouseText14(h))+group(btn('结交录','realmContacts23('+i+')')+btn('私人灵石 · '+personalWallet24(h).reduce((n,q,j)=>n+q*stoneValues14[j],0)+(Object.values(personalAccount24(h).ancients||{}).some(n=>n>0)?' · 有私人古宝':''),'personalMenu24('+i+')',true));if(h.deep19)s+=progress19(h);if(!t)s+=pouch15(h)
-if(t==1)s+=senseCard19(h)+group(btn('境界数值与压制','balance13('+i+')'))+active12(h)+card('<b>'+stage(h)+' · '+planes[h.world]+'</b>'+vitals15(h)+para(h.xp+' / '+limit(h)+'　'+trialInfo(h))+card('<div class=row><b>主修功法 · '+books[slot14(h,0)]+'</b>'+btn('本命法宝','shrine('+i+')',true)+'</div>'+para('辅修/神通：'+builds14(h).slice(1).map(j=>books[j]).join(' · '))+(h.sub<2?para('下阶小境界突破需 '+subCostText14(h)):para('已至'+realm[h.lv]+'后期，可准备大境界渡劫')))+para(ageText14(h))+group(btn('功法','manual('+i+')')+btn('服丹','work(1,'+i+')')))+card('<b>'+trades[b.trade]+'　熟练度 '+u.xp[b.trade]+'</b>'+para('饱腹 '+u.food+'　精力 '+u.energy+'　心情 '+u.joy)+group(['自由','生产','出征'].map((x,j)=>btn(x,'policy('+i+','+j+')',j==u.policy)).join('')+btn('转职','industry('+i+')')))
+if(t==1)s+=senseCard19(h)+group(btn('境界数值与压制','balance13('+i+')'))+active12(h)+card('<b>'+stage(h)+' · '+planes[h.world]+'</b>'+vitals15(h)+para('本界宗门加成：'+rankHeroText27(h))+para(h.xp+' / '+limit(h)+'　'+trialInfo(h))+card('<div class=row><b>主修功法 · '+books[slot14(h,0)]+'</b>'+btn('本命法宝','shrine('+i+')',true)+'</div>'+para('辅修/神通：'+builds14(h).slice(1).map(j=>books[j]).join(' · '))+(h.sub<2?para('下阶小境界突破需 '+subCostText14(h)):para('已至'+realm[h.lv]+'后期，可准备大境界渡劫')))+para(ageText14(h))+group(btn('功法','manual('+i+')')+btn('服丹','work(1,'+i+')')))+card('<b>'+trades[b.trade]+'　熟练度 '+u.xp[b.trade]+'</b>'+para('饱腹 '+u.food+'　精力 '+u.energy+'　心情 '+u.joy)+group(['自由','生产','出征'].map((x,j)=>btn(x,'policy('+i+','+j+')',j==u.policy)).join('')+btn('转职','industry('+i+')')))
 if(t==2)s+=card(rootExplain(b))+card('<b>'+clans[h.blood]+'血脉 · '+bloodEffects[h.blood]+'</b>'+para('根骨 '+b.bone+'　悟性 '+b.mind+'　'+roots[root(h)]+'主修')+para(ways[b.type]+' · '+effects[b.type])+'天赋 '+traits[h.feat]+' · '+talents[h.feat])+b.luck.map(v=>card('<b>'+luck[v]+'</b>　'+benefits[v]+(v===0?para('当前攻击 '+pretty13(hitPower13(h))+' · 天命贡献约 '+pretty13(Math.round(hitPower13(h)*.12/1.12))+'，不突破境界压制。'):''))).join('')+btn('传承与轮回','fateBook('+i+')')
 if(t==3)s+=card('<b>第 '+(h.rounds+1)+' 世　'+b.age+' 岁 · '+b.origin+'</b>'+para('历战 '+(h.battles||0)+' 场　渡劫 '+(h.passed||0)+' 次　'+spouseText14(h))+group(btn('命簿','fateBook('+i+')')+btn('道侣','ties()')+btn('仙史','historyPage()')))+[...(h.chapters||[]),...h.lineage].map(x=>card(x)).join('')+para('近日行踪')+u.notes.slice(0,4).map(para).join('')
 s+='<div class="group actions">'+btn('整理储物袋','best('+i+')')+btn(G.star===i?'★ 已关注':'重点培养','favorite('+i+')',G.star===i)+btn(injured(h)?'疗伤':normal(h)||borrowable(h)?'飞升台':'渡劫','destiny('+i+')',true)+'</div>'
@@ -286,7 +286,7 @@ function rollTrial(h){if(!trialReady(h)||!canTakeTask14(h))return;G.queue=G.queu
 function resolveStorm(h){
 let p=h.rolling.p;h.rolling=null
 if(roll(100)<p&&roll(10000)<chance(h)*100){
-civil12(h,9);h.lv++;(h.marks14??={})[h.lv]=h.bio.age;h.sub=h.xp=h.scars=0;h.mp=maxi15(h);h.sp=mind15(h);h.warned=null;auto14(h,true);h.passed=(h.passed||0)+1;G.fame+=8;h.hp=hpmax(h);if(h.lv==1)h.mount=-1;if(h.lv==3){h.mount=-3;try{wonder(h,names(h.i)+' 碎丹成婴',5,12,'元婴异象','霞光贯日，百里灵潮倒灌山门，宗门上下共睹大修士诞生。');G.fame+=20}catch{}}
+civil12(h,9);h.lv++;(h.marks14??={})[h.lv]=h.bio.age;h.sub=h.xp=h.scars=0;h.mp=maxi15(h);h.sp=mind15(h);h.warned=null;auto14(h,true);h.passed=(h.passed||0)+1;let rd=rankRegion27(h.world||0);if(rd)rd.fame=(rd.fame||0)+8*h.lv;h.hp=hpmax(h);if(h.lv==1)h.mount=-1;if(h.lv==3){h.mount=-3;try{wonder(h,names(h.i)+' 碎丹成婴',5,12,'元婴异象','霞光贯日，百里灵潮倒灌山门，宗门上下共睹大修士诞生。');if(rd)rd.fame+=20}catch{}}
 wonder(h,stage(h),h.lv>=4?5:h.lv>=3?4:3,9,'渡劫成功',h.lv==1?'御剑与御兽已解锁':h.lv==3?'解锁化光飞行':'寿元增长至 '+spanYears(h)+' 岁');lifeStart(h)
 }else{if(doom12(h))return extinct(h);harm13(h,30);h.xp=Math.floor(limit(h)*.6);h.restUntil=G.time+6*years12(h);h.scars=(h.scars||0)+1;h.mode='养伤';h.hp=1;h.anim=0;chapter(h,'渡劫失败，养伤 '+years12(h)+' 年');delete h.lampRest21;effect(h,'天劫受伤','#ff9977')}
 }
@@ -563,7 +563,7 @@ function toggleDay(i){let s=G.people[i].sigil;s.auto=!s.auto;save();shrine(i)}
 function warm(i){let s=G.people[i].sigil;if(s.heat>=100)return note('灵性已满');if(!pay(0,3))return;s.heat=Math.min(100,s.heat+20);save();shrine(i)}
 const gateNeed={diplomacy:2},gates=['本命温养 · 古宝 · 灵兽榜 · 基础拍卖 · 宗门大比','灵宝以上淬炼 · 古宝竞拍','锁定词条 · 外交','通天灵宝认主','十连淬炼','玄天至宝认主']
 function gateStrip(){return group(btn(grades[G.grade]+' · 晋升','sect()',true)+btn('解锁路线','unlocks()'))+para(G.grade<5?'下阶 · '+gates[G.grade+1]:'圣地 · 全部开放')+group(btn('万宝录','collection()')+btn('灵兽榜','petRank()'))}
-function unlocks(n=-1){G.newUnlock=false;panel('宗门 · 解锁预告',group(btn('宗门晋升','sect()',true)+btn('驻地行旅','regions()')+btn('万宝录','collection()'))+gates.map((s,k)=>{let q=rankPlan14(k);return card('<b class="'+(G.grade>=k?'glint g3':'')+'">'+(G.grade>=k?'◆ 已开':'◇ 待开')+'　'+grades[k]+(n==k?'　← 所需':'')+'</b>'+para(s)+(q&&k>G.grade?para('自动核实三界在世修士：主峰 '+rankStage14(q.prime)+'，辅佐 '+q.supportCount+' 名'+rankStage14(q.support)+'及以上 · 在世弟子 '+q.live+' / 新增 '+q.novices)+para('经营满 '+q.dwell+' 年 · '+q.zoneName+' 巡猎 '+q.wins+' 胜 / 首领 '+q.bosses+' 胜 · 声望 '+q.fame+' · 初品灵石 '+q.cash)+(k===5&&!plane()?para('须首次偷渡打通人界灵脉'):''):''))}).join(''))}
+function unlocks(n=-1){G.newUnlock=false;panel('宗门 · 解锁预告',group(btn('宗门晋升','sect()',true)+btn('驻地行旅','regions()')+btn('万宝录','collection()'))+gates.map((s,k)=>{let q=rankPlan14(k);return card('<b class="'+(G.grade>=k?'glint g3':'')+'">'+(G.grade>=k?'◆ 已开':'◇ 待开')+'　'+grades[k]+(n==k?'　← 所需':'')+'</b>' +para(s)+(q?rankPreview27(k):'')+(q&&k>G.grade?para('自动核实三界在世修士：主峰 '+rankStage14(q.prime)+'，辅佐 '+q.supportCount+' 名'+rankStage14(q.support)+'及以上 · 在世弟子 '+q.live+' / 新增 '+q.novices)+para('经营满 '+q.dwell+' 年 · '+q.zoneName+' 巡猎 '+q.wins+' 胜 / 首领 '+q.bosses+' 胜 · 声望 '+q.fame+' · 初品灵石 '+q.cash)+(k===5&&!plane()?para('须首次偷渡打通人界灵脉'):''):''))}).join(''))}
 function wakeGate(n){unlock14(3);G.maxGrade12=sect12();G.newUnlock=true;wonder(null,grades[n]+' · '+gates[n],5,9,'宗门解锁',gates[n]);save()}
 
 const relicTitles=['古宝','通天灵宝','玄天至宝'],minSect=[0,3,5]
@@ -998,10 +998,10 @@ return i?+(v/(10000**i)).toFixed(2)+['','万','亿','兆'][i]:Math.round(v).toLo
 function vitality13(h){
 let raw=rawLife13(h)+sectBuff13(h,1)
 let base=Math.max(90,Math.min(500,(raw>275?275+Math.sqrt(raw-275)*8:raw)*(1+(h.sub||0)*.12))*foundation13(h))
-return Math.round(scaled13(h,base)*(1+relicLiveStats26(h).hp))}
+return Math.round(scaled13(h,base)*(1+rankHeroPerk27(h,1))*(1+relicLiveStats26(h).hp))}
 function force13(h,n){
 let base=Math.max(14,Math.min(104,(n>56?56+Math.sqrt(n-56)*3:n)*(1+(h.sub||0)*.12))*foundation13(h)*(has(h,0)?1.12:1))
-return Math.round(scaled13(h,base)*(1+relicLiveStats26(h).atk))}
+return Math.round(scaled13(h,base)*(1+rankHeroPerk27(h,0))*(1+relicLiveStats26(h).atk))}
 function hitPower13(h){return force13(h,24+h.lv*5+power(h))}
 function patchHP13(h,n){if(!h||h.fallen||h.hp<=0)return;if(h.riftRecovery14&&injured(h)){h.hp=1;return}h.hp=Math.min(hpmax(h),h.hp+scaled13(h,n))}
 function enemyHit13(h,n,f){
@@ -1023,7 +1023,7 @@ h??=f.team.map(i=>G.people[i]).filter(v=>v.hp&&strikeOK(v,f)).sort((a,b)=>b.lv-a
 return h&&strikeOK(h,f)?scaled13(h,n):0}
 function balance13(i){
 let h=G.people[i]
-panel('境界压制 · '+names(i),card('<b>'+stage(h)+'　'+(h.bio.grade===4?'天骄':'修士')+'</b>'+para('气血 '+h.hp.toLocaleString()+' / '+hpmax(h).toLocaleString()+'　攻击 '+hitPower13(h).toLocaleString())+para('最高可伤及 '+level11(cap11(h))+'期。高出一个大境界，低境攻击无效。高境命中可直接击败低境修士。')+para('组队只计算符合条件的出手者。灵兽、符箓、援军不能突破大境界。'))+para('每升一个大境界，换算倍率 ×8。功法已按境界折算，普通储物袋法器只影响催动效果；通天灵宝与玄天至宝认主后另乘战斗属性。下表为未计高阶本命宝的基础范围。金丹即结丹。')+realm.map((s,j)=>'<div class="row law13"><b>'+s+'</b><small>气血 '+pretty13(90*unit13(j))+'–'+pretty13(500*unit13(j))+'</small><small>攻 '+pretty13(14*unit13(j))+'–'+pretty13(104*unit13(j))+'</small></div>').join(''))}
+panel('境界压制 · '+names(i),card('<b>'+stage(h)+'　'+(h.bio.grade===4?'天骄':'修士')+'</b>'+para('气血 '+h.hp.toLocaleString()+' / '+hpmax(h).toLocaleString()+'　攻击 '+hitPower13(h).toLocaleString())+para('本界宗门及镇宗秘典永久加成：'+rankHeroText27(h))+para('最高可伤及 '+level11(cap11(h))+'期。高出一个大境界，低境攻击无效。高境命中可直接击败低境修士。')+para('组队只计算符合条件的出手者。灵兽、符箓、援军不能突破大境界。'))+para('每升一个大境界，换算倍率 ×8。功法已按境界折算，普通储物袋法器只影响催动效果；通天灵宝与玄天至宝认主后另乘战斗属性。下表为未计高阶本命宝的基础范围。金丹即结丹。')+realm.map((s,j)=>'<div class="row law13"><b>'+s+'</b><small>气血 '+pretty13(90*unit13(j))+'–'+pretty13(500*unit13(j))+'</small><small>攻 '+pretty13(14*unit13(j))+'–'+pretty13(104*unit13(j))+'</small></div>').join(''))}
 function migrate13(){
 if(G.v13)return
 G.v13=true
@@ -1120,7 +1120,7 @@ if(h.restUntil>G.time)h.restUntil=G.time+(h.restUntil-G.time)/10
 if(h.lv>=4)h.seed14=true
 }}
 G.shelf14={...G.shelf14,...entry14}
-for(let h of G.people)auto14(h,true);init15();reconcileGuards14()}
+for(let h of G.people)auto14(h,true);init15();migrateRankRewards27();reconcileGuards14()}
 // Existing book IDs and shelf strings remain compatible. Source history records the actual acquisition.
 const bookSources14=['秘境','奇遇','拍卖','宗门传承','野外残页','宗门大比','外宗交换','师承遗藏'];
 function bookMaxRank14(){return Math.min([14,26,35][plane()],Math.max(2,...G.people.filter(h=>!h.fallen).map(step11))+2)}

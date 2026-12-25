@@ -28,7 +28,7 @@ assert.match(script, /steps<24/, '高倍速单帧 tick 步数应有上限保护'
 
 // 3. Check three-peak bonus affects vein cooldown/chance/yield
 const bonusG = {peaks17:[1, 5, 1]};
-const bonus = vm.runInNewContext(`${extractFunction('veinBonus14')}; veinBonus14();`, {G: bonusG});
+const bonus = vm.runInNewContext(`const rankMining27=()=>0; ${extractFunction('veinBonus14')}; veinBonus14();`, {G: bonusG});
 assert.strictEqual(bonus.peak, 5);
 assert.strictEqual(bonus.chance, 12);
 assert(Math.abs(bonus.cdScale - 0.72) < 1e-6);

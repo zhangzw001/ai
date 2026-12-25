@@ -1,6 +1,6 @@
 // ==== 灵脉自动采集 & 多轮自动寻访招募天骄 ====
 function toggleVeinAuto14(){G.veinAuto14=(G.veinAuto14===false);save(true);veinMenu14();note(G.veinAuto14?'已开启灵脉驻守自动采集':'已关闭自动采集，仅保留手动')}
-function veinReserve14(i){if(i===3&&pioneerCore14())return 1;let living=G.people.filter(h=>!h.fallen),need=living.filter(h=>h.lv>=i+1&&h.sub<2).length;return [Math.max(1200,living.length*150),Math.max(100,need*44),Math.max(36,need*24),Math.max(8,need*12)][i]}
+function veinReserve14(i){if(i===3&&pioneerCore14())return 1;let living=G.people.filter(h=>!h.fallen),need=living.filter(h=>h.lv>=i+1&&h.sub<2).length;let planned=living.filter(h=>h.sub<2).map(subCost14).filter(r=>r.grade===i).reduce((n,r)=>n+r.qty,0);return Math.max(planned*2,[Math.max(1200,living.length*150,rankReserve27()+Math.max(240,living.length*45)),Math.max(100,need*44),Math.max(36,need*24),Math.max(8,need*12)][i])}
 function autoMineTick14(){
   if(!G||G.veinAuto14===false)return;
   let guards=(G.veinGuards14||[]).filter(id=>canGuard14(G.people?.[id])).slice(0,4).map(id=>({id:'h'+id,kind:'hero'}));
