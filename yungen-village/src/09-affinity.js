@@ -16,7 +16,7 @@ function realmAffinityBlock23(h,n,context='visit'){
  if((h.world||0)!==(n.world||0)||plane()!==(n.world||0)||G.open<(n.world||0))return '须亲临同一界域';
  if(context==='auction'&&(typeof marketAttends24!=='function'||!marketAttends24(n)))return '对方已离开本场拍卖会';
  if(context==='auction'&&(typeof marketLocalAttends24==='function'&&!marketLocalAttends24(h)))return '本宗弟子尚未报名或已离席';
- if(h.deep19||h.rolling||injured(h)||h.hp<=0||n.rest>0||n.study19!=null)return '双方须健康且非闭关，待出关或疗伤后再访';
+ if(h.realmJourney34||h.deep19||h.rolling||injured(h)||h.hp<=0||n.rest>0||n.study19!=null)return '双方须健康且非闭关，待出关或疗伤后再访';
  if(riftActive14||spar15||modal==='cup')return '须先结束当前斗法页面';
  let r=realmAffinityRecord23(h,n);
  if(context==='auction'){

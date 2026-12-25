@@ -89,8 +89,8 @@ function fundingGoal29(){
  for(let p=0;p<=Math.min(2,G.open||0);p++){
   if(!rankPatrolEnabled25(p))continue;
   let d=rankRegion27(p),q=rankPlan14((d?.grade||0)+1,p);if(!q||!d?.towns?.[q.zone])continue;
-  let people=rankPersonnel14(q),t=d.towns[q.zone];
-  if(people.prime&&people.supports.length>=q.supportCount&&people.living.length>=q.live&&people.living.filter(h=>h.i>=6).length>=q.novices&&G.year-(d.rankSince14??G.year)>=q.dwell&&(d.rankWins14?.[0]??t.wins??0)>=q.wins&&(d.rankWins14?.[1]??rankBossWins14(t))>=q.bosses&&(d.fame||0)>=q.fame&&(p!==0||(d.grade||0)!==4||G.link14)&&q.cash>amount){amount=q.cash;target={p,n:(d.grade||0)+1,fee:q.cash,kind:'rank'}}
+  let people=rankPersonnel14(q),hunt=rankHuntProgress35(d,p);
+  if(people.prime&&people.supports.length>=q.supportCount&&people.living.length>=q.live&&people.living.filter(h=>h.i>=6).length>=q.novices&&G.year-(d.rankSince14??G.year)>=q.dwell&&hunt.wins>=q.wins&&hunt.bosses>=q.bosses&&(d.fame||0)>=q.fame&&(p!==0||(d.grade||0)!==4||G.link14)&&q.cash>amount){amount=q.cash;target={p,n:(d.grade||0)+1,fee:q.cash,kind:'rank'}}
  }
  // The FIRST crossing is already unlocked, so optional upkeep must not drain the 300-stone challenge fare.
  if(G.node14&&!G.link14&&G.people.filter(h=>!h.fallen).length>=2&&G.people.some(qual17)&&amount<300){amount=300;target={p:0,fee:300,kind:'cross'}}

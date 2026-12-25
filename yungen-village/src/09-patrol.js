@@ -30,11 +30,12 @@ function patrolEligible23(h,p){return patrolWorld23(h)===p&&canTakeTask14(h)&&!h
 function remoteIdle23(h,dt){
  if(remotePatrolBusy23(h)||h.line!=null||h.bindPending13||h.pillJob22||h.mode==='做工'||h.mode==='赴工')return false;
  h.path=[];h.pending=null;h.delay=0;h.mode='本界休整';
- if((h.remoteIdleAt23||0)<=G.time){h.remoteIdleAt23=G.time+4;h.hp=Math.min(hpmax(h),h.hp+Math.ceil(hpmax(h)*.3));gain(h,4);}
+ if((h.remoteIdleAt23||0)<=G.time){if(startRealmWork34(h))return true;h.remoteIdleAt23=G.time+4;h.hp=Math.min(hpmax(h),h.hp+Math.ceil(hpmax(h)*.3));gain(h,4);}
  return true
 }
 function prepareRemote23(p,state){
  let d=G.pages[p],q=rankPatrolPlan25(p,d),pool=G.people.filter(h=>patrolEligible23(h,p)&&G.time-(h.lastPatrol22??-999)>=20),priority=q?pool.filter(h=>rankPatrolHealthy25(h,q)):[];if(q&&priority.length>=3&&d.zone!==q.z&&G.time>=(rankPatrolState25(p).holdUntil||0)){d.zone=q.z;log(planes[p]+' · 晋升优先迁往'+q.name)}let rankTarget=q&&d.zone===q.z&&priority.length>=3?q:null,team=balancedTeam31((rankTarget?priority:pool).sort((a,b)=>(a.lastPatrol22??-999)-(b.lastPatrol22??-999)||step11(a)-step11(b)),3,!!rankTarget);
+ if(!rankTarget&&!G.focus.some(i=>(G.people[i]?.world||0)===p)){let elite=patrolElite34(p,pool);if(elite.length===3)team=elite}
  if(team.length!==3)return;
  // Prefer three combatants that can actually attack; never raise prey to a
  // realm which only the strongest team member can hit.
@@ -65,7 +66,7 @@ function runRemote23(p,state,dt){
 }
 function tickRemotePatrol23(dt){
  if(!G.pages)return;let states=patrolStates23();for(let p=0;p<=Math.min(2,G.open||0);p++){
-  if(p===plane())continue;let s=states[p];if(s.front?.team?.length){s.acc=(s.acc||0)+dt;if(s.acc>=.18){let delta=s.acc;s.acc=0;runRemote23(p,s,delta)}}else if(G.auto&&G.time>=(s.next||0)){s.next=G.time+2;prepareRemote23(p,s)}
+  if(p===plane())continue;let d=G.pages[p];if(!d)continue;initRankClock14(d);let s=states[p];if(s.front?.team?.length){s.acc=(s.acc||0)+dt;if(s.acc>=.18){let delta=s.acc;s.acc=0;runRemote23(p,s,delta)}}else if(G.auto&&G.time>=(s.next||0)){s.next=G.time+2;prepareRemote23(p,s)}
  }
 }
 function promoteRemote23(p){
@@ -79,7 +80,7 @@ function promoteRemote23(p){
  for(let [j,m] of target.mob.entries()){m.homeX??=m.x;m.homeY??=m.y;m.x??=225;m.y??=450}
  s.front=null;s.next=G.time+12;F=G.fronts[0]
 }
-function patrolOverview23(){let states=patrolStates23();panel('三界独立历练',para('弟子只在自身飞升所属界域三人结队。其他界域继续真实交战，按当地境界、材料、妖王和功法掉落结算。切换视角不重置战斗；全宗暂停出征只暂停派新队。')+group(btn(G.auto?'暂停新出征':'恢复出征','G.auto=!G.auto;save();patrolOverview23()',G.auto)+btn('刷新战况','patrolOverview23()'))+planes.map((name,p)=>{let here=p===plane(),s=states[p],d=here?G:G.pages[p],fronts=here?G.fronts.filter(f=>f.team.length):s.front?[s.front]:[],people=G.people.filter(h=>!h.fallen&&patrolWorld23(h)===p);return card('<b>'+name+' · '+(here?'当前地图':p>G.open?'未开放':'独立历练')+'</b>'+para('在世弟子 '+people.length+' · '+(d?.towns||[]).map((t,j)=>charts[p][0][j]+' '+(t.wins||0)+'胜').join(' / '))+(p<=G.open?para(rankPatrolText25(p)):'')+(fronts.length?fronts.map(f=>para(f.team.map(names).join('、')+' · '+level11(f.enemyRank||0)+' · '+(f.type===2?'妖王':f.type===1?'精英':'野怪')+' · '+f.phase)+para('队伍气血 '+Math.round(squadHP(f)*100)+'%')).join(''):para('等待三名合阶、健康且未被安排其他事务的弟子'))+para(s.last||'暂无独立战报')+(!here&&p<=G.open?btn('查看此界地图','shiftTo('+p+')',true):''))}).join('')+btn('返回出征调度','warRoom()'))}
+function patrolOverview23(){let states=patrolStates23();panel('三界独立历练',group(btn('精英小队培养','squadPlanMenu34()',true))+para('弟子只在自身飞升所属界域三人结队。其他界域继续真实交战，按当地境界、材料、妖王和功法掉落结算。切换视角不重置战斗；全宗暂停出征只暂停派新队。')+group(btn(G.auto?'暂停新出征':'恢复出征','G.auto=!G.auto;save();patrolOverview23()',G.auto)+btn('刷新战况','patrolOverview23()'))+planes.map((name,p)=>{let here=p===plane(),s=states[p],d=here?G:G.pages[p],fronts=here?G.fronts.filter(f=>f.team.length):s.front?[s.front]:[],people=G.people.filter(h=>!h.fallen&&patrolWorld23(h)===p);return card('<b>'+name+' · '+(here?'当前地图':p>G.open?'未开放':'独立历练')+'</b>'+para('在世弟子 '+people.length+' · 历史累计 '+(d?.towns||[]).map((t,j)=>charts[p][0][j]+' '+(t.wins||0)+'胜').join(' / '))+(p<=G.open?para(rankHuntText35(d,p))+para(rankPatrolText25(p)):'')+(fronts.length?fronts.map(f=>para(f.team.map(names).join('、')+' · '+level11(f.enemyRank||0)+' · '+(f.type===2?'妖王':f.type===1?'精英':'野怪')+' · '+f.phase)+para('队伍气血 '+Math.round(squadHP(f)*100)+'%')).join(''):para('等待三名合阶、健康且未被安排其他事务的弟子'))+para(s.last||'暂无独立战报')+(!here&&p<=G.open?btn('查看此界地图','shiftTo('+p+')',true):''))}).join('')+btn('返回出征调度','warRoom()'))}
 
 function restorePatrol23(){
  let states=patrolStates23(),activeIds=new Set();
@@ -97,18 +98,18 @@ function rankPatrolState25(p=plane()){
  G.rankPatrol25??={};return G.rankPatrol25[p]??={enabled:true,holdUntil:0,retryAt:0,key:''}
 }
 function rankPatrolEnabled25(p=plane()){return rankPatrolState25(p).enabled!==false}
-function rankPatrolToggle25(){let s=rankPatrolState25();s.enabled=!rankPatrolEnabled25();if(s.enabled)s.holdUntil=0;save(true);regions()}
+function rankPatrolToggle25(){let s=rankPatrolState25();s.enabled=!rankPatrolEnabled25();fundingCache29.key='';if(s.enabled)s.holdUntil=0;save(true);regions()}
 function rankPatrolPlan25(p=plane(),d=p===plane()?G:G.pages?.[p]){
  if(!d||!rankPatrolEnabled25(p)||!G.auto)return null;
  let q=rankPlan14((d.grade||0)+1,p),towns=d.towns;if(!q||!towns?.[q.zone])return null;
- let t=towns[q.zone],needWins=Math.max(0,q.wins-(d.rankWins14?.[0]??t.wins??0)),needBoss=Math.max(0,q.bosses-(d.rankWins14?.[1]??rankBossWins14(t)));
+ let {needWins,needBoss}=rankHuntProgress35(d,p);
  if(!needWins&&!needBoss)return null;
  let z=q.zone,prereq=false;
  // A later region needs real wins and one resident boss at each previous region.
  for(let j=0;j<q.zone;j++)if((towns[j]?.wins||0)<3||!rankBossWins14(towns[j])){z=j;prereq=true;needWins=Math.max(0,3-(towns[j]?.wins||0));needBoss=Math.max(0,1-rankBossWins14(towns[j]));break}
  let state=rankPatrolState25(p),key=[d.grade,z,prereq?1:0].join(':');
  if(state.key!==key){state.key=key;state.retryAt=0}
- let floor=Math.max([0,12,25][p],prereq?0:q.support),ceiling=[G.link14?14:12,26,35][p];
+ let floor=prereq?[0,12,25][p]:rankHuntFloor35(q),ceiling=[G.link14?14:12,26,35][p];
  if(floor>ceiling)return null;
  let inflight=p===plane()?G.fronts.some(f=>f.team.length&&f.rankHunt25?.key===key&&f.type===2):false;
  let boss=needBoss>0&&!inflight&&G.time>=(state.retryAt||0);

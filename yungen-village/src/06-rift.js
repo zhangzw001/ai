@@ -36,7 +36,7 @@ function riftPuppetStats14(p,z){let lv=puppetRealm14(p),u=unit13(lv),max=u*(150+
 function riftPuppets14(r,z){return ensurePuppets14().filter(p=>r.puppets.includes(p.uid14)&&riftPuppetEligible14(p,z)).slice(0,riftMaxPuppets14)}
 function riftTogglePuppet14(id){let r=riftState14();if(riftBusy14())return note('交战中不能更换傀儡');let p=ensurePuppets14().find(p=>p.uid14===id);if(!riftPuppetEligible14(p,riftZones14[r.zone]))return note('傀儡需护山待命、完好且境界相符');if(r.puppets.includes(id))r.puppets=r.puppets.filter(i=>i!==id);else if(r.puppets.length<riftMaxPuppets14)r.puppets.push(id);else return note('最多携带两具傀儡');save();renderRiftMap14()}
 function riftCanStrike14(h,z){return h.lv>z.baseLv||h.lv===z.baseLv&&cap11(h)>=z.baseLv*3+2}
-function riftAttackPower14(h,z){return !riftCanStrike14(h,z)?0:h.lv>z.baseLv?unit13(h.lv)*200:Math.round(Math.max(12,hitPower13(h))*riftRelic21(h,z).attack)}
+function riftAttackPower14(h,z){return !riftCanStrike14(h,z)?0:h.lv>z.baseLv?unit13(h.lv)*200:Math.round(Math.max(12,h.i==null?view15(h).atk:hitPower13(h))*riftRelic21(h,z).attack)}
 function riftEligible14(h){return canTakeTask14(h)&&h.hp>1}
 function riftAlive14(){return G.people.filter(riftEligible14)}
 function riftZoneEligible14(h,zone){return riftEligible14(h)&&riftCanStrike14(h,riftZones14[zone])&&!riftHeroEntry14(riftState14(),zone,h.i)}
@@ -55,33 +55,33 @@ function riftEnemyStats14(team,zone,puppets=[]){
  // 固定境界曲线，完全不随玩家攻击力同步增长；高境界回低阶秘境可以碾压。
  let enemyHp=Math.round(u*riftBossHP14[z.baseLv]*1.07),enemyAtk=Math.round(u*riftBossAtk14[z.baseLv]);
  let partyPower=team.reduce((n,h)=>n+riftAttackPower14(h,z),0)+puppets.reduce((n,p)=>n+riftPuppetStats14(p,z).atk,0),rounds=partyPower?Math.ceil(enemyHp/partyPower):Infinity;
- let effectiveLife=team.reduce((n,h)=>n+Math.max(0,h.hp),0)+puppets.reduce((n,p)=>n+riftPuppetStats14(p,z).hp,0),risk=(Math.max(0,rounds-1)*enemyAtk)/Math.max(1,effectiveLife);
+ let effectiveLife=team.reduce((n,h)=>n+Math.max(0,riftMemberHP34(h)),0)+puppets.reduce((n,p)=>n+riftPuppetStats14(p,z).hp,0),risk=(Math.max(0,rounds-1)*enemyAtk)/Math.max(1,effectiveLife);
  let tag=rounds<=2?'境界碾压':rounds>riftRoundLimit14?'战力不足':rounds<=8&&risk<.65?'均衡':'险战';
  return {enemyHp,enemyAtk,enemyLv:z.baseLv,partyPower,rounds,tag};
 }
 function openRiftMap14(){
  closePanel();riftResetView14();ensurePuppets14();let r=riftState14(),alivePeople=riftZoneParty14(r);r.puppets=riftPuppets14(r,riftZones14[r.zone]).map(p=>p.uid14);
  r.team=r.team.filter(i=>alivePeople.some(h=>h.i===i));
- if(!r.team.length)r.team=balancedTeam31(alivePeople,Math.min(6,alivePeople.length),true).map(h=>h.i);
+ if(!r.team.length)r.team=balancedTeam31(alivePeople,Math.min(6,alivePeople.length),true).map(h=>h.i);riftTrimGuests34(r);
  riftActive14=true;document.body.classList.add('rift-open');$('riftWorld').hidden=false;renderRiftMap14();if(r.lootPending14&&r.lastLoot14)showRiftLoot14(r.lastLoot14);save(true);
 }
 function closeRiftMap14(){resumeRift14()}
 function riftLeave14(){resumeRift14();if(!riftActive14)note('已撤离星坠峡，材料保留，宗门时间继续')}
-function riftSetZone14(i){if(riftBusy14())return note('探索交战中，请先结束或撤离');let r=riftState14(),speed=riftSpeed14;riftResetView14();riftSpeed14=speed;r.zone=Math.max(0,Math.min(riftZones14.length-1,i));r.puppets=riftPuppets14(r,riftZones14[r.zone]).map(p=>p.uid14);r.team=r.team.filter(id=>riftZoneEligible14(G.people[id],r.zone));if(!r.team.length)riftBestTeam14();else{save();renderRiftMap14()}}
-function riftToggleHero14(i){if(riftBusy14())return note('探索交战中不可换队');let r=riftState14(),h=G.people[i];if(!riftZoneEligible14(h,r.zone))return note('该修士忙碌、境界不足或百年内已出战');riftResult14=null;let at=r.team.indexOf(i);if(at>=0)r.team.splice(at,1);else if(r.team.length<6)r.team.push(i);else return note('最多选择六名修士');save();renderRiftMap14()}
-function riftBestTeam14(){if(riftBusy14())return note('探索交战中不可换队');let r=riftState14(),alivePeople=riftZoneParty14(r);riftResult14=null;r.team=balancedTeam31(alivePeople,Math.min(6,alivePeople.length),true).map(h=>h.i);save();renderRiftMap14();note('已编入同境协作 '+r.team.length+' 人')}
+function riftSetZone14(i){if(riftBusy14())return note('探索交战中，请先结束或撤离');let r=riftState14(),speed=riftSpeed14;riftResetView14();riftSpeed14=speed;r.zone=Math.max(0,Math.min(riftZones14.length-1,i));r.puppets=riftPuppets14(r,riftZones14[r.zone]).map(p=>p.uid14);r.team=r.team.filter(id=>riftZoneEligible14(G.people[id],r.zone));r.guests34=[];if(!r.team.length)riftBestTeam14();else{save();renderRiftMap14()}}
+function riftToggleHero14(i){if(riftBusy14())return note('探索交战中不可换队');let r=riftState14(),h=G.people[i];if(!riftZoneEligible14(h,r.zone))return note('该修士忙碌、境界不足或百年内已出战');riftResult14=null;let at=r.team.indexOf(i);if(at>=0)r.team.splice(at,1);else if(r.team.length+riftGuestParty34(r).length<6)r.team.push(i);else return note('最多选择六名修士（含援手）');riftTrimGuests34(r);save();renderRiftMap14()}
+function riftBestTeam14(){if(riftBusy14())return note('探索交战中不可换队');let r=riftState14(),alivePeople=riftZoneParty14(r);riftResult14=null;r.team=balancedTeam31(alivePeople,Math.min(6-riftGuestParty34(r).length,alivePeople.length),true).map(h=>h.i);riftTrimGuests34(r);save();renderRiftMap14();note('已编入同境协作 '+r.team.length+' 人')}
 function riftHealTeam14(){if(riftBusy14())return note('探索交战中不可整队回春');let r=riftState14(),team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone));if(!team.length)return note('请先编入出战修士');if((G.herb||0)<3)return note('灵草不足 3 株');G.herb-=3;team.forEach(h=>h.hp=Math.min(hpmax(h),h.hp+Math.round(hpmax(h)*.45)));save(true);renderRiftMap14();note('已耗 3 灵草整备出战队伍气血')}
 function renderRiftMap14(){
  let r=riftState14(),z=riftZones14[r.zone],loot=riftLootTable14(z.baseLv),alivePeople=riftZoneParty14(r),team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone)),b=r.battle,busy=riftBusy14();
- if(b){alivePeople=b.ids.map(i=>G.people[i]);team=alivePeople}else alivePeople=riftAlive14().filter(h=>riftCanStrike14(h,z));let pets=riftPuppets14(r,z),st=team.length?riftEnemyStats14(team,r.zone,pets):null;
+ if(b){team=b.ids.map(riftMember34).filter(Boolean);alivePeople=team.filter(h=>h.i!=null)}else{alivePeople=riftAlive14().filter(h=>riftCanStrike14(h,z));team=team.concat(riftGuestParty34(r))}let pets=riftPuppets14(r,z),st=team.length?riftEnemyStats14(team,r.zone,pets):null;
  $('riftZones14').innerHTML=riftZones14.map((v,i)=>({v,i})).sort((a,b)=>a.v.baseLv-b.v.baseLv).map(({v,i})=>'<button '+(busy?'disabled ':'')+'class="'+(i===r.zone?'on':'')+'" onclick="riftSetZone14('+i+')">'+realm[v.baseLv]+' · '+v.name+'<small>'+v.enemy+' · 后期极限<br>'+'百年 '+riftUses14(r,i)+'/3 次 · '+(riftEntryWait14(r,i)?'余 '+riftEntryWait14(r,i)+' 年':riftZoneParty14({zone:i}).length?'可挑战':'暂无合阶修士')+'</small></button>').join('');
  $('riftRoster14').innerHTML=alivePeople.map(h=>{let used=!b&&riftHeroEntry14(r,r.zone,h.i),selected=!used&&r.team.includes(h.i),sub=used?'已出战 · '+(used.year+riftWindow14-G.year)+' 年后可再来':stage(h)+' · '+schoolName[school(h)]+'／'+role31(h).name+' · 血'+Math.round((b?.ids.includes(h.i)?b.hp[b.ids.indexOf(h.i)]:h.hp)/Math.max(1,hpmax(h))*100)+'%';return '<button '+(busy||used?'disabled ':'')+'class="'+(selected?'on':'')+'" onclick="riftToggleHero14('+h.i+')">'+avatar(faces[h.i],'mini')+'<span>'+(used?'锁 ':selected?'✓ ':'＋ ')+names(h.i)+'<small>'+sub+'</small></span></button>'}).join('')||'<p>暂无可出战修士；同境后期或中期天骄，亦可更高境界挑战；百年内已参战者不再入选。</p>';
 
- $('riftRoster14').innerHTML+=para('当前协作 · '+roleTeamText31(team))+'<details><summary>流派协作说明</summary>'+roleDescription31()+'</details>'+riftFormControls22(r,team,busy);
+ $('riftRoster14').innerHTML+=para('当前协作 · '+roleTeamText31(team))+'<details><summary>流派协作说明</summary>'+roleDescription31()+'</details>'+riftFormControls22(r,team,busy)+riftPresetControls34(r,busy)+riftRouteControls34(r,z,busy)+riftGuestControls34(r,busy);
  $('riftLimits14').textContent='滚动100年：本区域已进入 '+riftUses14(r,r.zone)+' / 3 次'+(riftEntryWait14(r,r.zone)?' · '+riftEntryWait14(r,r.zone)+' 年后恢复名额':' · 同一修士只能进本区域1次')+'。抵达首领才消耗名额，战败和撤退也计次。';
  $('riftPuppets14').innerHTML=ensurePuppets14().filter(p=>p.job==='guard'&&puppetRealm14(p)>=z.baseLv).map(p=>'<button '+(busy||!p.dur14?'disabled ':'')+'class="'+(r.puppets.includes(p.uid14)?'on':'')+'" onclick="riftTogglePuppet14('+p.uid14+')">'+(r.puppets.includes(p.uid14)?'✓ ':'＋ ')+p.name+'<small>'+realm[puppetRealm14(p)]+' · 耐久 '+Math.round(p.dur14)+'%</small></button>').join('')||'<p>暂无合阶护山傀儡；机关阁可铸造或将采矿傀儡撤回。</p>';
  $('riftInfo14').innerHTML=['裂界石','空痕砂','妖王髓'].map((n,i)=>'<article><b>'+n+'</b><br>'+G.pieces[i]+' 枚 · 合盘需 '+counts14[i]+'</article>').join('')+'<article><b>太虚晶</b><br>'+(G.voidCrystal14||0)+' 枚</article>';
- $('riftCaption14').textContent=b?'第 '+b.round+' / 16 回合 · '+z.enemy+' · '+Math.ceil(Math.max(0,b.mob)/b.enemyMax*100)+'% 气血':riftWalk14?.attack?'队伍正在靠近妖兽 · 抵达后自动交战':riftResult14?(riftResult14.won?'胜利 · 战利品已入库，请看下方战报':'已撤回 · 重伤弟子须回宗闭关，请看下方战报'):'后期极限首领 · 建议同境六人 · '+(st?'难度：'+st.tag+' · 至少 '+(Number.isFinite(st.rounds)?st.rounds:'不可')+' 回合':'选择同境界修士')+' · 点击地图移动';
+ $('riftCaption14').textContent=b?'第 '+b.round+' / 16 回合 · '+riftPhaseTitle34(z,b.phase34||riftPhase34(b))+' · '+z.enemy+' · '+Math.ceil(Math.max(0,b.mob)/b.enemyMax*100)+'% 气血':riftWalk14?.attack?'队伍正在靠近妖兽 · 抵达后自动交战':riftResult14?(riftResult14.won?'胜利 · 战利品已入库，请看下方战报':'已撤回 · 重伤弟子须回宗闭关，请看下方战报'):'后期极限首领 · 建议同境六人 · '+(st?'难度：'+st.tag+' · 至少 '+(Number.isFinite(st.rounds)?st.rounds:'不可')+' 回合':'选择同境界修士')+' · 点击地图移动';
  $('riftMeta14').textContent='出战 '+(b?b.ids.length:team.length)+'/6 · 灵草 '+(G.herb||0)+' · 时间暂停 · '+(b?'交战中':r.readyAt[r.zone]>G.time?'回宗刷新 '+Math.ceil(r.readyAt[r.zone]-G.time)+' 秒':'区域可探索');
  $('riftDrops14').innerHTML='<b>本区掉落 · 百年限次，材料库存不封顶</b><br>必得：灵草 '+loot.herb+' · 玄铁 '+loot.ore+' · 妖核 '+loot.core+' · 灵髓 '+loot.jade+' · 淬砂 '+loot.quench+' · 典籍 '+loot.scroll+' · 参悟 '+loot.insight+'<br>'+pieces14[z.drop]+' ×'+loot.keyQty+' 必得，额外一份 '+z.rate+'%（首通/3胜保底）<br>普通法器必得极品以上：灵宝 '+loot.gear4.toFixed(1)+'% · 仙器 '+loot.gear5.toFixed(1)+'% · 神器 '+loot.gear6.toFixed(1)+'%<br>万宝录：通天灵宝 '+loot.unique+'% · 玄天至宝 '+loot.supreme.toFixed(1)+'%（不重复） · 异虫 '+loot.bugs+'%（3胜保底）'+(loot.void?' · 太虚晶 '+loot.void.toFixed(2)+'%':'')+'<br>额外奇遇 '+loot.event+'% · 遗府、仙草、功法、虫卵等';
  $('riftFight14').disabled=busy||riftEntryWait14(r,r.zone)>0;$('riftBest14').disabled=busy;$('riftHeal14').disabled=busy;$('riftSpeed14').textContent='战斗 '+riftSpeed14+'×';
@@ -110,23 +110,24 @@ function riftDrawEnemy14(q,zone,x,y,hp,max,hurt,attack,t){
 function drawRiftMap14(){
  let el=$('riftMapArt');if(!el)return;let q=el.getContext('2d'),r=riftState14(),z=riftZones14[r.zone],b=r.battle,t=riftSceneClock14,phase=Math.min(1,riftVisual14),pulse=Math.sin(Math.PI*phase);
  q.setTransform(1,0,0,1,0,0);q.imageSmoothingEnabled=false;riftGround14(q,r.zone,t);
- let pos=b?{x:395,y:410}:riftPos14,ids=b?b.ids:riftResult14?riftResult14.ids:r.team,party=ids.map(i=>G.people[i]).filter(Boolean),mobMax=b?b.enemyMax:riftEnemyStats14([],r.zone).enemyHp,cleared=!b&&r.readyAt[r.zone]>G.time,enemyHP=b?b.mob:cleared?0:mobMax;
+ let pos=b?{x:395,y:410}:riftPos14,ids=b?b.ids:riftResult14?riftResult14.ids:r.team.concat(riftGuestParty34(r).map(riftGuestKey34)),party=ids.map(riftMember34).filter(Boolean),mobMax=b?b.enemyMax:riftEnemyStats14([],r.zone).enemyHp,cleared=!b&&r.readyAt[r.zone]>G.time,enemyHP=b?b.mob:cleared?0:mobMax;
  let ex=riftBossPos14.x,ey=riftBossPos14.y;
  if(riftWalk14){q.strokeStyle='#fff0bfba';q.lineWidth=4;q.setLineDash([8,12]);q.beginPath();q.moveTo(pos.x,pos.y);q.lineTo(riftWalk14.x,riftWalk14.y);q.stroke();q.setLineDash([]);riftAura14(q,riftWalk14.x,riftWalk14.y,'#ffd988',t,34)}
  if(b&&(b.last?.target>=0||b.last?.puppetTarget>=0)&&phase>.45&&phase<1){ex-=Math.sin(Math.PI*(phase-.45)/.55)*58;ey+=12}
  riftDrawEnemy14(q,r.zone,ex,ey,enemyHP,mobMax,!!b?.last&&phase<.55,!!b?.last&&phase>.45&&phase<1,t);
+ if(b&&enemyHP>0){let skill=b.last?.phase34,ph=b.phase34||riftPhase34(b),col=ph===3?'#ff997a':ph===2?'#b8bafa':'#9fe9db';riftTag14(q,['','第一阶段','第二阶段','第三阶段'][ph]+' · '+riftPhaseTitle34(z,ph),450,84,col,24);if(ph>1){riftAura14(q,ex,ey,col,t,ph===3?94:78);if(skill?.counter)riftTag14(q,'神通克制',ex,ey+55,'#aff5c5',18)}}
  let previous=c;c=q;
  try{for(let [j,h] of party.entries()){
-   let row=Math.floor(j/3),col=j%3,x=pos.x+(col-(Math.min(3,party.length)-1)/2)*102+(row?18:0),y=pos.y+row*91+Math.sin(j*2+t*3)*2,max=b?b.max[j]:riftResult14?riftResult14.max[j]:hpmax(h),hp=b?b.hp[j]:riftResult14?riftResult14.hp[j]:h.hp;
+   let row=Math.floor(j/3),col=j%3,x=pos.x+(col-(Math.min(3,party.length)-1)/2)*102+(row?18:0),y=pos.y+row*91+Math.sin(j*2+t*3)*2,max=b?b.max[j]:riftResult14?riftResult14.max[j]:riftMemberMax34(h),hp=b?b.hp[j]:riftResult14?riftResult14.hp[j]:riftMemberHP34(h);
    x=Math.max(67,Math.min(824,x));y=Math.min(554,y);
    let striking=!!b?.last&&b.last.hits[j]>0&&phase<.62,hit=!!b?.last&&b.last.target===j&&phase>=.45&&phase<1,magic=school(h)!==1&&school(h)!==0&&school(h)!==3;
    let anim=hp<=0?0:hit?4:striking?(magic?3:2):riftWalk14?1:0,at=striking?Math.min(1,phase/.62):hit?(phase-.45)/.55:(t*2+j*.12)%1;
    if(striking&&!magic){let p=Math.sin(Math.PI*at),tx=ex-99-col*67-row*58,ty=ey+24+(col-1)*56+row*58;x+=(tx-x)*p;y+=(ty-y)*p}
    if(hit){x-=25*pulse;y+=8*pulse}
-   if(hp<=0){q.save();q.globalAlpha=.28;doll(h.i,x,y,1,0,0,3.3);q.restore();riftTag14(q,'重伤',x,y-31,'#ffb39c',18);continue}
+   if(hp<=0){q.save();q.globalAlpha=.28;if(h.i==null)riftGuestDraw34(q,h,x,y,0,0,true);else doll(h.i,x,y,1,0,0,3.3);q.restore();riftTag14(q,'重伤',x,y-31,'#ffb39c',18);continue}
    if(h.lv>=1)riftAura14(q,x,y,colors[root(h)],t,36);
-   doll(h.i,x,y,1,anim,at,3.3);
-   riftTag14(q,names(h.i),x,y-106,'#fff0bd',20);riftBar14(q,x,y-93,92,hp/max,'#6af2ab');
+   if(h.i==null)riftGuestDraw34(q,h,x,y,anim,at);else doll(h.i,x,y,1,anim,at,3.3);
+   riftTag14(q,riftMemberName34(h),x,y-106,'#fff0bd',20);riftBar14(q,x,y-93,92,hp/max,'#6af2ab');
    if(striking){let col=colors[root(h)]||z.color;q.save();q.globalAlpha=.84*Math.sin(Math.PI*at);q.strokeStyle=col;q.lineWidth=6;
       if(magic){q.beginPath();q.moveTo(x+16,y-40);q.quadraticCurveTo((x+ex)/2,Math.min(y,ey)-120,ex-12,ey-42);q.stroke();pattern14(q,codex13[slot14(h,2)],ex,ey-36,at,49)}
       else{q.beginPath();q.arc(x+28,y-40,49,-1.6+at,.9+at);q.stroke()}
@@ -149,24 +150,24 @@ function riftChallenge14(){
  if(r.readyAt[r.zone]>G.time)return note('妖兽尚未刷新，请回宗门推进游戏时间');
  if(riftEntryWait14(r,r.zone))return note('本副本百年3次已用完，余 '+riftEntryWait14(r,r.zone)+' 年');
  if(!team.length)return note(riftZoneParty14(r).length?'先选择至少一名可出战修士':'至少需同境界后期或中期天骄，且百年内未在本副本出战');if(team.length!==r.team.length){r.team=team.map(h=>h.i);renderRiftMap14()}
- if(!team.some(h=>h.lv>=z.baseLv))return note('至少需一名同境界修士坐镇，低阶弟子不可越大境界挑战');
+ if(!team.some(h=>h.lv>=z.baseLv))return note('至少需一名同境界修士坐镇，低阶弟子不可越大境界挑战');if(!riftRouteReady34(r,z))return note('阵眼岔路所需材料不足');
  riftResult14=null;riftGo14(395,410,true);
 }
 function startRiftBattle14(){
- let r=riftState14(),z=riftZones14[r.zone],team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone));if(!team.length||r.readyAt[r.zone]>G.time||riftEntryWait14(r,r.zone))return renderRiftMap14();
- let puppets=riftPuppets14(r,z),st=riftEnemyStats14(team,r.zone,puppets);riftRecordEntry14(r,r.zone,team.map(h=>h.i));r.readyAt[r.zone]=G.time+riftCooldown14[r.zone];
- r.battle={zone:r.zone,entryYear14:G.year,puppets:puppets.map(p=>riftPuppetStats14(p,z)),ids:team.map(h=>h.i),hp:team.map(h=>Math.max(1,h.hp)),max:team.map(h=>hpmax(h)),attack:team.map(h=>riftAttackPower14(h,z)),levels:team.map(h=>h.lv),enemyLv:z.baseLv,mit:team.map(h=>Math.min(.5,Math.min(.35,Math.max(0,guardOf(h))*.006)+riftRelic21(h,z).mit)),mob:st.enemyHp,enemyMax:st.enemyHp,enemyAtk:st.enemyAtk,round:0,tag:st.tag,finished:false,tools15:team.map(h=>({...stats15(h),gear:h.gear,last15:null})),guards15:team.map(()=>0),expose15:0};
+ let r=riftState14(),z=riftZones14[r.zone],team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone));if(r.battle||!team.length||r.readyAt[r.zone]>G.time||riftEntryWait14(r,r.zone))return renderRiftMap14();
+ let guests=riftGuestParty34(r);team=team.concat(guests);let route=riftRouteCharge34(r,z);if(route==null){note('阵眼岔路所需材料不足');return renderRiftMap14()}let puppets=riftPuppets14(r,z),st=riftEnemyStats14(team,r.zone,puppets);riftRecordEntry14(r,r.zone,team.map(riftMemberKey34));r.readyAt[r.zone]=G.time+riftCooldown14[r.zone];
+ r.battle={zone:r.zone,route34:route,phase34:1,entryYear14:G.year,puppets:puppets.map(p=>riftPuppetStats14(p,z)),ids:team.map(riftMemberKey34),guestRefs34:guests.map(n=>({id:n.id,gen:n.gen})),hp:team.map(riftMemberHP34),max:team.map(riftMemberMax34),attack:team.map(h=>riftAttackPower14(h,z)),levels:team.map(h=>h.lv),enemyLv:z.baseLv,mit:team.map(h=>Math.min(.5,Math.min(.35,Math.max(0,h.i==null?sectBuff13(h,3):guardOf(h))*.006)+riftRelic21(h,z).mit)),mob:st.enemyHp,enemyMax:st.enemyHp,enemyAtk:st.enemyAtk,round:0,tag:st.tag,finished:false,tools15:team.map(riftMemberTool34),guards15:team.map(()=>0),expose15:0};
  deployRiftForms22(r,team);riftRoundClock14=0;riftVisual14=1;save(true);renderRiftMap14();
 }
 function advanceRiftRound14(){
  let r=riftState14(),b=r.battle;if(!b||b.finished)return;
- b.round++;let z=riftZones14[b.zone];b.tools15??=b.ids.map(i=>({...stats15(G.people[i]),gear:G.people[i].gear,last15:null}));b.guards15??=b.ids.map(()=>0);
+ b.round++;let z=riftZones14[b.zone],phase34=riftPhase34(b),activeSchools34=[];b.phase34=phase34;b.tools15??=b.ids.map(i=>riftMemberTool34(riftMember34(i)));b.guards15??=b.ids.map(()=>0);
  riftFormPulse22(b,z);let exposure=b.expose15||0;b.expose15=0;b.lastTools15=[];b.lastRoles31=[];b.toolDrain15=0;b.pillUsed21??={};
  let hits=b.hp.map((hp,j)=>{
-  let h=G.people[b.ids[j]],u=b.tools15[j];if(hp<=0||!h||!riftCanStrike14(h,z))return 0;
+  let h=riftMember34(b.ids[j]),u=b.tools15[j];if(hp<=0||!h||!riftCanStrike14(h,z))return 0;
   if(h.lv>z.baseLv)return b.attack[j]; // higher realm is already handled by the fixed baseline.
   // Resource pills may be used by a living eligible same-realm participant, once per expedition.
-  if(G.opts.food&&!b.pillUsed21[j]&&hp>1){
+  if(h.i!=null&&G.opts.food&&!b.pillUsed21[j]&&hp>1){
    let k=u.mp<maxi15(h)*.24&&G.pills[4]>0&&pillCooldownLeft21(h,4)<=0?4:u.sp<mind15(h)*.32&&G.pills[5]>0&&h.lv>=1&&pillCooldownLeft21(h,5)<=0?5:-1;
    if(k>=0){let potency=consumePill22(k);countPill21(k);(h.pillCD21??={})[k]=G.time+pillRecipes21[k].cd;b.pillUsed21[j]=k;b.lastTools15.push(pills[k]);if(k===4){u.mp=Math.min(u.maxMp,u.mp+Math.ceil(u.maxMp*.48*potency));b.hp[j]=Math.min(b.max[j],hp+Math.ceil(b.max[j]*.08*potency))}else{u.sp=Math.min(u.maxSp,u.sp+Math.ceil(u.maxSp*.52*potency));u.mp=Math.min(u.maxMp,u.mp+Math.ceil(u.maxMp*.12*potency))}}
   }
@@ -176,11 +177,11 @@ function advanceRiftRound14(){
   if(act.traits){let t=act.traits;b.lastTools15.push(act.name);if(t.heal)b.hp[j]=Math.min(b.max[j],b.hp[j]+Math.round(b.max[j]*t.heal*.6));if(t.guard||t.stun)b.guards15[j]=Math.max(b.guards15[j]||0,t.guard||0,Math.min(.28,(t.stun||0)*.18));if(t.drain)b.toolDrain15=Math.max(b.toolDrain15||0,t.drain);if(t.expose)b.expose15=Math.max(b.expose15,t.expose*.6);if(t.burn){u.burn=2;u.burnPower15=t.burn;}}
   // Boss fights have their own fixed six-person balance curve. Active treasure hits
   // improve that baseline but only by a bounded proportion; no passive equipment bonus.
-  let role=riftRole31(b,j,h,u,act,z);let boost=act.k>=0?Math.max(0,(act.power-1)*.55):0,burn=priorBurn;
+  if(act.k===11)activeSchools34.push(school(h));let role=riftRole31(b,j,h,u,act,z);let boost=act.k>=0?Math.max(0,(act.power-1)*.55):0,burn=priorBurn;
   return Math.round((b.attack[j]*(1+Math.min(.75,boost+burn+exposure+role.attack+(spell.mult-1)*.36+riftFormBonus22(b,j).atk))+spell.extra*unit13(h.lv)*.35));
- }),puppetHits=(b.puppets||[]).map(p=>p.hp>0?p.atk:0);b.mob=Math.max(0,b.mob-hits.concat(puppetHits).reduce((a,x)=>a+x,0));let target=-1,puppetTarget=-1,retaliation=0;
- if(b.mob>0){let pi=(b.puppets||[]).findIndex(p=>p.hp>0&&p.lv===b.enemyLv);if(pi>=0){let p=b.puppets[pi];puppetTarget=pi;retaliation=Math.max(2,Math.round(b.enemyAtk*.88*(1-(b.toolDrain15||0)*.35)));p.hp=Math.max(0,p.hp-retaliation)}else{let pick=b.hp.map((v,j)=>({v,j})).filter(a=>a.v>0&&(!b.levels||b.levels[a.j]===b.enemyLv)).sort((a,z)=>a.v/b.max[a.j]-z.v/b.max[z.j])[0];if(pick){target=pick.j;retaliation=Math.max(2,Math.round(b.enemyAtk*(1-(b.toolDrain15||0)*.35)*(1-b.mit[target])*(1-Math.min(.60,(b.guards15[target]||0)*.6+riftFormBonus22(b,target).def))));b.guards15[target]=0;b.hp[target]=Math.max(0,b.hp[target]-retaliation);if(b.hp[target]<=1)b.hp[target]=0}}}
- b.last={hits,puppetHits,target,puppetTarget,retaliation};b.finished=b.mob<=0||!b.hp.some(v=>v>0)||b.round>=riftRoundLimit14;riftVisual14=0;save(true);renderRiftMap14();
+ }),phaseFx=riftPhaseEffects34(b,z,phase34,activeSchools34);for(let j=0;j<hits.length;j++)if(b.levels[j]===b.enemyLv)hits[j]=Math.round(hits[j]*phaseFx.damage);let puppetHits=(b.puppets||[]).map(p=>p.hp>0?p.atk:0);b.mob=Math.max(0,b.mob-hits.concat(puppetHits).reduce((a,x)=>a+x,0));let target=-1,puppetTarget=-1,retaliation=0;
+ if(b.mob>0){let pi=(b.puppets||[]).findIndex(p=>p.hp>0&&p.lv===b.enemyLv);if(pi>=0){let p=b.puppets[pi];puppetTarget=pi;retaliation=Math.max(2,Math.round(b.enemyAtk*.88*phaseFx.retaliation*(1-(b.toolDrain15||0)*.35)));p.hp=Math.max(0,p.hp-retaliation)}else{let pick=b.hp.map((v,j)=>({v,j})).filter(a=>a.v>0&&(!b.levels||b.levels[a.j]===b.enemyLv)).sort((a,z)=>a.v/b.max[a.j]-z.v/b.max[z.j])[0];if(pick){target=pick.j;retaliation=Math.max(2,Math.round(b.enemyAtk*phaseFx.retaliation*(1-(b.toolDrain15||0)*.35)*(1-b.mit[target])*(1-Math.min(.60,(b.guards15[target]||0)*.6+riftFormBonus22(b,target).def))));b.guards15[target]=0;b.hp[target]=Math.max(0,b.hp[target]-retaliation);if(b.hp[target]<=1)b.hp[target]=0}}}
+ b.last={hits,puppetHits,target,puppetTarget,retaliation,phase34:phaseFx};b.finished=b.mob<=0||!b.hp.some(v=>v>0)||b.round>=riftRoundLimit14;riftVisual14=0;save(true);renderRiftMap14();
 }
 function stepRift14(dt){
  if(!riftActive14)return;riftSceneClock14+=dt;
@@ -193,21 +194,21 @@ function stepRift14(dt){
 }
 function restoreRiftBattle14(){
  let r=riftState14(),b=r.battle;if(!b){if(r.lootPending14&&r.lastLoot14){openRiftMap14()}return}
- if(!Array.isArray(b.ids)||!b.ids.length||b.ids.some(i=>!G.people[i]||G.people[i].fallen)||!Array.isArray(b.hp)){delete r.battle;save(true);return}
+ if(!Array.isArray(b.ids)||!b.ids.length||b.ids.length>6||new Set(b.ids).size!==b.ids.length||!b.ids.some(i=>i>=0)||b.ids.some(i=>!riftMember34(i)||riftMember34(i).fallen||i<0&&!b.guestRefs34?.some(a=>a.id===-1-i&&a.gen===riftMember34(i).gen))||!Array.isArray(b.hp)||b.hp.length!==b.ids.length){delete r.battle;save(true);return}
  if(b.entryYear14==null){riftRecordEntry14(r,b.zone,b.ids);b.entryYear14=G.year;save(true)}
  riftResetView14();riftPos14={x:395,y:410};r.zone=b.zone;riftVisual14=0;riftActive14=true;document.body.classList.add('rift-open');$('riftWorld').hidden=false;renderRiftMap14();
 }
 function settleRiftBattle14(retreat=false){
- let r=riftState14(),b=r.battle;if(!b)return;let z=riftZones14[b.zone],team=b.ids.map(i=>G.people[i]),hp=b.hp,round=b.round,won=b.mob<=0&&!retreat,st={tag:b.tag};r.zone=b.zone;
+ let r=riftState14(),b=r.battle;if(!b)return;let z=riftZones14[b.zone],team=b.ids.map(riftMember34),hp=b.hp,round=b.round,won=b.mob<=0&&!retreat,st={tag:b.tag};r.zone=b.zone;
  delete r.battle;riftRoundClock14=0;riftVisual14=1;
  for(let p of b.puppets||[]){let real=ensurePuppets14().find(v=>v.uid14===p.id);if(real){real.dur14=Math.min(real.dur14,Math.max(0,Math.ceil(100*p.hp/p.max)));if(!real.dur14)log('秘境 · '+real.name+' 损坏，须返回机关阁修复')}}
- team.forEach((h,j)=>{let u=b.tools15?.[j];if(u){h.mp=Math.min(maxi15(h),u.mp);h.sp=Math.min(mind15(h),u.sp);h.charm15=u.paper}h.hp=Math.max(1,Math.min(hpmax(h),hp[j]));if(hp[j]<=1){G.queue=G.queue.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.restUntil=G.time+6*(3+z.baseLv*2);h.riftRecovery14=true;h.mode='闭关疗伤';h.hp=1;G.focus=G.focus.filter(i=>i!==h.i);chapter(h,'秘境重伤，回峰闭关疗养 '+(3+z.baseLv*2)+' 年');}});
+ team.forEach((h,j)=>{if(h.i==null){riftGuestSettle34(h,b,j,z,won);return}let u=b.tools15?.[j];if(u){h.mp=Math.min(maxi15(h),u.mp);h.sp=Math.min(mind15(h),u.sp);h.charm15=u.paper}h.hp=Math.max(1,Math.min(hpmax(h),hp[j]));if(hp[j]<=1){G.queue=G.queue.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.restUntil=G.time+6*(3+z.baseLv*2);h.riftRecovery14=true;h.mode='闭关疗伤';h.hp=1;G.focus=G.focus.filter(i=>i!==h.i);chapter(h,'秘境重伤，回峰闭关疗养 '+(3+z.baseLv*2)+' 年');}});
  if(!won){let msg=(retreat?'主动撤离':'遭遇 '+z.enemy+'（'+st.tag+'）未胜')+' · 鏖战 '+round+' 回合 · 已结算伤势，材料保留。';r.log.push(msg);r.log=r.log.slice(-12);riftResult14={won:false,msg,ids:b.ids.slice(),hp:hp.slice(),max:b.max.slice()};save(true);renderRiftMap14();note('已撤离，重伤弟子须回宗闭关疗伤');return}
  let firstClear=!(r.wins[r.zone]>0);
  r.wins[r.zone]=(r.wins[r.zone]||0)+1;
- let loot=riftLootTable14(z.baseLv),reward=riftRewards14(r,z,loot,firstClear);
+ let loot=riftLootTable14(z.baseLv),reward=riftRewards14(r,z,loot,firstClear);riftRouteReward34(b,z,reward);riftShareGuestLoot34(team,z,reward);
  let watch=[['herb','灵草'],['ore','玄铁'],['core','妖核'],['jade','灵髓'],['quench','淬砂'],['scroll','典籍'],['insight','参悟']],old=watch.map(([k])=>G[k]||0),oldShard=G.over.shard||0;
- team.forEach((h,j)=>{if(hp[j]>1){gain(h,loot.xp);civil12(h,6);civil12(h,7)}});
+ team.forEach((h,j)=>{if(h.i!=null&&hp[j]>1){gain(h,loot.xp);civil12(h,6);civil12(h,7)}});
  for(let [i,[k,name]] of watch.entries()){let diff=(G[k]||0)-old[i];if(diff>0)reward.push({name:'本命共鸣 · '+name,qty:diff,kind:'mat',q:3,text:'本命共鸣 '+name+' ×'+diff});else if(diff<0)reward.push({name:'本命转化/修炼 · '+name+' −'+(-diff),qty:0,kind:'mat',q:0,text:name+' −'+(-diff)})}
  let shardDiff=(G.over.shard||0)-oldShard;if(shardDiff>0)reward.push({name:'本命共鸣 · 仙晶',qty:shardDiff,kind:'key',q:3,text:'仙晶 ×'+shardDiff});
  let msg='击败 '+z.enemy+' · '+round+' 回合 · 修为 +'+loot.xp+'/未重伤修士 · '+reward.map(v=>v.text).join(' · ');
@@ -257,7 +258,7 @@ function riftRewards14(r,z,loot,firstClear){
 function riftEscape14(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function showRiftLoot14(data){
  if(!data)return;let z=riftZones14[data.zone],items=data.reward||[],rare=items.filter(v=>v.kind==='gear'||v.kind==='relic').sort((a,b)=>b.q-a.q),best=rare[0],q=best?.q||3,col=qcolor[q]||'#d394ff',page=$('riftLootPage14'),body=$('riftLootBody14');
- page.hidden=false;page.style.setProperty('--loot-color',col);page.classList.toggle('rare',q>=4);body.innerHTML='<div class="lootCrown"><div class="lootBurst">'+Array.from({length:18},(_,i)=>'<i style="--n:'+i+'"></i>').join('')+'</div><small>第 '+data.year+' 年 · '+riftEscape14(z.name)+'</small><h1>秘境大捷</h1><b>'+riftEscape14(z.enemy)+' 已伏诛</b><p>'+data.round+' 回合 · '+data.ids.length+' 名出战 · '+data.wounded+' 名需闭关疗伤</p>'+(best?'<div class="lootHero" style="--item-color:'+col+'">'+(best.kind==='gear'?gearPic(best.k,best.q):icon11(best.k,best.q))+'<strong>'+riftEscape14(best.text)+'</strong></div>':'')+'</div><h3>战利品已入库 · 无需再次领取</h3><div class="lootGrid">'+items.map(v=>{let c=qcolor[v.q]||'#badac5',label=v.kind==='gear'?quality[v.q]:v.kind==='relic'?(v.q===6?'玄天至宝':v.q===4?'通天灵宝':'古宝'):v.kind==='event'?'奇遇':v.kind==='bug'?'异虫':v.kind==='book'?'功法':v.kind==='key'?'空间珍材':'材料',im=v.kind==='gear'?gearPic(v.k,v.q):v.kind==='relic'?icon11(v.k,v.q):'<span class="lootRune">'+({event:'缘',bug:'虫',book:'卷',key:'界',mat:'藏'}[v.kind]||'宝')+'</span>';return '<article class="lootItem '+((v.kind==='gear'||v.kind==='relic')&&v.q>=4?'lootRare':'')+'" style="--item-color:'+c+'">'+im+'<small>'+label+'</small><b>'+riftEscape14(v.name)+'</b><strong>'+(v.qty>0?'×'+v.qty:'')+(v.stars?' · '+v.stars+'星':'')+'</strong>'+riftLootRating33(v,data.ids)+'</article>'}).join('')+'</div>';
+ page.hidden=false;page.style.setProperty('--loot-color',col);page.classList.toggle('rare',q>=4);body.innerHTML='<div class="lootCrown"><div class="lootBurst">'+Array.from({length:18},(_,i)=>'<i style="--n:'+i+'"></i>').join('')+'</div><small>第 '+data.year+' 年 · '+riftEscape14(z.name)+'</small><h1>秘境大捷</h1><b>'+riftEscape14(z.enemy)+' 已伏诛</b><p>'+data.round+' 回合 · '+data.ids.length+' 名出战 · '+data.wounded+' 名（含援手）需闭关疗伤</p>'+(best?'<div class="lootHero" style="--item-color:'+col+'">'+(best.kind==='gear'?gearPic(best.k,best.q):icon11(best.k,best.q))+'<strong>'+riftEscape14(best.text)+'</strong></div>':'')+'</div><h3>战利品已入库 · 无需再次领取</h3><div class="lootGrid">'+items.map(v=>{let c=qcolor[v.q]||'#badac5',label=v.kind==='gear'?quality[v.q]:v.kind==='relic'?(v.q===6?'玄天至宝':v.q===4?'通天灵宝':'古宝'):v.kind==='event'?'奇遇':v.kind==='bug'?'异虫':v.kind==='book'?'功法':v.kind==='key'?'空间珍材':'材料',im=v.kind==='gear'?gearPic(v.k,v.q):v.kind==='relic'?icon11(v.k,v.q):'<span class="lootRune">'+({event:'缘',bug:'虫',book:'卷',key:'界',mat:'藏'}[v.kind]||'宝')+'</span>';return '<article class="lootItem '+((v.kind==='gear'||v.kind==='relic')&&v.q>=4?'lootRare':'')+'" style="--item-color:'+c+'">'+im+'<small>'+label+'</small><b>'+riftEscape14(v.name)+'</b><strong>'+(v.qty>0?'×'+v.qty:'')+(v.stars?' · '+v.stars+'星':'')+'</strong>'+riftLootRating33(v,data.ids)+'</article>'}).join('')+'</div>';
 }
 function closeRiftLoot14(){let r=riftState14();r.lootPending14=false;$('riftLootPage14').hidden=true;save(true);renderRiftMap14()}
 function exitRiftLoot14(){closeRiftLoot14();resumeRift14()}

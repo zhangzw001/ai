@@ -84,7 +84,7 @@ function marketTick22(){
   let price=a.price+(a.bidder==null?0:Math.max(1,Math.ceil(a.price*.05)));
   if(price<=Math.floor(n.wallet[a.grade]*.25)&&price<=marketValue22(a,id)){marketOffer22(a,id,price);marketProxyTick22(a)}
  }}
- marketAuto24();m.lots=m.lots.filter(a=>a.status==='open'||a.end>=G.year-20);save();
+ marketAuto24();procureTick35();m.lots=m.lots.filter(a=>a.status==='open'||a.end>=G.year-20);save();
 }
 function marketValue22(a,id){
  let n=marketNpc22(id),d=a.data;
@@ -105,7 +105,7 @@ function marketBidReason22(a){
 function auction(){
  marketTick22();let m=market22();syncStoneWallet14();let rows=m.lots.filter(a=>a.status==='open'&&a.world===plane()).map(a=>card('<b>'+marketName22(a)+'</b>'+marketRating33(a)+para('卖家 '+(marketAccountLabel24(a.seller,a.sellerRef24))+' · 截止 '+a.end+' 年')+para(a.price+' '+stoneNames14[a.grade]+' · '+(a.bidder==null?'尚无人出价':a.bidder==='player'?'宗门最高出价':marketAccountLabel24(a.bidder,a.bidderRef24)))+(a.seller==='player'?(!a.bidder&&a.bidder==null?btn('撤回寄售','cancelMarket22('+a.id+')'):''):(a.bidder==='player'?para('你已领先，无需加价 · 已托管 '+a.price+' '+stoneNames14[a.grade]):marketBidReason22(a)?para(marketBidReason22(a)):btn('竞价 '+(marketNext22(a)),'marketBid22('+a.id+')',true))+(!marketBidReason22(a)?group([1.2,1.5,2].map(r=>{let cap=Math.max(marketNext22(a),Math.ceil(a.price*r));return btn('委托≤'+cap,'setMarketProxy22('+a.id+','+cap+')')}).join('')):'')+(a.proxy?para('委托上限 '+a.proxy.max+'，只托管实际出价；余额不足时停止')+btn('取消委托（已出价仍有效）','cancelMarketProxy22('+a.id+')'):''))+group(btn('查看竞价记录','marketHistory22('+a.id+')')))).join('');
  let next=(Math.floor(G.year/10)+1)*10;
- panel('万宝拍卖行 · 拍卖会',marketSessionCard24()+card(para('每10年开场，5年后截止。竞价托管实际品阶灵石；外宗真实矿产钱包参与。流拍退货，被超价退款。面板打开时游戏时间暂停，请返回宗门推进时间。')+para('当前 '+G.year+' 年 · 下次开场 '+next+' 年')+para(stoneSummary14())+group(btn('宗门寄售法器','marketSell22()')+btn('待领取 '+m.claims.length+' 件','marketClaimsMenu22()',m.claims.length>0)+btn('返回宗门 · 等待结算','closePanel()',true)))+(rows||card('<b>本界本场已结束 / 暂无库存拍品</b>'+para('下次开场 '+next+' 年；可继续寄售法器或返回宗门让时间推进。')))+card('<b>近期记录</b>'+m.history.filter(x=>x.kind!=='竞价托管').slice(0,10).map(x=>para(x.year+'年 · #'+x.id+' '+x.kind+' '+(x.name||''))).join('')));
+ panel('万宝拍卖行 · 拍卖会',marketSessionCard24()+card(para('每10年开场，5年后截止。竞价托管实际品阶灵石；外宗真实矿产钱包参与。流拍退货，被超价退款。面板打开时游戏时间暂停，请返回宗门推进时间。')+para('当前 '+G.year+' 年 · 下次开场 '+next+' 年')+para(stoneSummary14())+group(btn('稀材求购','procureMenu35()',true)+btn('宗门寄售法器','marketSell22()')+btn('待领取 '+m.claims.length+' 件','marketClaimsMenu22()',m.claims.length>0)+btn('返回宗门 · 等待结算','closePanel()',true)))+(rows||card('<b>本界本场已结束 / 暂无库存拍品</b>'+para('下次开场 '+next+' 年；可继续寄售法器或返回宗门让时间推进。')))+card('<b>近期记录</b>'+m.history.filter(x=>x.kind!=='竞价托管').slice(0,10).map(x=>para(x.year+'年 · #'+x.id+' '+x.kind+' '+(x.name||''))).join('')));
 }
 function marketHistory22(id){let a=market22().lots.find(a=>a.id===id);panel('竞价流水 · #'+id,card(a?marketName22(a):'历史拍品')+market22().history.filter(x=>x.id===id).map(x=>card(para(x.year+'年 · '+x.kind+' · '+(x.buyer!=null?marketAccountLabel24(x.buyer,x.actor):'')+' '+(x.qty||'')+' '+(stoneNames14[x.grade]||'')))).join('')+btn('返回拍卖','auction()'))}
 function marketBid22(id){let a=market22().lots.find(a=>a.id===id);if(!a||a.bidder==='player'||!marketOffer22(a,'player',marketNext22(a)))return note('不能竞价或指定品阶余额不足');save(true);auction()}

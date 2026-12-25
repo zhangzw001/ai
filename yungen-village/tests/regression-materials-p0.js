@@ -62,7 +62,12 @@ assert.match(script, /name:'幻影廊'.*drop:2,rate:18/, '图鉴中妖王髓掉�
 
 // 8. Verify no dead-end shard14(1) call
 assert.match(script, /shard14\(0\)/, '裂界石旧途径有调用点');
-assert.match(script, /shard14\(1\)/, '空痕砂旧途径有调用点');
+assert.match(script, /shard14\(1,p\)/, '空痕砂普通奇遇使用实际事件界域');
+// Verify the actual event path, not merely a textual token from an old version.
+const {make}=require('./helpers/player-harness');
+const g=make(2026);g.run("G.link14=false;G.worldEvents14={0:{next:G.year,active:{kind:1,world:0,zone:0,rank:0,start:G.year,until:G.year+10,peer:-1}}};G.pieces=[0,0,0];Math.random=()=>0;resolveRealmLuck34(0,1)");
+assert.equal(g.run('G.pieces[1]'),1,'人界普通奇遇真实发放空痕砂');
+g.run('resolveRealmLuck34(0,1)');assert.equal(g.run('G.pieces[1]'),1,'不能重复领取同一奇遇');
 assert.match(script, /shard14\(2\)/, '妖王髓旧途径有调用点');
 
 console.log(`PASS 全部材料合理性/可达性(${cat.length}项)、高阶灵石品阶突破(${jdLate}→${yyEarly}→${yyLate})、傀儡铸造与元婴异象检查`);

@@ -63,7 +63,7 @@ function fieldRoleMit31(h,f){return school(h)===1&&h.lv===f.enemyLv&&strikeOK(h,
 // rounds. Effects deliberately small to retain the six-person boss curve.
 function riftRole31(b,j,h,u,act,z){
  let out={attack:0};if(act.k!==11||!riftCanStrike14(h,z)||h.lv!==z.baseLv||b.round<(u.roleNext31||0))return out;
- u.roleNext31=b.round+3;let k=school(h),living=b.hp.map((v,i)=>({v,i})).filter(x=>x.v>0&&b.levels[x.i]<=h.lv),weak=living.slice().sort((a,c)=>a.v/b.max[a.i]-c.v/b.max[c.i])[0];b.lastRoles31??=[];b.lastRoles31.push(h.i);b.lastTools15?.push(schoolName[k]+'·'+roles31[k].name);let heal=(i,n)=>{if(b.hp[i]>1)b.hp[i]=Math.min(b.max[i],b.hp[i]+Math.round(unit13(b.levels[i])*n))};
+ u.roleNext31=b.round+3;let k=school(h),living=b.hp.map((v,i)=>({v,i})).filter(x=>x.v>0&&b.levels[x.i]<=h.lv),weak=living.slice().sort((a,c)=>a.v/b.max[a.i]-c.v/b.max[c.i])[0];b.lastRoles31??=[];b.lastRoles31.push(h.i==null?riftGuestKey34(h):h.i);b.lastTools15?.push(schoolName[k]+'·'+roles31[k].name);let heal=(i,n)=>{if(b.hp[i]>1)b.hp[i]=Math.min(b.max[i],b.hp[i]+Math.round(unit13(b.levels[i])*n))};
  if(k===0)out.attack=b.expose15>0?.045:.025;
  if(k===1)b.guards15[j]=Math.max(b.guards15[j]||0,.06);
  if(k===2)out.attack=.025;

@@ -20,5 +20,12 @@
   "09-combat-roles.js",
   "09-world-factions.js",
   "09-rating.js",
+  "09-music.js",
+  "09-decision.js",
+  "09-alliance.js",
+  "09-workshop-plan.js",
+  "09-cultivation-plan.js",
+  "09-rift-tactics.js",
+  "09-realm-life.js",
   "10-init.js"
 ]
