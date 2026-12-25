@@ -2064,7 +2064,7 @@ if(e.q<4)return para('灵宝、仙器、神器可淬炼。当前为'+quality[e.q
 let pins=e.pins||[],old=e.etch||[],all=e.try11,idx=e.pos11||0,data=all?.[idx]||old
 let points=etchSum(data),diff=points-etchSum(old),h=G.people[slotI],soul=slotK===10,change=all?etchRating33(h,e,data,soul):0
 return '<div class=forge11><div class=top11><span>◆ 神兵淬炼 '+data.length+'/5</span><span>灵韵 '+points+(all?'<em style="color:'+(diff>=0?'#9fe8af':'#ff997d')+'">'+(diff>=0?' ↑ +':' ↓ ')+diff+'</em>':'')+'</span></div>'+
-para('当前淬炼贡献 '+ratingDeltaTag33(currentEtchRating33(h,e,soul)))+(all?para('保存后 '+ratingDeltaTag33(change)+' · '+ratingNum33(combatRating33(h))+' → '+ratingNum33(combatRating33(h)+change)):para('随机淬炼完成后显示本组战力增减；未保存不生效。'))+Array.from({length:5},(_,j)=>{let a=data[j],pre=old[j];return '<div class="line11 '+(pins[j]?'pinned':'')+'">'+(a?'<span class="glint g'+a.tier+'">◆ '+rarity11[a.tier]+'</span><span><b class="g'+a.tier+'">'+stat11(a.k,a.v)+'</b>'+(all&&pre&&!pins[j]?'<small>原 '+stat11(pre.k,pre.v)+'</small>':'')+(all&&!pins[j]?'<small>单行 '+ratingDeltaTag33(etchRating33(h,e,Array.from({length:5},(_,k)=>k===j?a:old[k]).filter(Boolean),soul))+'</small>':'')+'</span><small>'+a.pct+'%</small>':'<small>◇ '+(j+1)+'</small><span>待淬炼</span><small>—</small>')+'<button '+(all||!a?'disabled':'')+' onclick="pin11('+j+')">'+(pins[j]?'解锁':'锁定')+'</button></div>'}).join('')+
+para('当前淬炼贡献 '+ratingDeltaTag33(currentEtchRating33(h,e,soul)))+(all?para('保存后 '+ratingDeltaTag33(change)+' · '+ratingNum33(combatRating33(h))+' → '+ratingNum33(combatRating33(h)+change))+ratingExactPreview33(h,change):para('随机淬炼完成后显示本组战力增减；未保存不生效。'))+Array.from({length:5},(_,j)=>{let a=data[j],pre=old[j];return '<div class="line11 '+(pins[j]?'pinned':'')+'">'+(a?'<span class="glint g'+a.tier+'">◆ '+rarity11[a.tier]+'</span><span><b class="g'+a.tier+'">'+stat11(a.k,a.v)+'</b>'+(all&&pre&&!pins[j]?'<small>原 '+stat11(pre.k,pre.v)+'</small>':'')+(all&&!pins[j]?'<small>单行 '+ratingDeltaTag33(etchRating33(h,e,Array.from({length:5},(_,k)=>k===j?a:old[k]).filter(Boolean),soul))+'</small>':'')+'</span><small>'+a.pct+'%</small>':'<small>◇ '+(j+1)+'</small><span>待淬炼</span><small>—</small>')+'<button '+(all||!a?'disabled':'')+' onclick="pin11('+j+')">'+(pins[j]?'解锁':'锁定')+'</button></div>'}).join('')+
 '<div class=stock11>淬砂 '+G.quench+'　妖核 '+G.core+'　灵髓 '+G.jade+'</div>'+(!all&&G.grade?'<div class=stock11>每次 '+etchCost(e)+' 砂 1 核　保存另需 1 灵髓</div>':'')+
 (e.lock?para('法器已锁定，解锁后可淬炼。'):G.grade<1?group(btn('晋升山门后开启 ›','hideItem();unlocks(1)',true)):all?group(btn('‹','page11(-1)')+btn((idx+1)+' / '+all.length+' · '+(change===Math.max(...all.map(v=>etchRating33(h,e,v,soul)))?'最高战力':'看最高战力'),'page11(0)')+btn('›','page11(1)'))+group(btn('放弃本批','tellDrop11()')+btn('保存本组 · '+ratingDeltaText33(change)+' · 1 灵髓','use11()',true)):group(btn('淬炼一次','fire11(1)',true)+btn('五连','fire11(5)')+btn(G.grade>=4?'十连':'仙宗 · 十连','fire11(10)')))+'</div>'+
 '<details><summary>淬炼规则 · 材料与概率</summary>'+para('每次 '+etchCost(e)+' 淬砂、1 妖核，同时刷新所有未锁行。每锁一行多花 1 砂，最多四锁。名门开启锁定，仙宗开启十连。保存一整组消耗 1 灵髓。巡山得砂，击败妖王必得灵髓。')+para('百分数为该行灵韵，五行相加为总灵韵，并非实际增伤。凡火 46% · 灵焰 30% · 紫霄 16% · 金曜 6.8% · 赤极 1.2%。')+para('锋纹 24% · 岩纹 23% · 炎纹 20% · 玄纹 16% · 星纹 10% · 月纹 7%。器纹按实际催动倍率、法力神识消耗、暴击与对应器型特效结算，不是旧版的常驻攻击、气血或攻速属性。具体数值见单次催动面板。')+'</details>'}
@@ -2268,7 +2268,7 @@ function recipeCost(k){let a=recipes13[k];return realm[a[5]]+'起 · '+a[2]+' �
 function relicStrip(h){birthGem(h);let s=h.sigil;return '<div class=gemline>'+btn(s.bound?'本命 · '+s.name+' '+s.dur+'%':h.bindPending13?'本命 · 已预约':'◇ 铸造 / 绑定本命','shrine('+h.i+')',!s.bound||s.loss>0)+btn('藏经阁','manual('+h.i+')')+'</div>'}
 function design13(i){
 let h=G.people[i];if(h.sigil.bound)return shrine(i)
-panel('亲手铸造 · '+names(i),para('玄铁 '+G.ore+'　妖核 '+G.core+'　灵髓 '+G.jade+' · 讨妖获得')+recipes13.map((a,k)=>k===3&&school(h)!==0?'':card('<b>'+recipeName(h,k)+'</b>'+para(a[1])+para(recipeCost(k))+(relicRatingDelta33(h,-1,k)!=null?para('铸成 '+ratingDeltaTag33(relicRatingDelta33(h,-1,k))):para('尚未解锁 · 战力 +0'))+group(btn('查看铸造','bindAsk13('+i+',-1,'+k+')',h.lv>=a[5])))).join(''))}
+panel('亲手铸造 · '+names(i),para('玄铁 '+G.ore+'　妖核 '+G.core+'　灵髓 '+G.jade+' · 讨妖获得')+recipes13.map((a,k)=>k===3&&school(h)!==0?'':card('<b>'+recipeName(h,k)+'</b>'+para(a[1])+para(recipeCost(k))+(relicRatingDelta33(h,-1,k)!=null?para('铸成 '+ratingDeltaTag33(relicRatingDelta33(h,-1,k))):para('尚未解锁 · 战力 +0点'))+group(btn('查看铸造','bindAsk13('+i+',-1,'+k+')',h.lv>=a[5])))).join(''))}
 // 物权、流派、阶位与任务状态分离：符合条件的契约可以预约归峰，不会因为恰好出征或闭关而永久失败。
 function bindEligibility13(h,id,k){
  if(!h||h.fallen)return '修士已坐化或陨落';
@@ -2928,7 +2928,7 @@ function baseTool15(h){return {insight15:(h.sense19||0)*.002+Math.min(.38,(h.bio
 function estimate15(h,e){return Math.round(hitPower13(h)*multiplier15(baseTool15(h),e))}
 function perf15(h,e){let a=hitPower13(h),b=multiplier15(baseTool15(h),e),t=itemTraits15(e),u=stats15(h),[mp,sp]=itemCosts15({...u,gear:{[e.k]:e}},e.k),pct=n=>(n*100).toFixed(1)+'%',extras=[];
  if(t.heal)extras.push('恢复气血 '+pct(t.heal));if(t.mpReturn)extras.push('返还法力 '+pct(t.mpReturn));if(t.spReturn)extras.push('返还神识 '+pct(t.spReturn));if(t.guard)extras.push('减伤 '+pct(t.guard)+' / '+t.guardTime.toFixed(2)+'秒');if(t.stun)extras.push('定身 '+t.stun.toFixed(2)+'秒（回合战折算为护身）');if(t.expose)extras.push('破甲增伤 '+pct(t.expose));if(t.drain)extras.push('拘魂削神识 '+pct(t.drain)+'（野外/秘境折算抑制妖兽攻击）');if(t.burn)extras.push('后两击额外威力 '+pct(t.burn));
- return gearPreview33(h,e)+'<div class=spec15><small>'+names(h.i)+' · '+stage(h)+'　'+(canWear(h,e)?'单次催动':'未解封 · 达'+realm[gearMinLv22(e)]+'后可催动')+'</small><strong>'+pretty13(Math.round(a*b))+'</strong> <small>未暴击基础威力</small>'+para('自身攻击 '+pretty13(a)+' × '+pct(b)+' · '+desc15[e.k])+para('法力 '+mp+' · 神识 '+sp+' · 暴击率 '+pct(t.crit)+' · 暴击威力 '+pct(t.critPower))+para(lineage15[e.set||0]||lineage15[0])+para(extras.join('　')||'专注爆发，无附加效果')+para('锋、炎纹提高催动威力；岩纹降低法力消耗；玄、月纹降低神识消耗；星纹提高暴击率。部分器型兼获对应附加效果；不提供常驻属性。境界压制优先，无法跨大境界伤害。')+'</div>'}
+ return gearPreview33(h,e,true)+'<div class=spec15><small>'+names(h.i)+' · '+stage(h)+'　'+(canWear(h,e)?'单次催动':'未解封 · 达'+realm[gearMinLv22(e)]+'后可催动')+'</small><strong>'+pretty13(Math.round(a*b))+'</strong> <small>未暴击基础威力</small>'+para('自身攻击 '+pretty13(a)+' × '+pct(b)+' · '+desc15[e.k])+para('法力 '+mp+' · 神识 '+sp+' · 暴击率 '+pct(t.crit)+' · 暴击威力 '+pct(t.critPower))+para(lineage15[e.set||0]||lineage15[0])+para(extras.join('　')||'专注爆发，无附加效果')+para('锋、炎纹提高催动威力；岩纹降低法力消耗；玄、月纹降低神识消耗；星纹提高暴击率。部分器型兼获对应附加效果；不提供常驻属性。境界压制优先，无法跨大境界伤害。')+'</div>'}
 function soulFactor15(h,a=catalog[h.ancient]){
 let e=h.sigil?.gem13
 return (a?relicBaseSoul26(a)*relicScale(a,h):[.42,.26,.3,.48][h.sigil?.craft]||.15)+gemPower(h)*.01+Math.min(.4,etchSum(e?.etch||[])*.0008)}
@@ -5796,24 +5796,35 @@ function ratingParts33(h,p=h){
  return {base:Math.round(base),tools:Math.round(tools),soul:Math.round(soul),total:Math.round(base+tools+soul)};
 }
 function combatRating33(h,p=h){return ratingParts33(h,p).total}
-function ratingNum33(n){return Math.round(n).toLocaleString('en-US')}
+// Display only: 1万=10^4, 1亿=10^8, 1兆=10^12. Truncate two decimals
+// without crossing the next unit at its boundary. All comparisons use raw integers.
+function ratingExact33(n){return Math.round(n).toLocaleString('en-US')}
+function ratingNum33(n){
+ let v=Math.round(n),a=Math.abs(v),sign=v<0?'−':'';
+ for(let [unit,label] of [[1e12,'兆'],[1e8,'亿'],[1e4,'万']]){
+  if(a>=unit){let whole=Math.floor(a/unit),frac=Math.floor((a%unit)/(unit/100));return sign+whole+(frac?'.'+String(frac).padStart(2,'0').replace(/0$/,''):'')+label}
+ }
+ return sign+ratingExact33(a)+'点';
+}
+function ratingExactSigned33(n){return (n>=0?'+':'−')+ratingExact33(Math.abs(n))+'点'}
+function ratingExactPreview33(h,d){let n=combatRating33(h);return '<details><summary>精确战力变化</summary>'+para(ratingExact33(n)+'点 → '+ratingExact33(n+d)+'点 · '+ratingExactSigned33(d))+'</details>'}
 function ratingSigned33(n){return (n>=0?'+':'−')+ratingNum33(Math.abs(n))}
 function ratingDeltaText33(n){return '战力 '+ratingSigned33(n)}
-function ratingDeltaTag33(n){return '<span style="color:'+(n>0?'#9fe8af':n<0?'#ff997d':'#b4c6be')+';overflow-wrap:anywhere">'+ratingDeltaText33(n)+'</span>'}
-function ratingLine33(h){return '<b style="color:#ffd58e;overflow-wrap:anywhere">战力 '+ratingNum33(combatRating33(h))+'</b>'}
-function ratingCard33(h){let r=ratingParts33(h);return card(ratingLine33(h)+para('基础属性（含认主） '+ratingNum33(r.base)+' · 储物法宝 '+ratingNum33(r.tools)+' · 共击 / 战斗特性 '+ratingNum33(r.soul))+ '<details><summary>战力说明</summary>'+para('满状态下的同境综合战斗评分：实际气血、攻击、法力、神识、同境减伤，及可催动法宝的预期伤害、消耗、暴击、辅助效果与本命共击。特殊触发按秘境等效估算。阵法、临时药力、当前伤势、战斗目标、消耗品等不计入固定评分；不等于单击伤害，也不改变任何境界压制或战斗结算。')+'</details>')}
+function ratingDeltaTag33(n){return '<span style="color:'+(n>0?'#9fe8af':n<0?'#ff997d':'#b4c6be')+';overflow-wrap:anywhere" title="'+ratingExactSigned33(n)+'">'+ratingDeltaText33(n)+'</span>'}
+function ratingLine33(h){return '<b style="color:#ffd58e;overflow-wrap:anywhere" title="'+ratingExact33(combatRating33(h))+'点">战力 '+ratingNum33(combatRating33(h))+'</b>'}
+function ratingCard33(h){let r=ratingParts33(h);return card(ratingLine33(h)+para('基础属性（含认主） '+ratingNum33(r.base)+' · 储物法宝 '+ratingNum33(r.tools)+' · 共击 / 战斗特性 '+ratingNum33(r.soul))+ '<details><summary>精确战力 / 战力说明</summary>'+para('总战力 '+ratingExact33(r.total)+'点 · 基础 '+ratingExact33(r.base)+'点 · 储物法宝 '+ratingExact33(r.tools)+'点 · 共击 / 战斗特性 '+ratingExact33(r.soul)+'点')+para('万 = 10,000点，亿 = 100,000,000点，兆 = 1,000,000,000,000点；缩写保留最多两位小数，实际计算使用精确值。')+para('满状态下的同境综合战斗评分：实际气血、攻击、法力、神识、同境减伤，及可催动法宝的预期伤害、消耗、暴击、辅助效果与本命共击。特殊触发按秘境等效估算。阵法、临时药力、当前伤势、战斗目标、消耗品等不计入固定评分；不等于单击伤害，也不改变任何境界压制或战斗结算。')+'</details>')}
 function gearRatingDelta33(h,e,k=e?.k){
  if(!h||h.fallen||!Number.isInteger(k)||k<0||k>=10||e&&!canWear(h,e))return 0;
  let gear=(h.gear||[]).slice();gear[k]=e||null;
  return combatRating33(h,{...h,gear})-combatRating33(h);
 }
 function gearContribution33(h,e){return e&&canWear(h,e)?combatRating33(h)-combatRating33(h,{...h,gear:(h.gear||[]).map((v,k)=>k===e.k?null:v)}):0}
-function gearPreview33(h,e){
+function gearPreview33(h,e,exact=false){
  if(!h||h.fallen)return '';
- if(!canWear(h,e))return para('战力 +0 · 未达'+realm[gearMinLv22(e)]+'，不能催动');
- if(h.gear?.[e.k]===e)return para('当前贡献 '+ratingDeltaTag33(gearContribution33(h,e))+(h.off15?.[e.k]?' · 已停用':''));
+ if(!canWear(h,e))return para('战力 +0点 · 未达'+realm[gearMinLv22(e)]+'，不能催动');
+ if(h.gear?.[e.k]===e)return para('当前贡献 '+ratingDeltaTag33(gearContribution33(h,e))+(h.off15?.[e.k]?' · 已停用':''))+(exact?'<details><summary>精确贡献</summary>'+para(ratingExactSigned33(gearContribution33(h,e)))+'</details>':'');
  let d=gearRatingDelta33(h,e);
- return para('替换后 '+ratingDeltaTag33(d)+' · '+ratingNum33(combatRating33(h))+' → '+ratingNum33(combatRating33(h)+d)+(h.off15?.[e.k]?' · 此器位停用，启用后才生效':''));
+ return para('替换后 '+ratingDeltaTag33(d)+' · '+ratingNum33(combatRating33(h))+' → '+ratingNum33(combatRating33(h)+d)+(h.off15?.[e.k]?' · 此器位停用，启用后才生效':''))+(exact?ratingExactPreview33(h,d):'');
 }
 function relicProjection33(h,id,k=-1){
  return {...h,ancient:id<0?undefined:id,sigil:{bound:true,craft:id<0?k:-1,heat:65,days:0,dur:100,loss:0}};
@@ -5833,7 +5844,7 @@ function relicPreview33(h,a){
  if(h.ancient===a.id&&h.sigil?.bound)return para('当前认主贡献 '+ratingDeltaTag33(relicContribution33(h)));
  if(h.sigil?.bound){if(sect12()<minSect[a.t])return para('已有本命 · 不可更换；宗门阶位尚未解锁');let bare={...h,ancient:undefined,sigil:{bound:false,craft:-1,dur:100,loss:0}},d=combatRating33(h,relicProjection33(h,a.id))-combatRating33(h,bare);return para('未结契参考 '+ratingDeltaTag33(d)+' · 已有本命，不可更换')}
  let d=relicRatingDelta33(h,a.id);
- return d==null?para('战力 +0 · 宗门阶位尚未解锁'):para('完成结契 '+ratingDeltaTag33(d)+' · '+ratingNum33(combatRating33(h))+' → '+ratingNum33(combatRating33(h)+d));
+ return d==null?para('战力 +0点 · 宗门阶位尚未解锁'):para('完成结契 '+ratingDeltaTag33(d)+' · '+ratingNum33(combatRating33(h))+' → '+ratingNum33(combatRating33(h)+d))+ratingExactPreview33(h,d);
 }
 // Use a real, eligible disciple as a labelled preview, never an invented
 // character or a fabricated fixed power value for an unowned item.
@@ -5848,7 +5859,7 @@ function gearShopPreview33(e,h=G.people[focusId]){
 }
 function marketRating33(a,h){
  if(a.type==='gear')return gearShopPreview33(a.data.item,h);
- if(a.type==='ancient')return h?relicPreview33(h,catalog[a.data.id])||para('流派不符 · 战力 +0'):relicShopPreview33(catalog[a.data.id]);
+ if(a.type==='ancient')return h?relicPreview33(h,catalog[a.data.id])||para('流派不符 · 战力 +0点'):relicShopPreview33(catalog[a.data.id]);
  return '';
 }
 function etchRating33(h,e,data,soul=false){
@@ -5874,7 +5885,7 @@ function riftLootRating33(v,ids){
  let e=G.bag.find(x=>x.id===v.id)||G.people.flatMap(h=>h.gear||[]).find(x=>x?.id===v.id);
  if(!e)return '<small>法器已不在可分配库存</small>';
  let h=(ids||[]).map(i=>G.people[i]).filter(u=>canWear(u,e)).sort((a,b)=>gearRatingDelta33(b,e)-gearRatingDelta33(a,e))[0]||G.people.find(u=>canWear(u,e));
- return h?'<small>'+names(h.i)+' · '+ratingDeltaTag33(h.gear?.[e.k]===e?gearContribution33(h,e):gearRatingDelta33(h,e))+'</small>':'<small>境界未达 · 战力 +0</small>';
+ return h?'<small>'+names(h.i)+' · '+ratingDeltaTag33(h.gear?.[e.k]===e?gearContribution33(h,e):gearRatingDelta33(h,e))+'</small>':'<small>境界未达 · 战力 +0点</small>';
 }
 // ==== 开局天赐灵宝（自动配给灵根品阶最高的角色，老存档亦仅补发一次） ====
 function grantStarterTreasure14(){
