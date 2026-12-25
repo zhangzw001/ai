@@ -13,7 +13,7 @@ g=make(42);r=g.run;r('profile(0)');let wallet=r('G.cash'),heroes=r('G.people.len
 // Six real at same realm. One low-stage or injured actor cannot enter. Actual victory,
 // hp/mp, once per century and no promotion or stone mint.
 g=make(42);r=g.run;prepareRiftParty(g,0);r(`G.people.forEach(h=>{h.mode='闲逛';h.gear=Array.from({length:10},(_,k)=>createItem(k,3));h.hp=hpmax(h);h.mp=maxi15(h);h.sp=mind15(h)});G.people[5].sub=0;allianceMenu34(0)`);
-assert.equal(r('alliancePool34(0,0,true).home.length'),5);r('allianceDraft34(0,true)');assert.equal(r('allianceDraftState34'),null);
+assert.equal(r('alliancePool34(0,0,true).home.length'),5);r('allianceDraft34(0,true)');assert.equal(r('allianceDraftState34.home.length'),5,'人数不足可挑战，但未达境界弟子仍排除');
 r('G.people[5].sub=2;allianceMenu34(0)');g.click('allianceDraft34(0,true)');assert.equal(r('allianceDraftState34.home.length'),6);let wins=r('G.wins'),cash=r('G.cash'),oldOre=r('G.ore'),oldMP=r('G.people.reduce((a,h)=>a+h.mp,0)');
 g.click('allianceFight34()');assert(r('allianceState34().history[0].won'));assert.equal(r('G.wins'),wins);assert.equal(r('G.cash'),cash);assert(r('G.ore')>oldOre);assert(r('G.people.reduce((a,h)=>a+h.mp,0)')<oldMP||r('G.people.some(h=>h.riftRecovery14)'));assert.equal(r('allianceRecord34(0,0).length'),1);assert.equal(r('alliancePool34(0,0,true).home.length'),0);
 let after=r('G.ore');r('allianceFight34()');assert.equal(r('G.ore'),after);r('save(true)');re=make(42,Object.fromEntries(g.store));assert.equal(re.run('allianceRecord34(0,0).length'),1);

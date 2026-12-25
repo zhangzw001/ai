@@ -3,15 +3,15 @@
 function squadPlans34(){G.squadPlans34??={patrol:{},rift:{}};G.squadPlans34.patrol??={};G.squadPlans34.rift??={};return G.squadPlans34}
 function squadRefs34(k,p){let a=squadPlans34()[k];return Array.isArray(a[p])?a[p]:[]}
 function squadMember34(ref){let h=G.people[ref?.i];return h&&!h.fallen&&lifeGen14(h)===ref.gen?h:null}
-function patrolElite34(p,pool){let list=squadRefs34('patrol',p).map(squadMember34);if(list.length!==3||list.some(h=>!h||(h.world||0)!==p||!pool.includes(h)||h.lv!==list[0]?.lv))return [];return list}
+function patrolElite34(p,pool){let list=squadRefs34('patrol',p).map(squadMember34);if(list.length<1||list.length>3||list.some(h=>!h||(h.world||0)!==p||!pool.includes(h)||h.lv!==list[0]?.lv))return [];return list}
 function squadPlanMenu34(k='patrol',p=plane()){
  if(!['patrol','rift'].includes(k))return;
  p=k==='patrol'?Math.max(0,Math.min(2,p|0)):Math.max(0,Math.min(riftZones14.length-1,p|0));
  let a=squadRefs34(k,p),max=k==='patrol'?3:6,z=k==='rift'?riftZones14[p]:null,title=z?realm[z.baseLv]+' · '+z.name:planes[p]+' · 常驻精英队';
- panel('精英小队培养 · '+title,group(btn('常驻三人巡猎','squadPlanMenu34(&quot;patrol&quot;,'+plane()+')',k==='patrol')+btn('六人秘境预设','squadPlanMenu34(&quot;rift&quot;,'+riftState14().zone+')',k==='rift'))+
+ panel('精英小队培养 · '+title,group(btn('常驻1–3人巡猎','squadPlanMenu34(&quot;patrol&quot;,'+plane()+')',k==='patrol')+btn('六人秘境预设','squadPlanMenu34(&quot;rift&quot;,'+riftState14().zone+')',k==='rift'))+
  group((z?riftZones14.map((v,i)=>({name:realm[v.baseLv],i})).sort((a,b)=>riftZones14[a.i].baseLv-riftZones14[b.i].baseLv):planes.map((name,i)=>({name,i}))).map(v=>btn(v.name,'squadPlanMenu34(&quot;'+k+'&quot;,'+v.i+')',p===v.i)).join(''))+
- card('<b>'+title+' '+a.filter(squadMember34).length+'/'+max+'</b>'+para(z?'预设可纳入尚未达到目标境界的弟子，待其修成、健康空闲后方可在秘境地图一键编入。高境回低阶可碾压；队伍预设不跳过百年限次。':'选满三人后在本界合法、集齐且无手动指挥或晋升指定任务冲突时优先组队。忙碌、失联或境界不符时其他人照常出征。')+
- a.map(r=>{let h=squadMember34(r);return para(h?names(h.i)+' · '+stage(h)+' · '+h.mode:'已离世或换代 · 请重新选择')}).join('')+btn('清空此预设','squadClear34(&quot;'+k+'&quot;,'+p+')'))+
+ card('<b>'+title+' '+a.filter(squadMember34).length+'/'+max+'</b>'+para(z?'预设可纳入尚未达到目标境界的弟子，待其修成、健康空闲后方可在秘境地图一键编入。高境回低阶可碾压；队伍预设不跳过百年限次。':'选1–3人皆可组成常驻队，本界合法且集齐时优先。忙碌、失联或境界不符时其他修士照常出征。')+
+ (z?'':patrolSizeUI36(p))+a.map(r=>{let h=squadMember34(r);return para(h?names(h.i)+' · '+stage(h)+' · '+h.mode:'已离世或换代 · 请重新选择')}).join('')+btn('清空此预设','squadClear34(&quot;'+k+'&quot;,'+p+')'))+
  G.people.filter(h=>!h.fallen&&(z||(h.world||0)===p)).map(h=>{let selected=a.some(r=>r.i===h.i&&r.gen===lifeGen14(h));return card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para(planes[h.world||0]+' · '+schoolName[school(h)]+'／'+role31(h).name+' · '+(z?riftZoneEligible14(h,p)?'满足出战条件':riftCanStrike14(h,z)?'等待空闲/次数':'目标尚未达成':h.mode))+btn(selected?'移出':'列入培养','squadToggle34(&quot;'+k+'&quot;,'+p+','+h.i+','+lifeGen14(h)+')',selected))}).join('')+group(btn('返回编队','formationMenu()')+btn('三界历练','patrolOverview23()')));
 }
 function squadClear34(k,p){if(!['patrol','rift'].includes(k))return;squadPlans34()[k][p]=[];save(true);squadPlanMenu34(k,p)}

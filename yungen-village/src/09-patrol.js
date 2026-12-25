@@ -34,12 +34,15 @@ function remoteIdle23(h,dt){
  return true
 }
 function prepareRemote23(p,state){
- let d=G.pages[p],q=rankPatrolPlan25(p,d),pool=G.people.filter(h=>patrolEligible23(h,p)&&G.time-(h.lastPatrol22??-999)>=20),priority=q?pool.filter(h=>rankPatrolHealthy25(h,q)):[];if(q&&priority.length>=3&&d.zone!==q.z&&G.time>=(rankPatrolState25(p).holdUntil||0)){d.zone=q.z;log(planes[p]+' · 晋升优先迁往'+q.name)}let rankTarget=q&&d.zone===q.z&&priority.length>=3?q:null,team=balancedTeam31((rankTarget?priority:pool).sort((a,b)=>(a.lastPatrol22??-999)-(b.lastPatrol22??-999)||step11(a)-step11(b)),3,!!rankTarget);
- if(!rankTarget&&!G.focus.some(i=>(G.people[i]?.world||0)===p)){let elite=patrolElite34(p,pool);if(elite.length===3)team=elite}
- if(team.length!==3)return;
- // Prefer three combatants that can actually attack; never raise prey to a
- // realm which only the strongest team member can hit.
- let min=[0,12,25][p],max=[G.link14?14:12,26,35][p],ranks=team.map(step11).sort((a,b)=>a-b),goal=Math.min(max,Math.max(min,ranks[1]));
+ let d=G.pages[p],q=rankPatrolPlan25(p,d),pool=G.people.filter(h=>patrolEligible23(h,p)&&G.time-(h.lastPatrol22??-999)>=20),priority=q?pool.filter(h=>rankPatrolHealthy25(h,q)):[],limit=patrolLimit36(p);
+ if(!pool.length)return;
+ if(q&&priority.length>0&&d.zone!==q.z&&G.time>=(rankPatrolState25(p).holdUntil||0)){d.zone=q.z;log(planes[p]+' · 晋升优先迁往'+q.name)}
+ let manual=patrolFixed36(p).filter(h=>pool.includes(h)),rankTarget=q&&d.zone===q.z&&priority.length>0&&!manual.length?q:null;
+ let team=manual.length?manual:balancedTeam31((rankTarget?priority:pool).sort((a,b)=>(a.lastPatrol22??-999)-(b.lastPatrol22??-999)||step11(a)-step11(b)),limit,!!rankTarget);
+ if(!rankTarget&&!manual.length){let elite=patrolElite34(p,pool);if(elite.length)team=elite}
+ if(!team.length)return;
+ // Prefer actual legal ranks; the median for 1/2-person teams is valid too.
+ let min=[0,12,25][p],max=[G.link14?14:12,26,35][p],ranks=team.map(step11).sort((a,b)=>a-b),goal=Math.min(max,Math.max(min,ranks[Math.floor(ranks.length/2)]));
  let legal=team.map(cap11).sort((a,b)=>a-b);goal=Math.min(goal,legal[0]);if(goal<min)return;
  let type=rankTarget?rankTarget.type:(state.turn||0)%3;if(!rankTarget)state.turn=(state.turn||0)+1;goal=rankTarget?rankTarget.floor:Math.max(min,goal-(type===2?1:type===1?2:3));let f=patrolFront23(p);f.team=team.map(h=>h.i);f.type=type;f.rankHunt25=rankTarget;f.formWild=rankTarget?.boss?0:undefined;f.enemyRank=goal;f.enemyLv=Math.floor(goal/3);f.wantForm20=knownForm20(G.form)?G.form:0;f.phase='出村';f.started=G.time;state.front=f;
  for(let h of team){h.remotePatrol23=p;h.line=-1;h.mode=planes[p]+'巡猎';h.path=[];h.pending=null;h.slot=f.team.indexOf(h.i);h.strike=0;h.burn15=0;h.rescue=false;G.queue=G.queue.filter(i=>i!==h.i)}
@@ -80,12 +83,12 @@ function promoteRemote23(p){
  for(let [j,m] of target.mob.entries()){m.homeX??=m.x;m.homeY??=m.y;m.x??=225;m.y??=450}
  s.front=null;s.next=G.time+12;F=G.fronts[0]
 }
-function patrolOverview23(){let states=patrolStates23();panel('三界独立历练',group(btn('精英小队培养','squadPlanMenu34()',true))+para('弟子只在自身飞升所属界域三人结队。其他界域继续真实交战，按当地境界、材料、妖王和功法掉落结算。切换视角不重置战斗；全宗暂停出征只暂停派新队。')+group(btn(G.auto?'暂停新出征':'恢复出征','G.auto=!G.auto;save();patrolOverview23()',G.auto)+btn('刷新战况','patrolOverview23()'))+planes.map((name,p)=>{let here=p===plane(),s=states[p],d=here?G:G.pages[p],fronts=here?G.fronts.filter(f=>f.team.length):s.front?[s.front]:[],people=G.people.filter(h=>!h.fallen&&patrolWorld23(h)===p);return card('<b>'+name+' · '+(here?'当前地图':p>G.open?'未开放':'独立历练')+'</b>'+para('在世弟子 '+people.length+' · 历史累计 '+(d?.towns||[]).map((t,j)=>charts[p][0][j]+' '+(t.wins||0)+'胜').join(' / '))+(p<=G.open?para(rankHuntText35(d,p))+para(rankPatrolText25(p)):'')+(fronts.length?fronts.map(f=>para(f.team.map(names).join('、')+' · '+level11(f.enemyRank||0)+' · '+(f.type===2?'妖王':f.type===1?'精英':'野怪')+' · '+f.phase)+para('队伍气血 '+Math.round(squadHP(f)*100)+'%')).join(''):para('等待三名合阶、健康且未被安排其他事务的弟子'))+para(s.last||'暂无独立战报')+(!here&&p<=G.open?btn('查看此界地图','shiftTo('+p+')',true):''))}).join('')+btn('返回出征调度','warRoom()'))}
+function patrolOverview23(){let states=patrolStates23();panel('三界独立历练',group(btn('精英小队培养','squadPlanMenu34()',true))+para('弟子只在自身飞升所属界域1–3人结队。其他界域继续真实交战，按当地境界、材料、妖王和功法掉落结算。切换视角不重置战斗；全宗暂停出征只暂停派新队。')+group(btn(G.auto?'暂停新出征':'恢复出征','G.auto=!G.auto;save();patrolOverview23()',G.auto)+btn('刷新战况','patrolOverview23()'))+planes.map((name,p)=>{let here=p===plane(),s=states[p],d=here?G:G.pages[p],fronts=here?G.fronts.filter(f=>f.team.length):s.front?[s.front]:[],people=G.people.filter(h=>!h.fallen&&patrolWorld23(h)===p);return card('<b>'+name+' · '+(here?'当前地图':p>G.open?'未开放':'独立历练')+'</b>'+para('在世弟子 '+people.length+' · 历史累计 '+(d?.towns||[]).map((t,j)=>charts[p][0][j]+' '+(t.wins||0)+'胜').join(' / '))+(p<=G.open?para(rankHuntText35(d,p))+para(rankPatrolText25(p)):'')+(fronts.length?fronts.map(f=>para(f.team.map(names).join('、')+' · '+level11(f.enemyRank||0)+' · '+(f.type===2?'妖王':f.type===1?'精英':'野怪')+' · '+f.phase)+para('队伍气血 '+Math.round(squadHP(f)*100)+'%')).join(''):para('等待合阶、健康且未被安排其他事务的弟子（1人即可出战）'))+para(s.last||'暂无独立战报')+(!here&&p<=G.open?btn('查看此界地图','shiftTo('+p+')',true):''))}).join('')+btn('返回出征调度','warRoom()'))}
 
 function restorePatrol23(){
  let states=patrolStates23(),activeIds=new Set();
  for(let p=0;p<3;p++){let f=states[p].front;if(!f)continue;
-  if(!Array.isArray(f.team)||f.team.length!==3||!Array.isArray(f.mob)||f.team.some(i=>!G.people[i]||G.people[i].fallen||patrolWorld23(G.people[i])!==p||activeIds.has(i)||G.fronts.some(v=>v.team.includes(i)))){states[p].front=null;continue}
+  if(!Array.isArray(f.team)||(f.team.length<1||f.team.length>3||new Set(f.team).size!==f.team.length)||!Array.isArray(f.mob)||f.team.some(i=>!G.people[i]||G.people[i].fallen||patrolWorld23(G.people[i])!==p||activeIds.has(i)||G.fronts.some(v=>v.team.includes(i)))){states[p].front=null;continue}
   for(let i of f.team){let h=G.people[i];activeIds.add(i);h.remotePatrol23=p;h.line=-1;h.path=[];h.mode=planes[p]+'巡猎'}
  }
  for(let h of G.people)if(remotePatrolBusy23(h)&&!activeIds.has(h.i)){delete h.remotePatrol23;if(h.line===-1){h.line=null;h.path=[];h.mode=h.fallen?h.mode:'本界休整'}}
@@ -123,7 +126,7 @@ function rankManual25(){return !!G.mark||G.huntPair>0||!!G.alarm&&!G.alarm.engag
 function rankPatrolLocal25(){let q=rankPatrolPlan25();return q&&G.zone===q.z&&!rankManual25()?q:null}
 function rankPatrolDestination25(){
  if(patrolContext23!==null||G.travel!=null||G.next14!=null||G.newPlane!=null)return null;
- let q=rankPatrolPlan25();if(!q||G.zone===q.z||rankManual25()||G.time<(rankPatrolState25().holdUntil||0)||G.people.filter(h=>rankPatrolQualified25(h,q)).length<3)return null;
+ let q=rankPatrolPlan25();if(!q||G.zone===q.z||rankManual25()||G.time<(rankPatrolState25().holdUntil||0)||!G.people.some(h=>rankPatrolQualified25(h,q)))return null;
  // Never interrupt a specifically assigned production task.
  if(G.people.some(h=>patrolWorld23(h)===plane()&&!h.fallen&&(h.life?.locked||h.life?.policy===1)&&['赴工','做工'].includes(h.mode)))return null;
  return unlocked(q.z)?q:null
@@ -140,5 +143,5 @@ function rankPatrolText25(p=plane()){
  let s=rankPatrolState25(p),q=rankPatrolPlan25(p);if(!rankPatrolEnabled25(p))return '晋升优先已关闭，正常巡猎';
  if(!q)return G.auto?'当前晋升战绩无缺口，正常巡猎':'已暂停出征';
  let n=G.people.filter(h=>rankPatrolQualified25(h,q)).length,ready=G.people.filter(h=>rankPatrolHealthy25(h,q)).length;
- return q.name+' · '+(q.prereq?'解锁前置':'晋升考核')+' · 缺'+q.needWins+'场巡猎 / '+q.needBoss+'场首领 · '+rankStage14(q.floor)+'以上 · 合阶弟子 '+n+' 人，当前健康空闲 '+ready+' 人'+(n<3?'；等待三名本界合阶弟子，仍进行平时历练':q.needBoss&&G.time<(s.retryAt||0)?'；首领败退冷却，先巡猎':'')+(p===plane()&&G.zone!==q.z&&G.time<(s.holdUntil||0)?'；掌门手动留驻，暂不迁移':'')
+ return q.name+' · '+(q.prereq?'解锁前置':'晋升考核')+' · 缺'+q.needWins+'场巡猎 / '+q.needBoss+'场首领 · '+rankStage14(q.floor)+'以上 · 合阶弟子 '+n+' 人，当前健康空闲 '+ready+' 人'+(n<1?'；等待本界合阶弟子，仍进行平时历练':ready<3?'；人数不足三人亦可出战，首领风险较高':q.needBoss&&G.time<(s.retryAt||0)?'；首领败退冷却，先巡猎':'')+(p===plane()&&G.zone!==q.z&&G.time<(s.holdUntil||0)?'；掌门手动留驻，暂不迁移':'')
 }

@@ -85,9 +85,9 @@ log(bio.name+' 承袭'+clans[u.blood]+'血脉入宗');save();profile(u.i)}
 function squadHP(f){return f.team.reduce((n,i)=>n+G.people[i].hp,0)/Math.max(1,f.team.reduce((n,i)=>n+hpmax(G.people[i]),0))}
 function warRoom(){
 panel('出征调度',card('<b>'+rankPatrolText25()+'</b>'+btn('晋升驻地与优先设置','regions()',true))+group(btn('巡山','difficulty(0)',!G.challengeLevel)+btn('天骄挑战','difficulty(1)',G.challengeLevel==1))+
-para('普通修士只能攻击同境及以下妖兽。天骄仅可在同一大境界内多跨一个小境界，挑战模式优先寻找此类猎物。野外同时保留低、中、高阶妖兽与两只妖王，队伍按中位境界选择合阶目标。无人破境则全队撤离。同境妖兽更强，请结队出战。')+
+para('普通修士只能攻击同境及以下妖兽。天骄仅可在同一大境界内多跨一个小境界，挑战模式优先寻找此类猎物。野外同时保留低、中、高阶妖兽与两只妖王，1–3人按实际境界选择合阶目标。三人阵法仍需齐阵。无人破境则全队撤离。同境妖兽更强，请结队出战。')+
 group(btn(G.auto?'暂停出征':'恢复出征','G.auto=!G.auto;warRoom()')+btn(G.autopull?'自动撤退 22%':'仅手动撤退','G.autopull=!G.autopull;warRoom()',G.autopull))+
-G.fronts.slice(0,capacity()).map(f=>card('<b>'+titles[f.id]+'队 · '+f.phase+'</b>　'+(f.team.length?f.team.map(names).join('、')+' · '+roleTeamText31(f.team):'等待三人集结')+(f.phase=='交战'?track(squadHP(f),1)+para('阵法 '+forms20[f.form20||0].name+' · 敌方 '+level11(f.enemyRank)+(f.tier?' · 天骄越境':'')+(f.help!=null?'　支援 '+titles[f.help]:'') )+group(btn('定位','watch('+f.id+')')+btn('求援','assist('+f.id+')')+btn('撤退','retreat('+f.id+')')):''))).join('')+
+G.fronts.slice(0,capacity()).map(f=>card('<b>'+titles[f.id]+'队 · '+f.phase+'</b>　'+(f.team.length?f.team.map(names).join('、')+' · '+roleTeamText31(f.team):'等待可出战修士')+(f.phase=='交战'?track(squadHP(f),1)+para('阵法 '+forms20[f.form20||0].name+' · 敌方 '+level11(f.enemyRank)+(f.tier?' · 天骄越境':'')+(f.help!=null?'　支援 '+titles[f.help]:'') )+group(btn('定位','watch('+f.id+')')+btn('求援','assist('+f.id+')')+btn('撤退','retreat('+f.id+')')):''))).join('')+
 '<details><summary>流派协作与自动搭配</summary>'+roleDescription31()+'</details>'+group(btn('三界独立历练','patrolOverview23()',true)+btn('双王引妖','lure()')+btn('编队','formationMenu()')+btn('秘境与守村','fieldMenu()')))}
 function difficulty(n){G.challengeLevel=n;save();warRoom()}
 function retreat(i,auto=false){let f=G.fronts[i];if(f.phase!='交战')return;F=f;f.escaped=true;endFight(false);f.escaped=false;F=G.fronts[0];log(titles[i]+'队'+(auto?'气血告急，自动撤离':'已撤离'));if(!auto){closePanel();draw()}}

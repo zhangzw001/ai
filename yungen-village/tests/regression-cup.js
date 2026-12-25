@@ -27,7 +27,7 @@ let pre=g.run('JSON.stringify([G.cups,G.jade,G.fame])');g.run('save(true)');g=ma
 g.click('prize()');let post=g.run('JSON.stringify([G.cups,G.jade,G.fame])');
 assert.notEqual(pre,post);assert(g.run('!G.cup'));g.run('prize()');assert.equal(g.run('JSON.stringify([G.cups,G.jade,G.fame])'),post);
 g=make(42,Object.fromEntries(g.store));assert.equal(g.run('JSON.stringify([G.cups,G.jade,G.fame])'),post);
-g.run('G.year=100;cupReminder24();G.open=1;G.people[0].world=1;G.people[0].lv=4;G.people[1].world=1;G.people[1].lv=1;cupSetWorld14(1)');
+g.run('G.year=100;cupReminder24();G.open=1;G.people[0].world=1;G.people[0].lv=4;G.people[0].hp=hpmax(G.people[0]);G.people[0].restUntil=0;delete G.people[0].riftRecovery14;delete G.people[0].deep19;G.people[0].rolling=null;G.people[1].world=1;G.people[1].lv=1;cupSetWorld14(1)');
 assert(g.run('cupAvailable14(1).length===1'));assert(!g.options().some(b=>b.cmd==='startCup()'));
 g.run('G.people[1].lv=5;G.people[1].hp=hpmax(G.people[1]);G.people[1].restUntil=0;G.people[1].rolling=null;delete G.people[1].deep19;G.people[0].restUntil=0;G.people[0].rolling=null;delete G.people[0].deep19;cupDraft14=null;tourney()');assert(g.options().some(b=>b.cmd==='startCup()'));
 g.click('startCup()');assert(g.run('G.cup.world===1&&G.cup.ids.every(i=>G.people[i].world===1)'));

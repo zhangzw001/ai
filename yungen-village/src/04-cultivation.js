@@ -770,11 +770,11 @@ panel(sects14[t.d]+' · '+fieldName16(t),para('仇怨 '+grudge16(t.d)+' / 100　
 function locate16(x,y){closePanel();follow=-1;zoom=1.12;left=x-180/zoom;cam=y-270/zoom;draw()}
 function intercept16(k){let t=walkers16()[k],p=goal16(t);if(!p)return wild16();if(t.key==='s')return place16(p.id);G.mark=p.id;G.auto=true;locate16(p.x,p.y);note('下一队优先截猎')}
 function place16(k){
-let z=spots16()[k];panel(siteNames16[k],card('<b>'+['遗址宝箱 · 8参悟 12典籍','灵草15 · 全队各得65基础修为','灵髓2 · 玄铁15 · 淬砂4'][k]+'</b>'+para('下一支三人小队前去。若外宗先到，双方首席争胜。失去宝箱则空手而返。普通争宝不致死。')+group(btn('定位','locate16('+z.x+','+z.y+')')+(z.ready?btn('派队争夺','send16('+k+')',true):''))))}
-function send16(k){if(G.people.filter(h=>!h.fallen&&!veinGuardBusy14(h)&&!puppetBusy14(h)&&h.life.policy!==1).length<3)return note("需三名可出征修士");let p=spots16()[k];if(!p.ready)return wild16()
+let z=spots16()[k];panel(siteNames16[k],card('<b>'+['遗址宝箱 · 8参悟 12典籍','灵草15 · 全队各得65基础修为','灵髓2 · 玄铁15 · 淬砂4'][k]+'</b>'+para('下一支1–3人巡猎队前去。若外宗先到，双方首席争胜。失去宝箱则空手而返。普通争宝不致死。')+group(btn('定位','locate16('+z.x+','+z.y+')')+(z.ready?btn('派队争夺','send16('+k+')',true):''))))}
+function send16(k){if(!G.people.some(h=>!h.fallen&&(h.world||0)===plane()&&!veinGuardBusy14(h)&&!puppetBusy14(h)&&h.life.policy!==1))return note("至少一名可出征修士");let p=spots16()[k];if(!p.ready)return wild16()
 if(G.order16!=null)return note("已有队伍等候出发")
 
-G.order16=k;G.auto=true;locate16(p.x,p.y);note('已下令 · 待三人集结')}
+G.order16=k;G.auto=true;locate16(p.x,p.y);note('已下令 · 等待可出征修士')}
 
 function grudge16(d){return G.debt16?.[d]?.v||0}
 function tale16(s){news15(s);log(s);G.tales16.unshift('第'+G.year+'年 · '+s);G.tales16.length=Math.min(35,G.tales16.length)}

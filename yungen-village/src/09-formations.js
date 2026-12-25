@@ -74,7 +74,7 @@ function learnForm20(i,id){
 function finishForm20(h,d){initForms20();let a=forms20[d.j];if(!a)return;G.formsKnown20[d.j]=G.year;chapter(h,'阵法传承 · '+a.name);log('全宗可布置 '+a.name)}
 function formationUI20(){
  initForms20();let selected=G.form;
- let s=para('三人出征前为队伍预设阵法。研习占用主持者多年闭关，成功后全宗传承；新阵法每次实际入战消耗阵材，三人齐阵且达阵法境界才能生效，倒下一人即散阵。已经出征的队伍不受新选择影响。')+
+ let s=para('1–3人都能出征；三人队可预设阵法。研习占用主持者多年闭关，成功后全宗传承；新阵法每次实际入战消耗阵材，三人齐阵且达阵法境界才能生效，倒下一人即散阵。已经出征的队伍不受新选择影响。')+
  card('<b>默认阵法 · '+forms20[selected].name+'</b>'+para(forms20[selected].desc)+para('以下学习与选择适用于今后出征。'));
  s+=forms20.map((a,i)=>{let known=knownForm20(i),study=formStudy20(i);return card('<b>'+a.name+' · '+(known?'已传承':study?'研习中':realm[a.lv])+'</b>'+para(a.desc)+para(i<3?'基础阵法 · 无需阵材':'研习 '+a.years+'年 / '+a.scroll+'典籍 / '+a.insight+'参悟；每阵 '+a.herb+'草 '+a.ore+'铁')+(known?btn(i===selected?'默认使用中':'设为默认','formPick20('+i+')',i===selected):study?para(names(study.i)+' · 余 '+Math.max(0,study.deep19.end-G.year)+'年'):btn('选择主持研习','formStudyMenu20('+i+')',true))) }).join('');
  s+='<h3>各出征队预备阵法</h3>'+G.fronts.slice(0,capacity()).map(f=>card('<b>'+titles[f.id]+'队</b>'+para('当前 '+(f.team.length?forms20[f.form20||f.wantForm20||0].name:'待出征')+'　下次 '+forms20[formWanted20(f)].name)+group(btn('沿用默认','formClear20('+f.id+')',G.teamForms20[f.id]==null)+forms20.map((a,i)=>knownForm20(i)?btn(a.name,'formPick20('+i+','+f.id+')',G.teamForms20[f.id]===i):'').join('')))).join('');

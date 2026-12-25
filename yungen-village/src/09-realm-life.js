@@ -72,8 +72,8 @@ function startRealmWork34(h){
  // can work; healthy combat candidates aren't removed before their next hunt.
  let explicit=h.life?.locked||h.life?.policy===1;
  let candidates=realmResidents34(p).filter(u=>patrolEligible23(u,p)&&G.time-(u.lastPatrol22??-999)>=20);
- if(!explicit&&G.auto&&(cfg.focus===2||candidates.includes(h)&&candidates.length>=3))return false;
- if(!explicit&&G.auto&&cfg.focus===0&&realmResidents34(p).filter(u=>!u.life?.locked&&u.life?.policy!==1&&cap11(u)>=[0,12,25][p]).length>=3&&G.time-(h.lastPatrol22??-999)>=17)return false;
+ if(!explicit&&G.auto&&(cfg.focus===2||candidates.includes(h)&&candidates.length>=1))return false;
+ if(!explicit&&G.auto&&cfg.focus===0&&realmResidents34(p).filter(u=>!u.life?.locked&&u.life?.policy!==1&&cap11(u)>=[0,12,25][p]).length>=1&&G.time-(h.lastPatrol22??-999)>=17)return false;
  let life=h.life;if(life.energy<35){life.energy=100;life.food=Math.max(70,life.food);h.remoteIdleAt23=G.time+3;return false;}
  let want=life.locked?h.bio.trade:cfg.focus===1?[0,8,10,19][life.runs%4]:h.bio.trade;
  let j=realmWorkSupply34(d,want);if(j<0)return false;

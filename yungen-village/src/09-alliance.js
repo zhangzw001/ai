@@ -27,19 +27,31 @@ function allianceBoss34(p,lv){
 function allianceDraft34(lv,homeOnly=false){
  let p=plane();if(!allianceAllowed34(p,lv)||spar15||riftActive14)return note('此界尚未开放或有战斗正在进行');
  let pool=alliancePool34(p,lv,homeOnly);if(pool.recent.length>=3)return note('百年内已讨伐三次');
- let home=balancedTeam31(pool.home,Math.min(pool.home.length,homeOnly?6:Math.max(3,6-Math.min(3,pool.npc.length))),true);
- let npc=homeOnly?[]:pool.npc.filter(n=>allianceNpcReady34(n,p,lv,home)).slice(0,6-home.length);
- // If compatible allies are fewer than expected, complete the team with unused home disciples.
- for(let h of pool.home)if(home.length+npc.length<6&&!home.includes(h))home.push(h);
- if(home.length<3||home.length+npc.length!==6)return note('须至少3名本宗、共6名同大境界合格健康修士');
+ let home=[],npc=[];
+ if(homeOnly)home=balancedTeam31(pool.home,Math.min(6,pool.home.length),true);
+ else{
+  // Select a real host for each chosen ally before filling the remaining home
+  // slots. A host may enable more than one ally. Re-evaluate after every addition.
+  let targetNpc=Math.min(3,pool.npc.length),targetHome=Math.min(pool.home.length,6-targetNpc);
+  for(let n of pool.npc){
+   if(npc.length>=targetNpc||home.length+npc.length>=6)break;
+   let host=home.find(h=>allianceNpcReady34(n,p,lv,[h]))||pool.home.find(h=>allianceNpcReady34(n,p,lv,[h]));
+   if(!host)continue;
+   if(!home.includes(host)){if(home.length>=targetHome||home.length+npc.length>=5)continue;home.push(host)}
+   if(home.length+npc.length<6)npc.push(n)
+  }
+  for(let h of pool.home)if(home.length+npc.length<6&&!home.includes(h))home.push(h);
+  for(let n of pool.npc)if(npc.length<3&&home.length+npc.length<6&&!npc.includes(n)&&allianceNpcReady34(n,p,lv,home))npc.push(n);
+ }
+ if(!home.length||home.length+npc.length>6)return note('至少一名合格健康本宗修士方可讨伐');
  allianceDraftState34={p,lv,home:home.map(h=>({id:h.i,gen:lifeGen14(h)})),npc:npc.map(n=>({id:n.id,gen:lifeGen14(n)})),year:G.year};
  let boss=allianceBoss34(p,lv);
- panel('确认 · '+boss.name,card('<b>'+planes[p]+' · '+level11(boss.rank)+'期</b>'+para('固定气血 '+pretty13(boss.hp)+' · 攻击 '+pretty13(boss.atk))+para('六名修士轮番使用真实功法、法宝、法力及神识挑战妖王，共享敌方剩余气血，不复活。凡本宗跌至1血须闭关，外宗落败同样休养。百年最多3场，每名修士同任务百年1次。奖励按本宗与盟宗实际参战人数分账，不计宗门晋升巡猎。'))+home.map(h=>card(names(h.i)+' · '+stage(h)+para(schoolName[school(h)]+' · '+ratingLine33(h)))).join('')+npc.map(n=>card(n.name+' · '+n.sect+' · '+stage(n)+para('盟友 · 真实好感 '+Math.max(...home.map(h=>realmAffinity23(h,n)))+'/100'))).join('')+group(btn('重新编队','allianceMenu34('+lv+')')+btn('确认出战','allianceFight34()',true)))
+ panel('确认 · '+boss.name,card('<b>'+planes[p]+' · '+level11(boss.rank)+'期</b>'+para('固定气血 '+pretty13(boss.hp)+' · 攻击 '+pretty13(boss.atk))+para('实际出征 '+(home.length+npc.length)+' / 6 人；推荐六人，人数不足仍可挑战，首领实力不变。轮番使用真实功法、法宝、法力及神识挑战妖王，共享敌方剩余气血，不复活。凡本宗跌至1血须闭关，外宗落败同样休养。百年最多3场，每名修士同任务百年1次。奖励按本宗与盟宗实际参战人数分账，不计宗门晋升巡猎。'))+home.map(h=>card(names(h.i)+' · '+stage(h)+para(schoolName[school(h)]+' · '+ratingLine33(h)))).join('')+npc.map(n=>card(n.name+' · '+n.sect+' · '+stage(n)+para('盟友 · 真实好感 '+Math.max(...home.map(h=>realmAffinity23(h,n)))+'/100'))).join('')+group(btn('重新编队','allianceMenu34('+lv+')')+btn('确认出战','allianceFight34()',true)))
 }
 function allianceFight34(){
  let d=allianceDraftState34;allianceDraftState34=null;if(!d||d.p!==plane()||d.year!==G.year||!allianceAllowed34(d.p,d.lv)||spar15||riftActive14)return note('名册已变化，请重新编队');
  let p=d.p,lv=d.lv,pool=alliancePool34(p,lv),home=d.home.map(r=>G.people[r.id]),npc=d.npc.map(r=>G.npcs15[r.id]);
- if(home.length<3||home.length+npc.length!==6||new Set(home).size!==home.length||new Set(npc).size!==npc.length||pool.recent.length>=3||
+ if(!home.length||home.length+npc.length>6||npc.length>3||new Set(home).size!==home.length||new Set(npc).size!==npc.length||pool.recent.length>=3||
  !home.every((h,i)=>h&&lifeGen14(h)===d.home[i].gen&&pool.home.includes(h))||!npc.every((n,i)=>n&&lifeGen14(n)===d.npc[i].gen&&pool.npc.includes(n)&&allianceNpcReady34(n,p,lv,home)))return note('资格、好感、盟约或百年次数已变化，请重新编队');
  let s=allianceState34(),key=allianceKey34(p,lv),ids=home.map(allianceHeroKey34).concat(npc.map(allianceNpcKey34)),boss=allianceBoss34(p,lv),left=boss.hp,report=[],actualHome=0,actualNpc=[],foughtHome=[];
  s.entries[key]=[...pool.recent,{year:G.year,ids}];
@@ -79,8 +91,8 @@ function allianceResult34(){let r=allianceState34().history[0];if(!r)return alli
 function allianceMenu34(lv=-1){
  let p=plane(),s=allianceState34(),eligible=realm.map((_,i)=>i).filter(i=>allianceAllowed34(p,i));
  if(!eligible.includes(lv))lv=eligible.filter(i=>G.people.some(h=>allianceHomeReady34(h,p,i))).at(-1)??eligible[0];
- let a=alliancePool34(p,lv),b=allianceBoss34(p,lv);panel('仙盟讨伐 · '+planes[p],card('<b>三界战盟 · 自愿参战</b>'+para('和已结盟、好感40以上的同境真实外宗修士联手；不自动宣战，不夺取玩家领地。也可六人本宗讨伐。此为独立联合战役，不占用星坠峡次数，也不计晋升巡猎。')+group(btn('宗门外交','diplomacy()')+btn('九域攻占','atlasMenu()')+btn('三界争霸','worldFactionPanel28()',true))+group(eligible.map(i=>btn(realm[i],'allianceMenu34('+i+')',i===lv)).join('')))+
- card('<b>'+b.name+' · '+level11(b.rank)+'期</b>'+para('百年 '+a.recent.length+'/3 次 · 合格本宗 '+a.home.length+' 位 · 合格盟友 '+a.npc.length+' 位')+para('固定气血 '+pretty13(b.hp)+' · 攻击 '+pretty13(b.atk))+group(btn('本宗与盟友编队','allianceDraft34('+lv+',false)',a.home.length>=3&&a.home.length+a.npc.length>=6&&a.recent.length<3)+btn('六名本宗编队','allianceDraft34('+lv+',true)',a.home.length>=6&&a.recent.length<3)))+
- card('<b>终局天命 · 荣誉</b>'+para(s.honors.three?'三界同心 · 第 '+s.honors.three.year+' 年达成':'三界同心 · 人、灵、仙界各赢一场真实盟战')+para(s.honors.dao?'问鼎道祖 · 第 '+s.honors.dao.year+' 年达成 · '+s.honors.dao.names.join('、'):'问鼎道祖 · 仙界道祖后期六人讨伐寂渊天命道尊')+para('荣誉只记录真实胜利，不额外复制灵宝、货币或突破境界。'))+
+ let a=alliancePool34(p,lv),b=allianceBoss34(p,lv);panel('仙盟讨伐 · '+planes[p],card('<b>三界战盟 · 自愿参战</b>'+para('和已结盟、好感40以上的同境真实外宗修士联手；不自动宣战，不夺取玩家领地。1–6名同境修士皆可讨伐，至少一名本宗，最多三名合格盟友。六人只是难度建议，Boss固定实力不变。此为独立联合战役，不占用星坠峡次数，也不计晋升巡猎。')+group(btn('宗门外交','diplomacy()')+btn('九域攻占','atlasMenu()')+btn('三界争霸','worldFactionPanel28()',true))+group(eligible.map(i=>btn(realm[i],'allianceMenu34('+i+')',i===lv)).join('')))+
+ card('<b>'+b.name+' · '+level11(b.rank)+'期</b>'+para('百年 '+a.recent.length+'/3 次 · 合格本宗 '+a.home.length+' 位 · 合格盟友 '+a.npc.length+' 位')+para('固定气血 '+pretty13(b.hp)+' · 攻击 '+pretty13(b.atk))+group(btn('本宗与盟友编队','allianceDraft34('+lv+',false)',a.home.length>0&&a.recent.length<3)+btn('本宗1–6人编队','allianceDraft34('+lv+',true)',a.home.length>0&&a.recent.length<3)))+
+ card('<b>终局天命 · 荣誉</b>'+para(s.honors.three?'三界同心 · 第 '+s.honors.three.year+' 年达成':'三界同心 · 人、灵、仙界各赢一场真实盟战')+para(s.honors.dao?'问鼎道祖 · 第 '+s.honors.dao.year+' 年达成 · '+s.honors.dao.names.join('、'):'问鼎道祖 · 仙界道祖后期讨伐寂渊天命道尊（推荐六人）')+para('荣誉只记录真实胜利，不额外复制灵宝、货币或突破境界。'))+
  card('<b>战役记录</b>'+(s.history.length?s.history.slice(0,12).map(x=>para('第 '+x.year+' 年 · '+planes[x.p]+' '+realm[x.lv]+' · '+(x.won?'胜':'负')+' · '+x.loot)).join(''):para('尚无战役记录'))+(s.history.length?btn('上次战况','allianceResult34()'):''))+group(btn('掌门决策中心','decisionCenter34()')+btn('返回宗门','closePanel()')))
 }

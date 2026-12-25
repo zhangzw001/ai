@@ -5,7 +5,7 @@ function decisionTargets34(){
  for(let p=0;p<=G.open;p++){
   let d=rankRegion27(p); if(!d)continue;
   let people=live.filter(h=>(h.world||0)===p),healthy=people.filter(h=>canTakeTask14(h)&&h.hp>=hpmax(h)*.65);
-  if(people.length&&healthy.length<3)add(26,planes[p]+' · 出征人数不足','在世 '+people.length+'；可出征 '+healthy.length+'，待时机或调整培养','patrolOverview23()','调度');
+  if(people.length&&healthy.length<1)add(26,planes[p]+' · 暂无健康可出征修士','在世 '+people.length+'；可出征 '+healthy.length+'，待时机或调整培养','patrolOverview23()','调度');
  }
  for(let h of live){
   if(remaining(h)<=10)add(100,names(h.i)+' · 寿元将尽','仅余 '+remaining(h)+' 年；延寿/命簿由掌门决定','fateBook('+h.i+')');
