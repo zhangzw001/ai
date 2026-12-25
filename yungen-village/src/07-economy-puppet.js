@@ -51,52 +51,59 @@ function toggleVeinGuard14(i){
 // 长周期傀儡制造系统（无傀儡术时耗费多年与寿元；造出的傀儡可驻守灵脉或护山）
 function puppetBusy14(h){return !!h&&G.puppetJob14?.hero===h.i}
 const puppetTiers14=[
-  {name:'筑基机关偶',minLv:1,ore:12,core:4,years:18,spanCost:20,power:120,desc:'可驻守灵脉提升产出，或替低阶队伍承伤。'},
-  {name:'金丹守山傀',minLv:2,ore:28,core:10,years:45,spanCost:55,power:360,desc:'稳固山门战线，驻守灵脉收益更高。'},
-  {name:'元婴初期灵傀',minLv:2,ore:60,core:24,years:120,spanCost:180,power:980,desc:'无傀儡术传承者穷尽心血方可铸成，助战/护山/采脉皆可。'}
+  {name:'筑基机关偶',lv:1,minLv:1,ore:12,core:4,years:18,spanCost:20,power:120},
+  {name:'金丹守山傀',lv:2,minLv:2,ore:28,core:10,years:45,spanCost:55,power:360},
+  {name:'元婴初期灵傀',lv:3,minLv:2,ore:60,core:24,years:120,spanCost:180,power:980,hard:3},
+  {name:'炼气木灵偶',lv:0,minLv:0,ore:6,core:2,years:8,spanCost:5,power:45},
+  {name:'化神玄铁傀',lv:4,minLv:4,ore:100,core:40,jade:8,quench:12,years:160,spanCost:220,power:1800},
+  {name:'炼虚星纹傀',lv:5,minLv:5,ore:160,core:60,jade:12,quench:20,years:220,spanCost:320,power:3200},
+  {name:'合体镇岳傀',lv:6,minLv:6,ore:240,core:90,jade:20,quench:30,years:340,spanCost:480,power:5500},
+  {name:'大乘玄甲傀',lv:7,minLv:7,ore:360,core:135,jade:30,quench:45,years:480,spanCost:680,power:8500},
+  {name:'渡劫御雷傀',lv:8,minLv:8,ore:520,core:195,jade:45,quench:65,years:650,spanCost:900,power:13500},
+  {name:'真仙玉骨傀',lv:9,minLv:9,ore:760,core:280,jade:65,quench:90,years:850,spanCost:1250,power:21000},
+  {name:'金仙天工傀',lv:10,minLv:10,ore:1100,core:400,jade:90,quench:135,years:1100,spanCost:1700,power:32000},
+  {name:'道祖万法傀',lv:11,minLv:11,ore:1600,core:600,jade:140,quench:200,years:1600,spanCost:2400,power:50000}
 ];
+function ensurePuppets14(){G.puppets14??=[];G.puppetSerial14=Math.max(G.puppetSerial14||0,...G.puppets14.map(p=>p.uid14||0));for(let p of G.puppets14){p.uid14??=++G.puppetSerial14;p.dur14??=100;p.dur14=Math.max(0,Math.min(100,p.dur14))}return G.puppets14}
+function puppetRealm14(p){return puppetTiers14[p.tier]?.lv??Math.max(0,Math.min(11,p.tier+1))}
+function puppetCraftPlan14(h,t){let skill=(h.life?.xp?.[21]||0)>0;return {h,skill,total:skill?Math.ceil(t.years/2):t.years*(t.hard||1),extra:skill?Math.ceil(t.spanCost/2):t.spanCost}}
+function puppetReq14(t){return {ore:t.ore,core:t.core,jade:t.jade||0,quench:t.quench||0}}
+function puppetHasMats14(req){return Object.entries(req).every(([k,v])=>(G[k]||0)>=v)}
+function puppetMats14(req){return Object.entries(req).filter(([k,v])=>v>0).map(([k,v])=>({ore:'玄铁',core:'妖核',jade:'灵髓',quench:'淬砂'}[k])+' '+v).join(' · ')}
+function puppetRepairReq14(p){let t=puppetTiers14[p.tier],v=(100-p.dur14)/100;return {ore:Math.ceil(t.ore*v*.5),core:Math.ceil(t.core*v*.5),jade:Math.ceil((t.jade||0)*v*.25),quench:Math.ceil((t.quench||0)*v*.25)}}
 function puppetMenu14(){
-  G.puppets14??=[];G.puppetJob14??=null;
-  let j=G.puppetJob14;
-  let jobCard=j?card('<b>正在铸造：'+puppetTiers14[j.tier].name+'</b>'+para('主持弟子：'+names(j.hero)+' · 进度 '+j.done+' / '+j.total+' 年')+para(j.hasSkill?'工期与额外寿元消耗减半':'无傀儡术传承：元婴灵傀工期为基础三倍')+para('每过一个游戏年自动推进一年；主持弟子暂停修炼、工作与历练。')+group(btn('返回宗门继续铸造','closePanel();home()',true)+btn('中止退料一半','cancelPuppet14()'))):card('<b>当前无铸造任务</b>'+para('选择阶位开始铸造。无傀儡术传承者需耗费大量寿元与玄铁、妖核。'));
-  let blueprints=puppetTiers14.map((t,idx)=>card('<div class=row><b>'+t.name+'</b><small>战力 '+t.power+'</small></div>'+para(t.desc)+para('消耗：玄铁 '+t.ore+' · 妖核 '+t.core+' · 基础工期 '+t.years+' 年')+(j?'':btn('开始铸造','startPuppet14('+idx+')',idx===0)))).join('');
-  let list=G.puppets14.map((p,idx)=>card('<div class=row><b>'+p.name+' · 战力 '+p.power+'</b><small>'+((p.job==='vein')?'驻守灵脉':'护山待命')+'</small></div>'+group(btn(p.job==='vein'?'改回护山':'派去灵脉','togglePuppetJob14('+idx+')',p.job==='vein')))).join('')||para('暂未铸成傀儡。');
-  panel('机关阁 · 傀儡铸造',jobCard+blueprints+'<h3>已成傀儡（'+G.puppets14.length+'）</h3>'+list+group(btn('返回宗门','sect()')+btn('材料图鉴','sourceBook14()')));
+ let arr=ensurePuppets14();G.puppetJob14??=null;let j=G.puppetJob14;
+ let jobCard=j?card('<b>正在铸造：'+puppetTiers14[j.tier].name+'</b>'+para('主持弟子：'+names(j.hero)+' · '+j.done+' / '+j.total+' 年 · 额外寿元已付 '+(j.extraPaid||0)+' / '+j.extra)+para(j.hasSkill?'傀儡师熟练度生效，工期及额外寿元减半':'未掌握傀儡术，按基础工期；元婴初期灵傀为三倍工期')+para('每游戏年推进一年，暂停其他活动。')+group(btn('返回宗门继续铸造','closePanel();home()',true)+btn('中止退料一半','cancelPuppet14()'))):card('<b>机关阁 · 十二境傀儡</b>'+para('傀儡师完成过生产方视为掌握傀儡术，工期与额外寿元减半。带入秘境最多2具同境或更高傀儡；护山待命者可出战，采矿者需先撤回。耐久损坏可修理。'));
+ let list=arr.map((p,idx)=>card('<div class=row><b>'+p.name+' · '+realm[puppetRealm14(p)]+'</b><small>耐久 '+Math.round(p.dur14)+'% · '+(p.job==='vein'?'驻守灵脉':'护山待命')+'</small></div>'+track(p.dur14,100)+group(btn(p.job==='vein'?'改回护山':'派去灵脉','togglePuppetJob14('+idx+')',p.job==='vein')+(p.dur14<100?btn('修理 · '+puppetMats14(puppetRepairReq14(p)),'repairPuppet14('+idx+')',true):'')))).join('')||para('暂未铸成傀儡。');
+ let blueprints=puppetTiers14.map((t,i)=>({t,i})).sort((a,b)=>a.t.lv-b.t.lv).map(({t,i})=>{let need=puppetReq14(t),plan=G.people.filter(h=>free19(h)&&h.mode!=='做工'&&h.lv>=t.minLv).map(h=>puppetCraftPlan14(h,t)).filter(v=>remaining(v.h)>v.total+v.extra).sort((a,b)=>Number(b.skill)-Number(a.skill)||b.h.lv-a.h.lv||remaining(b.h)-remaining(a.h))[0];return card('<div class=row><b>'+t.name+'</b><small>'+realm[t.lv]+' · 机关战力 '+t.power+'</small></div>'+para('主持最低 '+realm[t.minLv]+' · '+puppetMats14(need))+para('无术 '+(t.years*(t.hard||1))+' 年 + 额外寿元 '+t.spanCost+'；有术 '+Math.ceil(t.years/2)+' 年 + '+Math.ceil(t.spanCost/2)+' 寿元。')+para(plan?'推荐 '+names(plan.h.i)+' · '+plan.total+' 年，额外 '+plan.extra+' 寿元':'暂无境界及余寿符合主持者')+(j?'':btn('开始铸造','startPuppet14('+i+')',!!plan&&puppetHasMats14(need))))}).join('');
+ panel('机关阁 · 傀儡铸造',jobCard+'<h3>已成傀儡（'+arr.length+'）</h3>'+list+'<h3>十二境铸造图谱</h3>'+blueprints+group(btn('返回宗门','sect()')+btn('材料图鉴','sourceBook14()')));
 }
 function startPuppet14(tier){
-  if(G.puppetJob14)return note('已有铸造任务进行中');
-  let t=puppetTiers14[tier];
-  if((G.ore||0)<t.ore||(G.core||0)<t.core)return note('玄铁或妖核不足');
-  let eligible=G.people.filter(h=>free19(h)&&h.mode!=='做工'&&h.lv>=t.minLv).map(h=>{let skill=(h.life?.xp?.[21]||0)>0||h.task===21;let total=skill?Math.ceil(t.years/2):t.years*(tier===2?3:1);let extra=skill?Math.ceil(t.spanCost/2):t.spanCost;return {h,skill,total,extra}}).filter(m=>remaining(m.h)>m.total+m.extra).sort((a,b)=>Number(b.skill)-Number(a.skill)||b.h.lv-a.h.lv||remaining(b.h)-remaining(a.h));
-  if(!eligible.length)return note('暂无符合境界、空闲及剩余寿元要求的主持弟子');
-  let {h:maker,skill:hasSkill,total,extra}=eligible[0];
-  G.ore-=t.ore;G.core-=t.core;
-  G.puppetJob14={tier,hero:maker.i,done:0,total,extra,extraPaid:0,lastYear:G.year,hasSkill};
-  G.queue=G.queue.filter(i=>i!==maker.i);G.focus=G.focus.filter(i=>i!==maker.i);maker.path=[];maker.pending=null;maker.delay=maker.anim=0;maker.mode='铸造傀儡';
-  log('机关阁 · '+names(maker.i)+' 开始铸造「'+t.name+'」');save(true);puppetMenu14();
+ if(G.puppetJob14)return note('已有铸造任务进行中');ensurePuppets14();let t=puppetTiers14[tier];if(!t)return;
+ let req=puppetReq14(t);if(!puppetHasMats14(req))return note('铸造材料不足');
+ let eligible=G.people.filter(h=>free19(h)&&h.mode!=='做工'&&h.lv>=t.minLv).map(h=>puppetCraftPlan14(h,t)).filter(m=>remaining(m.h)>m.total+m.extra).sort((a,b)=>Number(b.skill)-Number(a.skill)||b.h.lv-a.h.lv||remaining(b.h)-remaining(a.h));
+ if(!eligible.length)return note('暂无符合境界、空闲及剩余寿元要求的主持弟子');
+ let {h:maker,skill:hasSkill,total,extra}=eligible[0];for(let [k,v] of Object.entries(req))if(v)G[k]-=v;
+ G.puppetJob14={tier,hero:maker.i,done:0,total,extra,extraPaid:0,lastYear:G.year,hasSkill,paid:req};
+ G.queue=G.queue.filter(i=>i!==maker.i);G.focus=G.focus.filter(i=>i!==maker.i);maker.path=[];maker.pending=null;maker.delay=maker.anim=0;maker.mode='铸造傀儡';
+ log('机关阁 · '+names(maker.i)+' 开始铸造「'+t.name+'」');save(true);puppetMenu14();
 }
 function advancePuppet14(){
-  let j=G.puppetJob14;if(!j)return;
-  let h=G.people[j.hero];if(!h||h.fallen){G.puppetJob14=null;save(true);return}
-  j.lastYear??=G.year-1;if(j.lastYear>=G.year)return;j.lastYear=G.year;
-  let t=puppetTiers14[j.tier];j.extra??=j.hasSkill?Math.ceil(t.spanCost/2):t.spanCost;j.extraPaid??=Math.floor(j.extra*j.done/j.total);
-  let next=Math.min(j.total,j.done+1),due=Math.floor(j.extra*next/j.total)-j.extraPaid;
-  if(remaining(h)<=due){log('机关阁 · 主持弟子余寿不足，铸造中止');cancelPuppet14(false);return}
-  h.bio.age+=due;j.extraPaid+=due;j.done=next;
-  if(j.done>=j.total){
-    G.puppets14??=[];G.puppets14.push({name:t.name,tier:j.tier,power:t.power,job:'guard'});
-    G.puppetJob14=null;lifeStart(h);log('机关阁 · 铸成「'+t.name+'」！');note('铸成 '+t.name);
-  }
-  save();
+ let j=G.puppetJob14;if(!j)return;let h=G.people[j.hero];if(!h||h.fallen){G.puppetJob14=null;save(true);return}
+ j.lastYear??=G.year-1;if(j.lastYear>=G.year)return;j.lastYear=G.year;
+ let t=puppetTiers14[j.tier];j.extra??=j.hasSkill?Math.ceil(t.spanCost/2):t.spanCost;j.extraPaid??=Math.floor(j.extra*j.done/j.total);
+ let next=Math.min(j.total,j.done+1),due=Math.floor(j.extra*next/j.total)-j.extraPaid;
+ if(remaining(h)<=due){log('机关阁 · 主持弟子余寿不足，铸造中止');cancelPuppet14(false);return}
+ h.bio.age+=due;j.extraPaid+=due;j.done=next;
+ if(j.done>=j.total){G.puppets14??=[];G.puppetSerial14=(G.puppetSerial14||0)+1;G.puppets14.push({name:t.name,tier:j.tier,power:t.power,job:'guard',uid14:G.puppetSerial14,dur14:100});G.puppetJob14=null;lifeStart(h);log('机关阁 · 铸成「'+t.name+'」！');note('铸成 '+t.name)}
+ save();
 }
 function cancelPuppet14(show=true){
-  let j=G.puppetJob14;if(!j)return;let t=puppetTiers14[j.tier];
-  G.ore=(G.ore||0)+Math.floor(t.ore/2);G.core=(G.core||0)+Math.floor(t.core/2);
-  G.puppetJob14=null;let h=G.people[j.hero];if(h&&!h.fallen)lifeStart(h);save(true);if(show){puppetMenu14();note('已中止并退回一半玄铁与妖核');}
+ let j=G.puppetJob14;if(!j)return;let t=puppetTiers14[j.tier],req=j.paid||puppetReq14(t);for(let [k,v] of Object.entries(req))if(v)G[k]=(G[k]||0)+Math.floor(v/2);
+ G.puppetJob14=null;let h=G.people[j.hero];if(h&&!h.fallen)lifeStart(h);save(true);if(show){puppetMenu14();note('已中止并退回一半已付材料')}
 }
-function togglePuppetJob14(idx){
-  let p=G.puppets14?.[idx];if(!p)return;p.job=p.job==='vein'?'guard':'vein';save(true);puppetMenu14();
-}
+function togglePuppetJob14(idx){let p=ensurePuppets14()[idx];if(!p||!p.dur14)return note('傀儡损坏，请先修理');p.job=p.job==='vein'?'guard':'vein';save(true);puppetMenu14()}
+function repairPuppet14(idx){let p=ensurePuppets14()[idx];if(!p||p.dur14>=100)return;let req=puppetRepairReq14(p);if(!puppetHasMats14(req))return note('修理材料不足');for(let [k,v] of Object.entries(req))if(v)G[k]-=v;p.dur14=100;save(true);puppetMenu14();note('傀儡耐久恢复')}
 
 // 三峰晋升分境界稀有材料门槛（全部对应 materialCatalog14 可达来源）
 const peakMatTable14=[
@@ -118,9 +125,9 @@ const materialCatalog14=[
   {name:'高品灵石',src:'灵脉采集（深层，元婴或宗门 3 阶+贯通灵脉）',use:'元婴小境界突破（6/12 枚），1 高品 = 10 中品',rate:'基础 38% · 2～4 枚',go:'veinMenu14()'},
   {name:'极品灵石',src:'灵脉采集（核心，化神或宗门 5 阶+贯通灵脉）',use:'化神及以上突破，1 极品 = 10 高品',rate:'基础 18% · 1～2 枚',go:'veinMenu14()'},
   {name:'太初露',src:'宗门商店专售（500 灵石/瓶）',use:'人界未贯通前赐予元婴修士冲击化神',rate:'商店直购（秘境不掉落）',go:'sectShop14()'},
-  {name:'裂界石',src:'星坠峡 · 镇境兽巢 / 旧秘境通层',use:'合成定界盘（需 4 枚）',rate:'各阶首领（首通、概率和保底，可重复获取）',go:'node14()'},
-  {name:'空痕砂',src:'星坠峡 · 灵泉窟 / 山野奇遇',use:'合成定界盘（需 3 枚）',rate:'各阶首领（首通、概率和保底，可重复获取）',go:'node14()'},
-  {name:'妖王髓',src:'星坠峡 · 幻影廊 / 讨伐高阶妖王',use:'合成定界盘（需 5 枚）',rate:'各阶首领（首通、概率和保底，可重复获取）',go:'node14()'},
+  {name:'裂界石',src:'星坠峡 · 镇境兽巢 / 旧秘境通层',use:'合成定界盘（需 4 枚）',rate:'各阶首领（每胜必得，首通或概率/3胜保底额外一份；百年限次，库存不限）',go:'node14()'},
+  {name:'空痕砂',src:'星坠峡 · 灵泉窟 / 山野奇遇',use:'合成定界盘（需 3 枚）',rate:'各阶首领（每胜必得，首通或概率/3胜保底额外一份；百年限次，库存不限）',go:'node14()'},
+  {name:'妖王髓',src:'星坠峡 · 幻影廊 / 讨伐高阶妖王',use:'合成定界盘（需 5 枚）',rate:'各阶首领（每胜必得，首通或概率/3胜保底额外一份；百年限次，库存不限）',go:'node14()'},
   {name:'灵草',src:'药圃/百业灵植/奇遇/三峰产出',use:'炼丹、回春整队、建筑升级',rate:'稳定产出（多途径）',go:'industry()'},
   {name:'玄铁',src:'百业灵矿/讨妖/奇遇/拍卖',use:'炼器、铸造机关傀儡',rate:'稳定产出（多途径）',go:'industry()'},
   {name:'妖核',src:'讨妖/百业猎营/奇遇',use:'炼器、铸造高阶傀儡',rate:'稳定产出（多途径）',go:'industry()'},

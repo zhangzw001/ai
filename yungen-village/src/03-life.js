@@ -89,7 +89,7 @@ if(!G.people.some(h=>!h.fallen)&&G.people.some(h=>h.departed))return ['宗门无
 if(G.hunt16&&!plane())return ['追杀令 · '+sects14[G.hunt16.d],'ledger16()']
 if(G.bags16?.length&&G.bags16.some(b=>!b.expire))return ['遗落储物袋 ×'+G.bags16.length,'ledger16()']
 
-if(G.veinAuto14!==false&&guardAutoQuota14()>G.veinGuards14.length&&!(G.puppets14||[]).some(p=>p.job==='vein'))return ['灵脉缺驻守 · 正等待空闲弟子','veinGuardMenu14()']
+if(G.veinAuto14!==false&&guardAutoQuota14()>G.veinGuards14.length&&!(G.puppets14||[]).some(p=>p.job==='vein'&&(p.dur14??100)>0))return ['灵脉缺驻守 · 正等待空闲弟子','veinGuardMenu14()']
 if(!G.cash)return ['灵石告罄 · 前往灵脉采集','veinMenu14()']
 let readyDew=G.people.find(needsDew14);if(readyDew)return [names(readyDew.i)+' · 元婴圆满 '+(G.seeds?'可赐太初露':G.cash>=taichuPrice14?'可购买太初露':'太初露缺 '+(taichuPrice14-G.cash)+' 灵石'),'dewGuide14('+readyDew.i+')']
 if(rankRequirements14().ready)return ['宗门条件已达成 · 可晋升','sect()']

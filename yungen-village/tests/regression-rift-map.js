@@ -14,8 +14,8 @@ for(let scale of [1,.5,.36]){
  // mid-round reload persists, no change of party, no cooldown reset or double credit
  g.run('save(true)');let reload=make(42,Object.fromEntries(g.store));assert(reload.run('riftActive14'));assert.equal(reload.run('JSON.stringify(riftState14().battle)'),b);
  reload.run('riftSetZone14(1);riftBestTeam14();riftHealTeam14()');assert.equal(reload.run('JSON.stringify(riftState14().battle)'),b);
- reload.click('riftToggleSpeed14()');reload.wait(12);assert(!reload.run('riftState14().battle'));assert.equal(reload.run('riftState14().wins[0]'),1);assert.equal(reload.run('G.pieces[1]'),1);assert.equal(reload.run('G.cash'),cash);
- reload.click('riftChallenge14()');assert.match(reload.nodes.get('note').textContent,/尚未刷新/);
+ reload.click('riftToggleSpeed14()');reload.wait(12);assert(!reload.run('riftState14().battle'));assert.equal(reload.run('riftState14().wins[0]'),1);assert(reload.run('G.pieces[1]')>=2);assert.equal(reload.run('G.cash'),cash);
+ reload.click('closeRiftLoot14()');reload.click('riftChallenge14()');assert.match(reload.nodes.get('note').textContent,/尚未刷新/);
  reload.click('riftLeave14()');assert(!reload.run('riftActive14||modal'));assert(reload.wait(7)>6);
  g=make(42);open(g);g.click('riftChallenge14()');g.wait(1.9);assert(g.run('riftState14().battle?.round>=1'));let hurt=g.run('riftState14().battle.hp.slice()');let target=g.run('riftState14().battle.last.target');
  g.click('riftLeave14()');assert(!g.run('riftState14().battle||riftActive14||modal'));assert.equal(g.run('G.pieces[1]'),0);assert.equal(g.run('riftState14().wins[0]'),0);

@@ -4,7 +4,7 @@ function veinReserve14(i){let living=G.people.filter(h=>!h.fallen),need=living.f
 function autoMineTick14(){
   if(!G||G.veinAuto14===false)return;
   let gv=(G.veinGuards14||[]).filter(id=>canGuard14(G.people?.[id])).length;
-  let gp=(G.puppets14||[]).filter(p=>p.job==='vein').length;
+  let gp=(G.puppets14||[]).filter(p=>p.job==='vein'&&(p.dur14??100)>0).length;
   if(!gv&&!gp)return;
   syncStoneWallet14();
   let v=G.vein14??={last:[-999,-999,-999,-999],tries:[0,0,0,0],total:[0,0,0,0]};

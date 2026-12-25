@@ -41,7 +41,7 @@ assert.match(script, /if\(!G\.cash\)return \['灵石告罄 · 前往灵脉采集
 assert.match(script, /function riftBestTeam14\(/, '应有最强6人一键编队');
 assert.match(script, /function riftHealTeam14\(/, '应有回春整队按钮');
 assert.match(script, /got=firstClear;if\(firstClear\)/, '星坠峡应支持首通必得 1 份材料');
-assert.match(script, /r\.pity\[r\.zone\]>=z\.pity/, '星坠峡应按区域独立保底计数');
+assert.match(script, /r\.pity\[r\.zone\]>=Math\.min\(3,z\.pity\)/, '星坠峡应按区域独立保底计数');
 assert.match(script, /G\.insight=\(G\.insight\|\|0\)\+loot\.insight/, '星坠峡胜利应奖励参悟而非灵石');
 
 console.log('PASS 12 项可玩性、性能、星坠峡平衡与三峰灵脉联动检查');

@@ -24,8 +24,8 @@ if(process.env.SIM_OUTPUT)require('fs').writeFileSync(process.env.SIM_OUTPUT,JSO
 let g=make(42);g.run("G.riftMap14={zone:2,team:[],pity:[1,2,3],wins:[5,6,7],readyAt:[10,20,30],log:[]};save(true)");
 let re=make(42,Object.fromEntries(g.store));assert.equal(re.run('riftState14().wins.length'),12);assert.equal(re.run('riftState14().wins.slice(0,3).join()'),'5,6,7');assert.equal(re.run('riftState14().readyAt.slice(0,3).join()'),'10,20,30');
 // Above-cap repeated resource, rare equipment, named unique relics and bugs use existing inventory APIs.
-g=make(73);g.run("G.pieces=[120,120,120];G.riftMap14=undefined;let r=riftState14();r.zone=11;var z=riftZones14[r.zone],loot={...riftLootTable14(z.baseLv),gear6:100,unique:100,supreme:100,bugs:100};var startCash=G.cash;for(let i=0;i<13;i++){r.pity[r.zone]=z.pity-1;riftRewards14(r,z,loot,false)}");
-assert.equal(g.run('G.pieces[2]'),120+13*4);
+g=make(73);g.run("G.pieces=[120,120,120];G.riftMap14=undefined;let r=riftState14();r.zone=11;var z=riftZones14[r.zone],loot={...riftLootTable14(z.baseLv),gear6:100,unique:100,supreme:100,bugs:100,event:0};var startCash=G.cash;for(let i=0;i<13;i++){r.pity[r.zone]=z.pity-1;riftRewards14(r,z,loot,false)}");
+assert.equal(g.run('G.pieces[2]'),120+13*8);
 assert(g.run('G.bag.filter(e=>e.q===6).length>=13'));assert(g.run('G.hoard.some((n,i)=>i>=100&&i<200&&n===1)'));assert(g.run('G.hoard.some((n,i)=>i>=200&&n===1)'));assert(g.run('G.hoard.slice(100).every(n=>n<=1)'));assert(g.run('Object.keys(G.bugs17).some(k=>+k>=20&&+k<30)'));assert.equal(g.run('G.cash'),g.run('startCash'));
 // Healing only after world time elapsed, no medicine/heal exploit.
 g=make(2026);prepareRiftParty(g);open(g);g.click('riftChallenge14()');g.wait(24);let id=g.run('G.people.find(h=>h.riftRecovery14).i');assert.equal(g.run('G.people['+id+'].hp'),1);g.click('riftLeave14()');g.run('G.pills[1]=5;patchHP13(G.people['+id+'],9999);');assert.equal(g.run('G.people['+id+'].hp'),1);let rest=g.run('G.people['+id+'].restUntil');g.run('medicate('+id+')');assert.equal(g.run('G.people['+id+'].restUntil'),rest);assert.equal(g.run('G.pills[1]'),5);

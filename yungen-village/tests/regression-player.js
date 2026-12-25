@@ -27,7 +27,7 @@ let st=JSON.parse(g.run('JSON.stringify(riftEnemyStats14(riftState14().team.map(
 assert.equal(g.run('riftEnemyStats14([],0).enemyHp'),st.enemyHp,'妖兽血量不随队伍战力增长');
 assert(st.rounds>=5&&st.rounds<=16,'开局战斗不是一击秒杀');
 g.click('riftChallenge14()');g.wait(24);let prev=g.status().rift.log.at(-1);assert(/(?:鏖战 | · )(?:[5-9]|1[0-6]) 回合/.test(prev),prev);
-g.click('riftChallenge14()');assert.match(g.nodes.get('note').textContent,/尚未刷新/);
+if(g.run('riftState14().lootPending14'))g.click('closeRiftLoot14()');g.click('riftChallenge14()');assert.match(g.nodes.get('note').textContent,/尚未刷新/);
 g.click('riftSetZone14(1)');g.click('riftChallenge14()');assert.match(g.nodes.get('note').textContent,/同境界/);close(g);
 hub(g,'sect()');assert(!g.options().some(x=>x.cmd==='rankUp()'),'不达晋升条件不显示可点击按钮');close(g);
 // Controlled late-game fixture: click the actual ready-for-dew action, not a new simulated economic rule.
