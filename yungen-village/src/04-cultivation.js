@@ -209,39 +209,66 @@ let calm=h.line==null
 h.mp=Math.min(maxi15(h),h.mp+dt*maxi15(h)*(calm?.065:.012))
 h.sp=Math.min(mind15(h),h.sp+dt*mind15(h)*(calm?.052:.005))}
 function stats15(h){return {...(h.i!=null?baseTool15(h):{insight15:h.bio.mind*.002}),soul:hasSoul15(h)?soulFactor15(h):0,mp:h.mp,sp:h.sp,maxMp:maxi15(h),maxSp:mind15(h),baseSp19:mind15(h)-(h.sense19||0),strain19:strain19(h),gear:h.gear,pref:h.pref15,off:h.off15||{},paper:h.charm15,policy:h.tactic15||0}}
+// Every item has independent active-use attributes. Derived from stored runes and quality,
+// so old saves, wash rolls and polish immediately use the same rules without rerolling.
+const highGrade15=[0,0,0,0,.13,.28,.46]
+function itemTraits15(e){
+ let q=fit(e.q||0,0,6),r=[0,0,0,0,0,0];
+ for(let [k,v] of [...(e.base||[]),...(e.mods||[])])if(k>=0&&k<6)r[k]+=Math.max(0,Number(v)||0)/(k===1?4:1);
+ for(let v of e.etch||[])if(v.k>=0&&v.k<6)r[v.k]+=Math.max(0,Number(v.v)||0)/(v.k===1?4:1);
+ let hi=highGrade15[q],strength=1+hi,mp=1-Math.min(.38,hi*.48+r[1]*.0025),sp=1-Math.min(.38,hi*.42+r[3]*.004),crit=Math.min(.32,.02+q*.011+hi*.15+r[4]*.004),critPower=1.35+hi*.4;
+ return {strength,mp,sp,crit,critPower,heal:(e.k===1?.09:e.k===7?.24:0)*(strength+Math.min(.24,r[5]*.012)),
+  mpReturn:e.k===1?.08*strength:0,spReturn:e.k===8?.25*strength:0,
+  guard:e.k===3||e.k===5?Math.min(.68,.44+hi*.35+r[3]*.003):0,guardTime:1.8*strength,
+  stun:e.k===0?.72*strength:e.k===4?.4*strength:0,expose:e.k===4||e.k===9?.24*(strength+Math.min(.2,r[2]*.01)):0,
+  drain:e.k===4?Math.min(.35,.2*strength):0,burn:e.k===2?.32*strength:0};
+}
+function itemCosts15(u,k){
+ let m=u.maxMp/160,s=(u.baseSp19||u.maxSp)/80*(u.strain19??1),e=u.gear?.[k],t=e?itemTraits15(e):{mp:1,sp:1};
+ return [Math.ceil((cost15[k]??27)*m*t.mp),Math.ceil((sense15[k]??12)*s*t.sp)];
+}
 function choose15(u,turn,life,force=-1){
-let m=u.maxMp/160,s=(u.baseSp19||u.maxSp)/80*(u.strain19??1)
-let k=force
-if(k===-1){
-if(u.policy===2&&u.paper>0&&turn===1)k=10
-else if(u.policy!==1||u.mp>u.maxMp*.48){
-let list=u.gear.filter(e=>e&&!u.off[e.k]&&u.mp>=Math.ceil(m*cost15[e.k])+(life<.35&&e.k===7?0:Math.ceil(m*27))&&u.sp>=Math.ceil(s*sense15[e.k])).sort((a,b)=>b.q-a.q||a.k-b.k)
-if(turn%2===1&&list.length)k=(list.find(e=>e.k===1&&u.mp<u.maxMp*.55||e.k===7&&life<.48)||list.find(e=>e.k===u.pref&&u.last15!==e.k)||list[(turn>>1)%list.length]).k
-else if(turn%2===0)k=11}}
-if(k===10&&u.paper>0){u.paper--;return {k,name:'离火符',power:1.85}}
-if(k>=0&&k!==10&&(k===11||u.gear[k])){
-let a=Math.ceil((cost15[k]??27)*m),b=Math.ceil((sense15[k]??12)*s)
-if(u.mp>=a&&u.sp>=b){
-u.mp-=a;u.sp-=b;u.last15=k
-let e=u.gear[k],power=e?multiplier15(u,e):1.38+u.soul
-if(k===1)u.mp=Math.min(u.maxMp,u.mp+.08*u.maxMp)
-if(k===8)u.sp=Math.min(u.maxSp,u.sp+.25*u.maxSp)
-return {k,power,name:e?.name||'神通'}}}
-u.mp=Math.min(u.maxMp,u.mp+.105*u.maxMp);u.sp=Math.min(u.maxSp,u.sp+(.12+(1-(u.strain19??1))*.2)*u.maxSp)
-return {k:-1,power:1,name:'回气'}}
+ let k=force;
+ if(k===-1){
+  if(u.policy===2&&u.paper>0&&turn===1)k=10;
+  else if(u.policy!==1||u.mp>u.maxMp*.48){
+   let reserve=itemCosts15(u,11)[0];
+   let list=u.gear.filter(e=>{if(!e||u.off[e.k])return false;let [a,b]=itemCosts15(u,e.k);return u.mp>=a+(life<.35&&e.k===7?0:reserve)&&u.sp>=b}).sort((a,b)=>b.q-a.q||a.k-b.k);
+   if(turn%2===1&&list.length)k=(list.find(e=>e.k===1&&u.mp<u.maxMp*.55||e.k===7&&life<.48)||list.find(e=>e.k===u.pref&&u.last15!==e.k)||list[(turn>>1)%list.length]).k;
+   else if(turn%2===0)k=11;
+  }
+ }
+ if(k===10&&u.paper>0){u.paper--;return {k,name:'离火符',power:1.85}}
+ if(k>=0&&k!==10&&(k===11||u.gear[k])){
+  let [a,b]=itemCosts15(u,k);
+  if(u.mp>=a&&u.sp>=b){
+   u.mp-=a;u.sp-=b;u.last15=k;
+   let e=u.gear[k],traits=e?itemTraits15(e):null,power=e?multiplier15(u,e):1.38+u.soul,critical=!!traits&&Math.random()<traits.crit;
+   if(traits){u.mp=Math.min(u.maxMp,u.mp+traits.mpReturn*u.maxMp);u.sp=Math.min(u.maxSp,u.sp+traits.spReturn*u.maxSp);if(critical)power*=traits.critPower;}
+   return {k,power,name:(e?.name||'神通')+(critical?' · 暴击':''),traits,critical};
+  }
+ }
+ u.mp=Math.min(u.maxMp,u.mp+.105*u.maxMp);u.sp=Math.min(u.maxSp,u.sp+(.12+(1-(u.strain19??1))*.2)*u.maxSp);
+ return {k:-1,power:1,name:'回气'};
+}
 function invoke15(h){
-let u=stats15(h);u.last15=h.last15
-let act=choose15(u,h.strike+1,h.hp/hpmax(h),h.next15??-1)
-delete h.next15;h.mp=u.mp;h.sp=u.sp;h.charm15=u.paper;h.last15=u.last15
-let k=act.k
-if(h.burn15>0){h.burn15--;act.power+=.32}
-if(k===11&&made13(h,1))h.hp=Math.min(hpmax(h),h.hp+Math.floor(hpmax(h)*.08));if(k===11&&made13(h,2))h.mp=Math.min(maxi15(h),h.mp+.08*maxi15(h));if(k===0)F.stun=Math.max(.72,F.stun)
-if(k===1||k===7)h.hp=Math.min(hpmax(h),h.hp+Math.ceil(hpmax(h)*(k===1?.09:.24)))
-if(k===2)h.burn15=2
-if(k===3||k===5)F.shield=Math.max(F.shield,1.8)
-if(k===4)F.stun=Math.max(.4,F.stun);if(k===4||k===9)F.break=Math.max(F.break,2.4)
-h.fx15=k;effect(h,k===11?books[slot14(h,2)]:act.name,k===-1?'#83d7fb':'#ffd58e')
-return act}
+ // Do not even consume resources or apply status for a suppressed caster.
+ if(!strikeOK(h))return {k:-1,power:0,name:'境界压制'};
+ let u=stats15(h);u.last15=h.last15;
+ let act=choose15(u,h.strike+1,h.hp/hpmax(h),h.next15??-1);
+ delete h.next15;h.mp=u.mp;h.sp=u.sp;h.charm15=u.paper;h.last15=u.last15;
+ let k=act.k,t=act.traits;
+ if(h.burn15>0){h.burn15--;act.power+=h.burnPower15??.32}
+ if(k===11&&made13(h,1))h.hp=Math.min(hpmax(h),h.hp+Math.floor(hpmax(h)*.08));if(k===11&&made13(h,2))h.mp=Math.min(maxi15(h),h.mp+.08*maxi15(h));
+ if(t){
+  if(t.stun)F.stun=Math.max(t.stun,F.stun);
+  if(t.heal)h.hp=Math.min(hpmax(h),h.hp+Math.ceil(hpmax(h)*t.heal));
+  if(t.burn){h.burn15=2;h.burnPower15=t.burn}
+  if(t.guard){F.shield=Math.max(F.shield,t.guardTime);F.toolGuard15=Math.max(F.toolGuard15||0,t.guard)}
+  if(t.expose){F.break=Math.max(F.break,2.4*t.strength);F.toolExpose15=Math.max(F.toolExpose15||0,t.expose)}
+ }
+ h.fx15=k;effect(h,k===11?books[slot14(h,2)]:act.name,k===-1?'#83d7fb':'#ffd58e');return act;
+}
 function meter15(s,n,d,col){
 let v=Math.min(100,Math.max(0,100*n/d))
 return '<div class=meter15><span>'+s+'</span><strong>'+Math.floor(n).toLocaleString()+' / '+d.toLocaleString()+'</strong><div><i style="width:'+v+'%;background:'+col+'"></i></div></div>'}
@@ -251,22 +278,23 @@ let i=h.i;initBag15(h)
 return '<div class=hero15><div><canvas id=man width=400 height=540></canvas></div><div>'+vitals15(h)+para('攻击 '+pretty13(hitPower13(h))+'　余寿 '+remaining(h)+' 年')+'</div></div>'+para(trialInfo(h)+'　'+ageText14(h))+relicStrip(h)+
 '<div class=row><b>储物袋 · '+h.gear.filter(Boolean).length+' / 10</b>'+btn('离火符 ×'+h.charm15,'paper15('+i+')',true)+'</div>'+
 group(['均衡催宝','节省法力','先手用符'].map((s,j)=>btn(s,'G.people['+i+'].tactic15='+j+';profile('+i+')',(h.tactic15||0)===j)).join(''))+
-'<div class=pack15>'+types15.map((v,k)=>{let e=h.gear[k];return '<button onclick="slotView('+i+','+k+')">'+(e?token15(k,e.q):'<em>＋</em>')+'<small>'+(e?e.name:v)+'</small><small>'+(e?h.off15?.[k]?'已停用':(k===h.pref15?'★':'')+pretty13(estimate15(h,e)):'取宝')+'</small></button>'}).join('')+'</div>'+para('讨妖得宝，随队修士优先拾取。★ 优先催动，单次耗法 20%～35%。自动催宝预留一次神通，危急疗伤除外。')}
+'<div class=pack15>'+types15.map((v,k)=>{let e=h.gear[k];return '<button onclick="slotView('+i+','+k+')">'+(e?token15(k,e.q):'<em>＋</em>')+'<small>'+(e?e.name:v)+'</small><small>'+(e?h.off15?.[k]?'已停用':(k===h.pref15?'★':'')+pretty13(estimate15(h,e)):'取宝')+'</small></button>'}).join('')+'</div>'+para('讨妖得宝，随队修士优先拾取。★ 优先催动，高阶法宝催动威力、效率与特殊效果更高；仅出手生效。自动催宝预留一次神通，危急疗伤除外。')}
 function token15(k,q){return '<em style="color:'+qcolor[q]+'">'+['峯','鼎','焰','鏡','縛','印','雷','藥','風','梭'][k]+'</em>'}
 function paper15(i){let h=G.people[i];panel('离火符 · '+names(i),card('<b>余 '+h.charm15+' 张 · 一击 185% 威力</b>'+para('每次使用销毁一张，无需法力神识。先手用符策略每场自动用一张，切磋也会消耗。每张需 2 草和 1 典籍。')+para('灵草 '+G.herb+' · 典籍 '+G.scroll)+group(btn('画一张','write15('+i+',1)',true)+btn('画五张','write15('+i+',5)')+btn('下击用符','queue15('+i+',10)')))+btn('回储物袋','profile('+i+')'))}
 function write15(i,n){if(G.herb<2*n||G.scroll<n)return note('材料不足');G.herb-=2*n;G.scroll-=n;G.people[i].charm15+=n;save();paper15(i)}
 function queue15(i,k){let h=G.people[i];if(k===10&&!h.charm15)return note('请先画符');h.next15=k;hideItem();closePanel();note('已安排下次有效出手，法力不足将回气')}
-function toolPanel15(h,e){let i=h.i,k=e.k
-return (e.source18?para(e.source18):'')+card('<b>'+desc15[k]+'</b>'+para('消耗法力 '+Math.ceil(cost15[k]*maxi15(h)/160)+'（约 '+Math.round(cost15[k]/1.6)+'%） · 神识 '+Math.ceil(sense15[k]*(mind15(h)-(h.sense19||0))/80*strain19(h))+'　可反复催动')+group(btn(h.pref15===k?'已优先':'优先催动','prefer15('+i+','+k+',1)',true)+btn(h.off15?.[k]?'启用':'停用','prefer15('+i+','+k+',0)') +btn('下击使用','queue15('+i+','+k+')')+btn('对比','hideItem();compare15('+i+','+k+')')))}
+function toolPanel15(h,e){let i=h.i,k=e.k,u=stats15(h);let costs=itemCosts15({...u,gear:{[k]:e}},k)
+return (e.source18?para(e.source18):'')+card('<b>'+desc15[k]+'</b>'+para('消耗法力 '+costs[0]+'（约 '+Math.round(costs[0]*100/maxi15(h))+'%） · 神识 '+costs[1]+'　可反复催动')+group(btn(h.pref15===k?'已优先':'优先催动','prefer15('+i+','+k+',1)',true)+btn(h.off15?.[k]?'启用':'停用','prefer15('+i+','+k+',0)') +btn('下击使用','queue15('+i+','+k+')')+btn('对比','hideItem();compare15('+i+','+k+')')))}
 function prefer15(i,k,v){let h=G.people[i];h.off15??={};if(v){h.pref15=k;h.off15[k]=false}else h.off15[k]=!h.off15[k];save();slotView(i,k)}
 const runes15=splitWords('锋纹 岩纹 炎纹 玄纹 星纹 月纹'),ratios15=[1.6,.85,1.48,1.16,1.32,1.25,2.25,.76,1.4,1.99]
 function multiplier15(u,e){
-let n=gearScore(e)
-return Math.round((ratios15[e.k]+e.q*.082+Math.min(.68,n/1030)+(u.insight15||0))*.68*1000)/1000}
+let n=gearScore(e),t=itemTraits15(e)
+return Math.round((ratios15[e.k]+e.q*.082+Math.min(.68,n/1030)+(u.insight15||0))*.68*t.strength*1000)/1000}
 function baseTool15(h){return {insight15:(h.sense19||0)*.002+Math.min(.38,(h.bio.mind-30)*.002+sectBuff13(h,2)*.003)}}
 function estimate15(h,e){return Math.round(hitPower13(h)*multiplier15(baseTool15(h),e))}
-function perf15(h,e){let a=hitPower13(h),b=multiplier15(baseTool15(h),e)
-return '<div class=spec15><small>'+names(h.i)+' · '+stage(h)+'　单次催动</small><strong>'+pretty13(Math.round(a*b))+'</strong> <small>预计威力</small>'+para('自身攻击 '+pretty13(a)+' × '+(b*100).toFixed(1)+'% · '+desc15[e.k])+para('倍率计入神识修炼、悟性、术伤功法、品质与器纹。实伤另计压制、功法触发及敌方减免。')+'</div>'}
+function perf15(h,e){let a=hitPower13(h),b=multiplier15(baseTool15(h),e),t=itemTraits15(e),u=stats15(h),[mp,sp]=itemCosts15({...u,gear:{[e.k]:e}},e.k),pct=n=>(n*100).toFixed(1)+'%',extras=[];
+ if(t.heal)extras.push('恢复气血 '+pct(t.heal));if(t.mpReturn)extras.push('返还法力 '+pct(t.mpReturn));if(t.spReturn)extras.push('返还神识 '+pct(t.spReturn));if(t.guard)extras.push('减伤 '+pct(t.guard)+' / '+t.guardTime.toFixed(2)+'秒');if(t.stun)extras.push('定身 '+t.stun.toFixed(2)+'秒');if(t.expose)extras.push('破甲增伤 '+pct(t.expose));if(t.drain)extras.push('拘魂削神识 '+pct(t.drain));if(t.burn)extras.push('后两击额外威力 '+pct(t.burn));
+ return '<div class=spec15><small>'+names(h.i)+' · '+stage(h)+'　单次催动</small><strong>'+pretty13(Math.round(a*b))+'</strong> <small>未暴击基础威力</small>'+para('自身攻击 '+pretty13(a)+' × '+pct(b)+' · '+desc15[e.k])+para('法力 '+mp+' · 神识 '+sp+' · 暴击率 '+pct(t.crit)+' · 暴击威力 '+pct(t.critPower))+para(extras.join('　')||'专注爆发，无附加效果')+para('锋岩炎玄星月器纹与品质影响催动倍率、消耗或附加效果；不提供常驻属性。境界压制优先，无法跨大境界伤害。')+'</div>'}
 function soulFactor15(h,a=catalog[h.ancient]){
 let e=h.sigil?.gem13
 return (a?(.16+a.v*.012)*relicScale(a,h):[.42,.26,.3,.48][h.sigil?.craft]||.15)+gemPower(h)*.01+Math.min(.4,etchSum(e?.etch||[])*.0008)}
@@ -417,15 +445,15 @@ function duelState15(x,y){return {pair:[x,y],hp:[x.hp,y.hp],timer:.65,elapsed:0,
 function strike15(d){
 let k=d.turn,u=d.pair[k],v=d.pair[1-k],t=d.hp,cmd=k===0?d.cmd??-1:-1
 if(!k)delete d.cmd
-let act=u.cap<v.rank?{k:-1,power:0,name:'境界压制'}:choose15(u,(u.hits=(u.hits||0)+1),t[k]/u.hp,cmd),b=act.k
+let blocked=u.cap<v.rank||Math.floor(u.rank/3)<Math.floor(v.rank/3),act=blocked?{k:-1,power:0,name:'境界压制'}:choose15(u,(u.hits=(u.hits||0)+1),t[k]/u.hp,cmd),b=act.k,a=act.traits
 if(b===11)act.name=u.beast17?'吞霞裂空吼':books[u.book]
-let n=u.cap<v.rank?0:Math.floor(u.rank/3)>Math.floor(v.rank/3)?v.hp:Math.round(u.atk*(act.power+(u.burn>0?.32:0))*(u.rank<v.rank?.75:1)*(.92+Math.random()*.16)*(v.guard?.56:1)*(v.exposed?1.24:1))
-v.guard=false;v.exposed=false;if(u.burn>0)u.burn--
-if(b===11&&u.i!=null&&made13(G.people[u.i],1))t[k]=Math.min(u.hp,t[k]+Math.round(u.hp*.08));if(b===11&&u.i!=null&&made13(G.people[u.i],2))u.mp=Math.min(u.maxMp,u.mp+.08*u.maxMp);if(b===1||b===7)t[k]=Math.min(u.hp,t[k]+Math.round(u.hp*(b===1?.09:.24)))
-if(b===2)u.burn=2
-if(b===3||b===5)u.guard=true
-if(b===4||b===9)v.exposed=true
-if(b===4)v.sp=Math.max(0,v.sp-v.maxSp*.2)
+let n=blocked?0:Math.floor(u.rank/3)>Math.floor(v.rank/3)?v.hp:Math.round(u.atk*(act.power+(u.burn>0?(u.burnPower15??.32):0))*(u.rank<v.rank?.75:1)*(.92+Math.random()*.16)*(v.guard?1-(typeof v.guard==='number'?v.guard:.44):1)*(v.exposed?1+(typeof v.exposed==='number'?v.exposed:.24):1))
+if(!blocked){v.guard=false;v.exposed=false;if(u.burn>0)u.burn--}
+if(b===11&&u.i!=null&&made13(G.people[u.i],1))t[k]=Math.min(u.hp,t[k]+Math.round(u.hp*.08));if(b===11&&u.i!=null&&made13(G.people[u.i],2))u.mp=Math.min(u.maxMp,u.mp+.08*u.maxMp);if(a?.heal)t[k]=Math.min(u.hp,t[k]+Math.round(u.hp*a.heal))
+if(a?.burn){u.burn=2;u.burnPower15=a.burn}
+if(a?.guard)u.guard=a.guard
+if(a?.expose)v.exposed=a.expose
+if(a?.drain)v.sp=Math.max(0,v.sp-v.maxSp*a.drain)
 t[1-k]=Math.max(0,t[1-k]-n)
 d.log.unshift(u.name+' · '+act.name+'　'+(n?pretty13(n):'未破防'));d.seq++;d.last={k,n,b,act,at:d.elapsed}
 d.turn=b===0&&n&&!d.combo?k:1-k;d.combo=d.turn===k;d.timer=.64
@@ -968,7 +996,7 @@ const craftYears19=(h,k)=>Math.max(4,[7,9,12,20][k]-Math.floor((h.sense19||0)/15
 function studyYears19(h,j){
 let a=codex13[j],l=h.skills?.[j]||0
 return Math.max(2,5+Math.floor(a.rank/2)+2*l+(a.slot===2?2:0)-Number(h.bio.elements.includes(a.el))-Number(h.bio.mind>=85)-Math.floor((h.sense19||0)/20)-(h.guide19===j?2:0))}
-function free19(h){return !veinGuardBusy14(h)&&!puppetBusy14(h)&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.mode!=='返村'&&!(G.cup&&!G.cup.done)&&!spar15}
+function free19(h){return !veinGuardBusy14(h)&&!puppetBusy14(h)&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.mode!=='返村'&&h.mode!=='炼丹备药'&&!(G.cup&&!G.cup.done)&&!spar15}
 function ready19(h,n){
 if(h.mode==="做工"){note("请等本批生产完成再入关");return false}if(!free19(h)){note('须先出关、结束战斗或养伤归峰');return false}
 if(remaining(h)<=n){note('余寿不足，请先延寿');return false}
@@ -989,7 +1017,7 @@ if(n===5&&(h.sense19||0)>=60)return note('神识已臻圆满')
 if(n!==5&&h.xp>=limit(h))return note('修为已满，先看突破条件')
 start19(h,n===5?'sense':'qi',n)}
 function plan19(h){
-if(!free19(h)||h.auto19===false||h.mode==='做工'||trialReady(h)||G.year<(h.after19||0)||G.year<4||G.focus.includes(h.i))return
+if(h.bindPending13||!free19(h)||h.auto19===false||h.mode==='做工'||trialReady(h)||G.year<(h.after19||0)||G.year<4||G.focus.includes(h.i))return
 let alive=G.people.filter(v=>!v.fallen),count=alive.filter(v=>v.deep19).length
 if(count>=Math.floor(alive.length/3)||alive.filter(v=>!veinGuardBusy14(v)&&!puppetBusy14(v)&&!v.deep19&&!v.rolling&&!injured(v)&&v.life.policy!==1).length<=3)return
 let j=h.nextBooks19?.find(id=>!h.skills[id]&&available13(h,id))
@@ -1086,7 +1114,7 @@ if(which=="shop")return buildMode();modal=which;$('cover').hidden=false;$('title
 let body='',h=G.people[focusId],i=h.i
 if(which=='hero')return profile(focusId)
 if(which=='qi'){body='<p>共 6 点灵气，剩余 <b>'+(6-G.qi.reduce((a,b)=>a+b))+'</b>。先减后加，调整立即生效。</p>'+['洞府','药田','山林'].map((s,j)=>'<article><div class=row><b>'+s+'</b>'+pill('－',false,'qi('+j+',-1)')+G.qi[j]+pill('＋',true,'qi('+j+',1)')+'</div><p>'+['每次修炼额外获得 '+G.qi[0]*2+' 修为','每 14 秒额外产出 '+G.qi[1]+' 灵草','每次遭受攻击减伤 '+G.qi[2]*2][j]+'</p></article>').join('')}
-if(which=='raid')return fieldMenu();if(which=='log')body=book()+'<p>点山峰议事，点修士看详情。村外自动战斗胜利可得灵草。灵石只能通过灵脉采集入库。</p><article>开村以来消费记录 <b>'+G.sales+' 灵石</b><br>完成 '+G.wins+' 次讨妖 · '+Math.floor(G.time)+' 秒</article><div class=group>'+pill('本地存档',false,'manualSave()')+pill('重新开局',false,"openPanel('reset')")+'</div>'+G.log.slice(0,25).map(l=>'<p><small>'+l[0]+'s　</small>'+l[1]+'</p>').join('')
+if(which=='raid')return fieldMenu();if(which=='log')body=book()+'<p>点山峰议事，点修士看详情。村外自动战斗胜利可得灵草。灵石只能通过灵脉采集入库。</p><article>灵石制后日常消费记录 <b>'+G.sales+' 灵石</b><br>完成 '+G.wins+' 次讨妖 · '+Math.floor(G.time)+' 秒</article><div class=group>'+pill('本地存档',false,'manualSave()')+pill('重新开局',false,"openPanel('reset')")+'</div>'+G.log.slice(0,25).map(l=>'<p><small>'+l[0]+'s　</small>'+l[1]+'</p>').join('')
 if(which=='reset')body='<p>当前进度将被新村覆盖。</p><div class=group>'+pill('取消',false,'closePanel()')+pill('确认重开',true,'particles=[];fresh();syncTown();closePanel();draw()')+'</div>'
 $('content').innerHTML=body;document.querySelector('section').scrollTop=0
 }

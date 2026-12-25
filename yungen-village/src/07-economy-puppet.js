@@ -13,7 +13,7 @@ function takeSubStone14(req){if(!canSubStone14(req))return false;G.stoneWallet14
 
 // 非战斗弟子驻守灵脉（加速冷却、提升成功率与产量，仍保持灵脉采集为唯一灵石来源）
 function veinGuardBusy14(h){return !!h&&(G.veinGuards14||[]).includes(h.i)}
-function canGuard14(h){return !!h&&G.pendingRift17?.i!==h.i&&!G.riftMap14?.battle?.ids?.includes(h.i)&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
+function canGuard14(h){return !!h&&!h.bindPending13&&G.pendingRift17?.i!==h.i&&!G.riftMap14?.battle?.ids?.includes(h.i)&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
 function placeGuard14(h){G.queue=G.queue.filter(i=>i!==h.i);G.focus=G.focus.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.mode='灵脉驻守';}
 function guardAutoQuota14(){return Math.max(0,Math.min(G.veinGuardTarget14||0,Math.max(1,G.people.filter(h=>!h.fallen).length-3)))}
 function reconcileGuards14(){
@@ -144,7 +144,7 @@ function allMaterials14(){
     m.name==='灵草'?(G.herb||0):m.name==='玄铁'?(G.ore||0):m.name==='妖核'?(G.core||0):m.name==='灵髓 / 淬砂'?((G.jade||0)+' / '+(G.quench||0)):m.name==='典籍'?(G.scroll||0):m.name==='仙晶'?(G.over?.shard||0):0
   }));
   // 丹药（动态读取 pills）
-  if(typeof pills!=='undefined')pills.forEach((n,i)=>list.push({name:n,cat:'craft',qty:G.pills?.[i]||0,src:'丹房炼制 / 百业丹炉',use:['增进修为','恢复气血','护佑渡劫','引动灵兽'][i]||'丹药消耗',rate:'炼丹即时入库',go:'work(1)'}));
+  if(typeof pills!=='undefined')pills.forEach((n,i)=>list.push({name:n,cat:'craft',qty:G.pills?.[i]||0,src:'丹房炼制 / 百业丹炉',use:pillDesc21(i),rate:'炼丹即时入库',go:'work(1)'}));
   // 符箓（动态读取 G.runes）
   ['天火符','镇灵符','护身符'].forEach((n,i)=>list.push({name:n,cat:'craft',qty:G.runes?.[i]||0,src:'百业符坊 / 落雷奇遇',use:'出战辅助、破防与护身',rate:'符坊稳定产出',go:'industry()'}));
   // 钓鱼台 6 种灵鱼（动态读取 fishNames19）

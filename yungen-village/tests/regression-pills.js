@@ -1,0 +1,33 @@
+const assert=require('assert'),{make,prepareRiftParty}=require('./helpers/player-harness');
+const json=(g,code)=>JSON.parse(g.run('JSON.stringify('+code+')'));
+let g=make(42);g.run('G.pills=[9,8,7,6];save(true)');g=make(42,Object.fromEntries(g.store));
+assert.deepEqual(json(g,'G.pills'),[9,8,7,6,0,0,0,0],'旧档丹药原样保留');
+prepareRiftParty(g,2);g.run('G.herb=G.core=200;G.pills=Array(8).fill(9);work(1,0)');
+let oldH=g.run('G.herb'),oldC=g.run('G.core'),old=g.run('G.pills[4]');
+g.click('brew(4)');assert.equal(g.run('G.herb'),oldH-g.run('herbs(4)'));assert.equal(g.run('G.core'),oldC-1);assert(g.run('G.pills[4]')>old);
+g.run("G.cash=0;G.stoneWallet14=[0,0,0,0];G.people[0].xp=0;G.people[0].sub=0;G.people[0].hp=hpmax(G.people[0]);work(1,0)");
+old=g.run('G.pills[0]');g.click('take(0,0)');assert.equal(g.run('G.pills[0]'),old-1);assert(g.run('G.people[0].xp')>0);assert.equal(g.run('G.people[0].lv'),2);
+let xp=g.run('G.people[0].xp');assert(!g.options().some(b=>b.cmd==='take(0,0)'),'显示药力冷却，无连续服用按钮');g.run('take(0,0)');assert.equal(g.run('G.pills[0]'),old-1);assert.equal(g.run('G.people[0].xp'),xp);
+g.run("G.people[0].hp=Math.floor(hpmax(G.people[0])*.30);G.people[0].tonic=5;work(1,0)");let hp=g.run('G.people[0].hp');old=g.run('G.pills[1]');g.click('take(0,1)');assert(g.run('G.people[0].hp')>hp);assert.equal(g.run('G.people[0].tonic'),5);assert.equal(g.run('G.pills[1]'),old-1);
+g.run("G.people[0].mp=0;G.people[0].sp=0;work(1,0)");g.click('take(0,4)');assert(g.run('G.people[0].mp/maxi15(G.people[0])')>=.48);g.click('take(0,5)');assert(g.run('G.people[0].sp/mind15(G.people[0])')>=.52);
+g.click('take(0,6)');g.click('take(0,7)');assert(g.run('pillBuffOn21(G.people[0],6)&&pillBuffOn21(G.people[0],7)'));assert(g.run('pillAttack21(G.people[0],{enemyLv:2,enemyRank:6})')>1);assert.equal(g.run('pillGuard21(G.people[0],{enemyLv:2})'),8);
+assert.equal(g.run('outgoing13(G.people[0],999999,{enemyLv:3,enemyRank:9})'),0,'丹药不突破大境界命中规则');assert.equal(g.run('pillAttack21(G.people[0],{enemyLv:3,enemyRank:9})'),1);assert.equal(g.run('pillGuard21(G.people[0],{enemyLv:3})'),0);assert.equal(g.run('enemyHit13(G.people[0],1,{enemyLv:3})'),g.run('hpmax(G.people[0])'),'高境攻击仍直接击败低境');
+g.run('G.time+=13');assert(!g.run('pillBuffOn21(G.people[0],6)||pillBuffOn21(G.people[0],7)'),'限时药力到期');
+g.run('G.people[0].restUntil=G.time+60;G.people[0].riftRecovery14=true;G.people[0].hp=1;G.people[0].pillCD21={};G.people[0].pillNext21=0');old=g.run('G.pills[1]');let rest=g.run('G.people[0].restUntil');
+g.run('medicate(0);recover12(G.people[0]);autoPillCare21(G.people[0]);take(0,4)');assert.equal(g.run('G.people[0].restUntil'),rest);assert.equal(g.run('G.people[0].hp'),1);assert.equal(g.run('G.pills[1]'),old);
+g.run('delete G.people[0].riftRecovery14;G.people[0].restUntil=G.time+60;G.people[0].pillCD21={};medicate(0)');assert.equal(g.run('G.people[0].restUntil'),rest-6);assert.equal(g.run('G.pills[1]'),old-1);g.run('medicate(0)');assert.equal(g.run('G.pills[1]'),old-1,'普通伤势也有冷却');
+// Auto-care in actual ordinary combat under controlled valid same-level frontier.
+g=make(73);prepareRiftParty(g,2);g.run("G.pills=Array(8).fill(10);G.opts.food=true;G.opts.storm=false;G.people.slice(1).forEach(h=>h.fallen=true);F=G.fronts[0];F.team=[0];F.phase='交战';F.enemyLv=2;F.enemyRank=8;F.type=2;let h=G.people[0];h.line=0;h.strike=0;h.hp=Math.floor(hpmax(h)*.2);h.mp=0;h.sp=0;G.nextCare=0;autoCare()");
+assert.equal(g.run('G.pills[1]'),9);assert(g.run('G.people[0].hp/hpmax(G.people[0])')>.5);
+g.run('G.time+=6;G.nextCare=0;autoCare()');assert.equal(g.run('G.pills[4]'),9);assert(g.run('G.people[0].mp/maxi15(G.people[0])')>=.48);
+g.run('G.time+=6;G.nextCare=0;autoCare()');assert.equal(g.run('G.pills[5]'),9);assert(g.run('G.people[0].sp/mind15(G.people[0])')>=.52);
+g.run('G.time+=6;G.nextCare=0;autoCare()');assert(g.run('pillBuffOn21(G.people[0],6)'));g.run('G.time+=6;G.nextCare=0;autoCare()');assert(g.run('pillBuffOn21(G.people[0],7)'));
+let counts=json(g,'G.pills');g.run("G.opts.food=false;G.time+=50;G.nextCare=0;G.people[0].hp=1;autoCare()");assert.deepEqual(json(g,'G.pills'),counts,'自动服丹开关真实生效');
+// Mature recipes are demanded and consumed from the real 丹炉 craft function, inventory targets stop waste.
+g=make(2026);prepareRiftParty(g,2);g.run("G.herb=G.core=200;G.opts.dan=true;G.pills=pillGoals21().map(v=>v+2);G.pills[4]=0;practiceCraft(G.people[0],1)");
+assert(g.run('G.pills[4]')>0);g.run('G.pills=pillGoals21().map(v=>v+2)');oldH=g.run('G.herb');oldC=g.run('G.core');g.run('practiceCraft(G.people[0],1)');assert.equal(g.run('G.herb'),oldH);assert.equal(g.run('G.core'),oldC);
+g.run("G.people[0].lv=1;G.people[0].sub=2;G.people[0].xp=limit(G.people[0]);G.people[0].line=null;G.people[0].rolling=null;G.pills[2]=0");
+let base=g.run('odds(G.people[0])');g.run('G.pills[2]=1');let boosted=g.run('odds(G.people[0])');assert(boosted>base&&boosted-base<=12&&boosted<=97);g.run('rollTrial(G.people[0])');assert.equal(g.run('G.pills[2]'),0);assert(g.run('G.people[0].rolling'));assert.equal(g.run('G.people[0].lv'),1);
+g.run('G.people[1].xp=0;G.pills[2]=1;rollTrial(G.people[1])');assert.equal(g.run('G.pills[2]'),1,'未达渡劫资格不消耗护劫丹');
+g.run('save(true)');let re=make(2026,Object.fromEntries(g.store));assert.equal(re.run('G.pills.length'),8);assert(re.run('G.pillStats21[2]')>=1);
+console.log('PASS 八丹药旧档迁移、真实配方与手动使用、冷却、普通与秘境伤势、同境硬门槛、自动补血回法神识和攻防、按需炼制及真实护劫消费');

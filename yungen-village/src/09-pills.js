@@ -1,0 +1,103 @@
+// 丹药：统一配方、冷却、实际消耗和策略。保留旧档 0~3 号丹药。
+const pillRecipes21=[
+ {herb:7,core:0,lv:0,cd:36,desc:'增进当前境界修为，随境界按修为需求适度提升（基础35起），不会跳过小境界灵石、渡劫、灵根或太初露要求。每6年最多一枚。'},
+ {herb:10,core:1,lv:0,cd:18,desc:'立即恢复35%气血；前5枚有效服用者各增12点基础气血（永久，仍受境界上限）。普通渡劫伤势缩短1~4年。秘境重伤闭关不可加速。每3年最多一枚。'},
+ {herb:14,core:2,lv:0,cd:0,desc:'实际引动渡劫时自动消耗一枚，雷劫成功率+12个百分点（最高97%）。不能用于提前突破或跳过结婴、机缘判定。'},
+ {herb:5,core:0,lv:0,cd:0,desc:'捕捉灵兽：普通消耗1枚，妖王消耗2枚，须有对应足迹。'},
+ {herb:9,core:1,lv:0,cd:15,desc:'恢复48%法力、8%气血；法力不足时优先在同境战斗中使用；秘境同境战每人最多一次回元/凝神。每2.5年最多一枚。'},
+ {herb:11,core:1,lv:1,cd:15,desc:'恢复52%神识、12%法力；神识不足时优先在同境战斗中使用；秘境同境战每人最多一次回元/凝神。每2.5年最多一枚。'},
+ {herb:15,core:2,lv:1,cd:36,desc:'恢复12%气血，12秒内同大境界巡山/妖王战防御+8基础值，不叠加、跨大境无效。每6年最多一枚。'},
+ {herb:16,core:2,lv:2,cd:36,desc:'12秒内，巡山/妖王战同大境界且满足小境界命中资格时，实际伤害+8%，不叠加、跨大境无效。每6年最多一枚。'}
+];
+function ensurePills21(){
+ G.pills??=[];for(let i=0;i<pillRecipes21.length;i++)if(!Number.isFinite(G.pills[i])||G.pills[i]<0)G.pills[i]=0;
+ G.pillStats21??=[];for(let i=0;i<pillRecipes21.length;i++)G.pillStats21[i]??=0;
+}
+function pillName21(j){return pills[j]||'丹药'}
+function pillDesc21(j){return pillRecipes21[j]?.desc||''}
+function pillRecipeOpen21(j){let r=pillRecipes21[j];return !!r&&G.people.some(h=>!h.fallen&&h.lv>=r.lv)}
+function pillCost21(j){let r=pillRecipes21[j];return r?Math.max(2,r.herb-(G.peaks17?.[1]||1)):Infinity}
+function pillCooldownLeft21(h,j){return Math.max(0,(h.pillCD21?.[j]||0)-G.time,(j===0?(h.drink||0)-G.time:0))}
+function pillBuffOn21(h,j){let b=h.pillBuff21?.[j];return !!b&&b.lv===h.lv&&b.rounds===(h.rounds||0)&&b.until>G.time&&!h.fallen&&h.hp>0&&!injured(h)}
+function pillAttack21(h,f){return h.lv===f.enemyLv&&strikeOK(h,f)&&pillBuffOn21(h,7)?1.08:1}
+function pillGuard21(h,f){return h.lv===f.enemyLv&&pillBuffOn21(h,6)?8:0}
+function pillStatus21(h){let t=[];for(let j of [6,7])if(pillBuffOn21(h,j))t.push(pills[j]+' '+Math.ceil(h.pillBuff21[j].until-G.time)+'秒');return t.join(' · ')}
+function pillTrialBonus21(){return (G.pills?.[2]||0)>0?12:0}
+function countPill21(j,n=1){ensurePills21();G.pillStats21[j]=(G.pillStats21[j]||0)+n}
+function pillRestore21(h,key,max,frac){h[key]=Math.min(max,Math.max(0,Number(h[key])||0)+Math.ceil(max*frac))}
+function pillReason21(h,j,woundOnly=false){
+ if(!h||h.fallen||h.hp<=0)return '此人不能服丹';
+ let r=pillRecipes21[j];if(!r||j===2||j===3)return '此丹用于渡劫或捕兽，不可直接服用';
+ if(h.lv<r.lv)return '此丹须'+realm[r.lv]+'境以上';
+ if(!(G.pills[j]>0))return '暂无此丹，请先炼制';
+ // 秘境重伤必须完整闭关，不允许任何丹药或复活效果缩短。
+ if(h.riftRecovery14)return '秘境重伤必须闭关至期满，不能以丹药立即恢复';
+ if(pillCooldownLeft21(h,j)>0)return '药力尚未化尽 · '+Math.ceil(pillCooldownLeft21(h,j))+'秒后可再服';
+ if(h.rolling||h.deep19||puppetBusy14(h))return '渡劫、闭关或主持铸造中不可服用';
+ if(woundOnly&&!injured(h))return '当前没有需要疗养的伤势';
+ if(injured(h))return j===1?'':'养伤时只能用血菩丹';
+ if(j===0&&(h.line!=null||h.xp>=limit(h)))return '战斗中或修为圆满，无需服用此丹';
+ if(j===1&&h.hp>=hpmax(h)&&(h.tonic||0)>=5)return '气血已满且淬体上限已满';
+ if(j===4&&h.mp>=maxi15(h)&&h.hp>=hpmax(h))return '法力气血已满';
+ if(j===5&&h.sp>=mind15(h)&&h.mp>=maxi15(h))return '神识法力已满';
+ if((j===6||j===7)&&pillBuffOn21(h,j))return '相同丹药效果尚在持续';
+ return '';
+}
+function usePill21(i,j,auto=false,woundOnly=false){
+ let h=G.people[i];ensurePills21();let reason=pillReason21(h,j,woundOnly);if(reason){if(!auto)note(reason);return false}
+ let oldHp=h.hp,oldMp=h.mp||0,oldSp=h.sp||0;
+ G.pills[j]--;countPill21(j);(h.pillCD21??={})[j]=G.time+pillRecipes21[j].cd;
+ let info='';
+ if(j===0){let n=Math.min(50+24*h.lv,Math.max(35,Math.round(limit(h)*.06)));info='修为 +'+gain(h,n);h.drink=G.time+pillRecipes21[j].cd}
+ if(j===1){
+  if(injured(h)){let years=Math.min(4,1+Math.floor(h.lv/3));let old=h.restUntil;h.restUntil=Math.max(G.time,h.restUntil-6*years);info='疗养减少 '+Math.ceil((old-h.restUntil)/6)+' 年';if(!injured(h))healStorm(h)}
+  else{let old=h.tonic||0;if(old<5)h.tonic=old+1;pillRestore21(h,'hp',hpmax(h),.35);info=(old<5?'淬体+12基础气血 · ':'')+'恢复气血 '+pretty13(h.hp-oldHp)}
+ }
+ if(j===4){pillRestore21(h,'mp',maxi15(h),.48);pillRestore21(h,'hp',hpmax(h),.08);info='法力 +'+Math.round(h.mp-oldMp)+' · 气血 +'+pretty13(h.hp-oldHp)}
+ if(j===5){pillRestore21(h,'sp',mind15(h),.52);pillRestore21(h,'mp',maxi15(h),.12);info='神识 +'+Math.round(h.sp-oldSp)+' · 法力 +'+Math.round(h.mp-oldMp)}
+ if(j===6||j===7){(h.pillBuff21??={})[j]={until:G.time+12,lv:h.lv,rounds:h.rounds||0};if(j===6)pillRestore21(h,'hp',hpmax(h),.12);info=j===6?'同境防御 +8 · 持续12秒':'同境伤害 +8% · 持续12秒'}
+ h.pillNext21=G.time+3.1;
+ log(names(i)+(auto?' 自主服用 ':' 服用 ')+pills[j]+' · '+info);
+ if(h.line!=null&&!injured(h))effect(h,pills[j],j===1?'#8bffb6':j===4?'#9bd9ff':j===5?'#d7b1ff':'#ffd88c');
+ save();if(!auto)note(names(i)+' · '+pills[j]+' · '+info);return true;
+}
+function autoPillCare21(h){
+ if(!G.opts.food||h.fallen||h.hp<=0||h.riftRecovery14||h.rolling||h.deep19||puppetBusy14(h)||h.mode==='炼丹备药'||G.time<(h.pillNext21||0))return false;
+ // 普通渡劫伤势可按冷却自动疗养；秘境伤势不进入此分支。
+ if(injured(h))return usePill21(h.i,1,true,true);
+ let f=h.line!=null?G.fronts?.[h.line]:null;
+ if(f){
+  // 只为同大境界有效参战者使用战斗丹药，避免把丹药浪费在必败的越境战斗。
+  if(f.phase!=='交战'||h.lv!==f.enemyLv||!strikeOK(h,f))return false;
+  if(h.hp<hpmax(h)*.44&&usePill21(h.i,1,true))return true;
+  if(h.mp<maxi15(h)*.24&&usePill21(h.i,4,true))return true;
+  if(h.sp<mind15(h)*.20&&usePill21(h.i,5,true))return true;
+  if(f.type===2&&(h.strike||0)<=4){if(h.hp<hpmax(h)*.8&&usePill21(h.i,6,true))return true;if(usePill21(h.i,7,true))return true}
+  return false;
+ }
+ if(h.mode==='做工')return false;
+ if(h.hp<hpmax(h)*.50&&usePill21(h.i,1,true))return true;
+ // 未圆满才用，优先留给至少有明显修为缺口的修士。
+ if(h.mode!=='返村'&&h.xp<limit(h)*.80&&usePill21(h.i,0,true))return true;
+ return false;
+}
+function pillGoals21(){
+ let alive=G.people.filter(h=>!h.fallen),n=alive.length,ready=alive.filter(h=>!h.rolling&&!injured(h)&&h.sub===2&&h.xp>=limit(h)*.8&&!sealed(h)).length;
+ return [Math.max(4,Math.ceil(n*.75)),Math.max(3,Math.ceil(n*.5)),Math.max(2,Math.min(n+1,ready+2)),Math.max(2,Math.min(10,(G.tracks||[]).filter(v=>v>0).length+2)),Math.max(3,Math.ceil(n*.5)),Math.max(2,Math.ceil(n*.4)),Math.max(2,Math.ceil(n*.25)),Math.max(2,Math.ceil(n*.25))];
+}
+function autoCraftPill21(h){
+ ensurePills21();let goals=pillGoals21(),cursor=G.pillCraftCursor21||0,list=pillRecipes21.map((r,j)=>j).filter(j=>pillRecipeOpen21(j)&&G.pills[j]<goals[j]).sort((a,b)=>(G.pills[2]===0&&G.people.some(h=>trialReady(h))?(a===2?-1:0)-(b===2?-1:0):0)||G.pills[a]/goals[a]-G.pills[b]/goals[b]||((a-cursor+8)%8)-((b-cursor+8)%8));
+ for(let j of list)if(mix(h,j,true)){G.pillCraftCursor21=(j+1)%8;return true}
+ return false;
+}
+// Rarely chosen 炼丹职业 must not starve the shop/medicine system. Ask an idle peak disciple
+// to make one paid batch, with a sect-wide period, bounded stock targets, and material reserves.
+function autoPeakPills21(){
+ if(!G.opts.dan||G.time<(G.nextPeakPill21||0)||G.herb<26)return false;
+ let candidate=G.people.filter(h=>free19(h)&&!h.bindPending13&&!h.path.length&&h.mode!=='做工'&&h.mode!=='炼丹备药'&&h.mode!=='候队'&&!trialReady(h)&&!G.focus.includes(h.i)).sort((a,b)=>Number(b.i===G.staff[1])-Number(a.i===G.staff[1])||Number(b.bio.trade===1)-Number(a.bio.trade===1)||(b.life.xp[1]||0)-(a.life.xp[1]||0))[0];if(!candidate)return false;
+ G.nextPeakPill21=G.time+6;
+ if(!autoCraftPill21(candidate))return false;
+ G.nextPeakPill21=G.time+12;
+ candidate.mode='炼丹备药';candidate.path=[];candidate.pending=null;candidate.timer=1.8;animate(candidate,3,1.8);G.queue=G.queue.filter(i=>i!==candidate.i);log('丹峰 · '+names(candidate.i)+' 已按需补丹');save();
+ return true;
+}
