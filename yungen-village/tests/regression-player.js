@@ -26,7 +26,7 @@ let g=make(42);hub(g,'node14()');g.click('openRiftMap14()');
 let st=JSON.parse(g.run('JSON.stringify(riftEnemyStats14(riftState14().team.map(i=>G.people[i]),0))'));
 assert.equal(g.run('riftEnemyStats14([],0).enemyHp'),st.enemyHp,'妖兽血量不随队伍战力增长');
 assert(st.rounds>=3&&st.rounds<=10,'开局战斗不是一击秒杀');
-g.click('riftChallenge14()');let prev=g.status().rift.log.at(-1);assert(/(?:鏖战 | · )[3-9] 回合/.test(prev),prev);
+g.click('riftChallenge14()');g.wait(24);let prev=g.status().rift.log.at(-1);assert(/(?:鏖战 | · )[3-9] 回合/.test(prev),prev);
 g.click('riftChallenge14()');assert.match(g.nodes.get('note').textContent,/尚未刷新/);
 g.click('riftSetZone14(1)');g.click('riftChallenge14()');assert.match(g.nodes.get('note').textContent,/同境界/);close(g);
 hub(g,'sect()');assert(!g.options().some(x=>x.cmd==='rankUp()'),'不达晋升条件不显示可点击按钮');close(g);

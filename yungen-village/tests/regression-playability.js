@@ -23,7 +23,7 @@ assert.match(script, /saveTimer14=setTimeout\(flushSave14,600\)/, 'save 应支�
 assert.match(script, /addEventListener\('pagehide',\(\)=>save\(true\)\)/, 'pagehide 应立即落盘');
 
 // 2. Check loop() pauses background while riftActive14 is true & caps substeps
-assert.match(script, /if\(riftActive14\)\{drawRiftMap14\(\);requestAnimationFrame\(loop\);return\}/, '进入星坠峡应暂停主循环并驱动裂隙动画');
+assert.match(script, /if\(riftActive14\)\{stepRift14\(dt\);drawRiftMap14\(\);requestAnimationFrame\(loop\);return\}/, '进入星坠峡应暂停主循环并驱动裂隙动画');
 assert.match(script, /steps<24/, '高倍速单帧 tick 步数应有上限保护');
 
 // 3. Check three-peak bonus affects vein cooldown/chance/yield

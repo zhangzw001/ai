@@ -1,7 +1,7 @@
 const assert=require('assert'),{make}=require('./helpers/player-harness');
 function menu(g,cmd){if(g.run('modal'))g.click('closePanel()');g.click('hub()');g.click(cmd)}
 for(const exit of ['closeRiftMap14()','riftLeave14()','resumeRift14()']){
- let g=make(42);menu(g,'node14()');g.click('openRiftMap14()');g.click('riftChallenge14()');
+ let g=make(42);menu(g,'node14()');g.click('openRiftMap14()');g.click('riftChallenge14()');g.wait(24);
  let before=g.run('JSON.stringify(G.pieces)'),at=g.run('riftState14().readyAt[0]');
  g.click(exit);assert(!g.run('modal||riftActive14'),exit+' 返回实时宗门');
  assert(g.wait(7)>6,'游戏时间继续');assert(g.run('G.time')>=at,'冷却实际结束');assert.equal(g.run('JSON.stringify(G.pieces)'),before,'材料保留');
