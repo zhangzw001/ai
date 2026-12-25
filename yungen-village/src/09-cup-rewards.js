@@ -93,7 +93,7 @@ function privateAncientReturn24(key,id){
  a.ancients[id]--;G.hoard[id]=(G.hoard[id]||0)+1;save(true);return true
 }
 function privateAncientReturnUI24(key,id){if(!privateAncientReturn24(key,id))return note('该古宝已被结契预约或库存不足');let r=personalResolve24(key);if(r?.current)personalMenu24(r.h.i);else personalEstates24();note('私人古宝已归还宗门')}
-function privateAncientCards24(key){let a=personalAccount24(key),r=personalResolve24(key),items=Object.entries(a?.ancients||{}).filter(([id,n])=>n>0&&catalog[id]?.t===0);return items.length?items.map(([id,n])=>{let v=catalog[id],h=r?.h,eligible=r?.current&&!bindEligibility13(h,+id,-1);return card('<b>'+v.name+' ×'+n+'</b>'+para(schoolName[v.k]+'专属 · 私人古宝（不占宗门万宝录）')+group((eligible?btn('以私产结为本命','bindAsk13('+h.i+','+id+')',true):'')+btn('一件归宗',"privateAncientReturnUI24('"+key+"',"+id+")")))}).join(''):para('暂无私人古宝')}
+function privateAncientCards24(key){let a=personalAccount24(key),r=personalResolve24(key),items=Object.entries(a?.ancients||{}).filter(([id,n])=>n>0&&catalog[id]?.t===0);return items.length?items.map(([id,n])=>{let v=catalog[id],h=r?.h,eligible=r?.current&&!bindEligibility13(h,+id,-1);return card('<b>'+v.name+' ×'+n+'</b>'+para(schoolName[v.k]+'专属 · 私人古宝（不占宗门万宝录）')+(r?.current?relicPreview33(h,v):'')+group((eligible?btn('以私产结为本命','bindAsk13('+h.i+','+id+')',true):'')+btn('一件归宗',"privateAncientReturnUI24('"+key+"',"+id+")")))}).join(''):para('暂无私人古宝')}
 // Upgrade an unfinished v14 bracket from its real recorded match history.
 // Ambiguous duplicate names are never guessed; the final pair is known by ID.
 function cupLosses25(q){

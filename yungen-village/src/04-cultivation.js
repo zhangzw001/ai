@@ -103,7 +103,7 @@ function shopAncient14(k=-1,p=plane(),tier=0,stock=0,page=0){
  let rows=list.slice(page*12,(page+1)*12).map(a=>{
   let price=a.t===0?shopAncientPrice14(a):null,reason=shopAncientStatus14(a),owned=G.hoard[a.id]||0;
   let status=price?'单件 '+shopPriceText14(price)+' · 本期库存 '+shopStock22('ancient'+a.id,2,20).left+' / 2':'本存档唯一 · 非卖品';
-  return card('<div class=crest>'+icon11(a.k,4+a.t)+'<div><b>'+a.name+'</b>'+para(relicTitles[a.t]+' · '+schoolName[a.k]+' · '+realmTag(a)+' · 持有 '+owned)+'</div></div>'+record12(a)+para(status)+group(reason?para(reason):btn('购入古宝 · '+shopPriceText14(price),'buyShopAncient14('+[a.id,k,p,tier,stock,page].join(',')+')',true))+btn('查看宝物','review('+a.id+')'))
+  return card('<div class=crest>'+icon11(a.k,4+a.t)+'<div><b>'+a.name+'</b>'+para(relicTitles[a.t]+' · '+schoolName[a.k]+' · '+realmTag(a)+' · 持有 '+owned)+'</div></div>'+record12(a)+relicShopPreview33(a)+para(status)+group(reason?para(reason):btn('购入古宝 · '+shopPriceText14(price),'buyShopAncient14('+[a.id,k,p,tier,stock,page].join(',')+')',true))+btn('查看宝物','review('+a.id+')'))
  }).join('');
  panel('宗门商店 · 古宝商店',shopTabs14(true)+card('<b>'+planes[p]+' · '+relicTitles[tier]+'</b>'+para('在此预览三界全部宝物。仅实际驻地的可重复古宝出售；通天灵宝、玄天至宝均非卖品，保持唯一。购买古宝按实际品阶支付，每二十年每件补货2份。')+para(stoneSummary14())+btn('万宝录','collection()'))+group(planes.map((n,i)=>btn(n+(i===plane()?' · 本界':''),show(k,i),p===i)).join(''))+group(relicTitles.map((n,i)=>btn(n+(i?' · 展示':''),show(k,p,i,0),tier===i)).join(''))+group([btn('全部流派',show(-1),k<0),...schoolName.map((n,j)=>btn(n,show(j),k===j))].join(''))+group([btn('全部库存',show(k,p,tier,0),stock===0),btn('有库存',show(k,p,tier,1),stock===1),btn('已拥有',show(k,p,tier,2),stock===2)].join(''))+pager+(rows||card('无匹配宝物'+para('切换三界、稀有度、流派或库存筛选可查看其它商品。')+btn('清除筛选',show(-1,p,0,0))))+pager+group(btn('返回宗门','sect()')));
 }
@@ -260,7 +260,7 @@ const desc15=['镇压 · 短暂定身','吞灵 · 返还法力并疗伤','焚脉
 const cost15=[44,32,40,35,36,37,56,34,32,48],sense15=[16,23,14,9,15,11,22,14,5,18]
 kinds.splice(0,kinds.length,...types15)
 const baseMp27=h=>(105+h.bio.mind*.7+step11(h)*12)*(1+h.lv*.38),baseSp27=h=>48+h.bio.mind*.38+step11(h)*6;
-const maxi15=h=>Math.round(baseMp27(h)*(1+rankHeroPerk27(h,2))*(1+relicLiveStats26(h).mp)),mind15=h=>Math.floor((baseSp27(h)+(h.sense19||0))*(1+rankHeroPerk27(h,3))*(1+relicLiveStats26(h).sp))
+const maxi15=(h,source=h)=>Math.round(baseMp27(h)*(1+rankHeroPerk27(source,2))*(1+relicLiveStats26(h).mp)),mind15=(h,source=h)=>Math.floor((baseSp27(h)+(h.sense19||0))*(1+rankHeroPerk27(source,3))*(1+relicLiveStats26(h).sp))
 function initBag15(h){
 if(!h.bio)return
 h.mp=Math.min(h.mp??maxi15(h),maxi15(h));h.sp=Math.min(h.sp??mind15(h),mind15(h));h.charm15??=3;h.gear??=[]
@@ -350,13 +350,13 @@ let i=h.i;initBag15(h)
 return '<div class=hero15><div><canvas id=man width=400 height=540></canvas></div><div>'+vitals15(h)+para('攻击 '+pretty13(hitPower13(h))+'　余寿 '+remaining(h)+' 年')+'</div></div>'+para(trialInfo(h)+'　'+ageText14(h))+relicStrip(h)+
 '<div class=row><b>储物袋 · '+h.gear.filter(Boolean).length+' / 10</b>'+btn('离火符 ×'+h.charm15,'paper15('+i+')',true)+'</div>'+
 group(['均衡催宝','节省法力','先手用符'].map((s,j)=>btn(s,'G.people['+i+'].tactic15='+j+';profile('+i+')',(h.tactic15||0)===j)).join(''))+
-'<div class=pack15>'+types15.map((v,k)=>{let e=h.gear[k];return '<button onclick="slotView('+i+','+k+')">'+(e?token15(k,e.q):'<em>＋</em>')+'<small>'+(e?e.name:v)+'</small><small>'+(e?h.off15?.[k]?'已停用':(k===h.pref15?'★':'')+pretty13(estimate15(h,e)):'取宝')+'</small></button>'}).join('')+'</div>'+para('讨妖得宝，随队修士优先拾取。★ 优先催动，高阶法宝催动威力、效率与特殊效果更高；仅出手生效。自动催宝预留一次神通，危急疗伤除外。')}
+'<div class=pack15>'+types15.map((v,k)=>{let e=h.gear[k];return '<button onclick="slotView('+i+','+k+')">'+(e?token15(k,e.q):'<em>＋</em>')+'<small>'+(e?e.name:v)+'</small><small>'+(e?h.off15?.[k]?'已停用':(k===h.pref15?'★':'')+pretty13(estimate15(h,e)):'取宝')+'</small>'+(e?'<small>'+ratingDeltaTag33(gearContribution33(h,e))+'</small>':'')+'</button>'}).join('')+'</div>'+para('讨妖得宝，随队修士优先拾取。★ 优先催动，高阶法宝催动威力、效率与特殊效果更高；仅出手生效。自动催宝预留一次神通，危急疗伤除外。')}
 function token15(k,q){return '<em style="color:'+qcolor[q]+'">'+['峯','鼎','焰','鏡','縛','印','雷','藥','風','梭'][k]+'</em>'}
 function paper15(i){let h=G.people[i];panel('离火符 · '+names(i),card('<b>余 '+h.charm15+' 张 · 一击 185% 威力</b>'+para('每次使用销毁一张，无需法力神识。先手用符策略每场自动用一张，切磋也会消耗。每张需 2 草和 1 典籍。')+para('灵草 '+G.herb+' · 典籍 '+G.scroll)+group(btn('画一张','write15('+i+',1)',true)+btn('画五张','write15('+i+',5)')+btn('下击用符','queue15('+i+',10)')))+btn('回储物袋','profile('+i+')'))}
 function write15(i,n){if(G.herb<2*n||G.scroll<n)return note('材料不足');G.herb-=2*n;G.scroll-=n;G.people[i].charm15+=n;save();paper15(i)}
 function queue15(i,k){let h=G.people[i];if(k===10&&!h.charm15)return note('请先画符');h.next15=k;hideItem();closePanel();note('已安排下次有效出手，法力不足将回气')}
 function toolPanel15(h,e){let i=h.i,k=e.k,u=stats15(h);let costs=itemCosts15({...u,gear:{[k]:e}},k)
-return (e.source18?para(e.source18):'')+card('<b>'+desc15[k]+'</b>'+para('催动最低 '+realm[gearMinLv22(e)]+' · '+['均衡','炽锋：高威高耗','归元：低耗长战'][e.variant22||0])+para('消耗法力 '+costs[0]+'（约 '+Math.round(costs[0]*100/maxi15(h))+'%） · 神识 '+costs[1]+'　可反复催动')+group(btn(h.pref15===k?'已优先':'优先催动','prefer15('+i+','+k+',1)',true)+btn(h.off15?.[k]?'启用':'停用','prefer15('+i+','+k+',0)') +btn('下击使用','queue15('+i+','+k+')')+btn('对比','hideItem();compare15('+i+','+k+')')))}
+return (e.source18?para(e.source18):'')+card('<b>'+desc15[k]+'</b>'+para('催动最低 '+realm[gearMinLv22(e)]+' · '+['均衡','炽锋：高威高耗','归元：低耗长战'][e.variant22||0])+para('消耗法力 '+costs[0]+'（约 '+Math.round(costs[0]*100/maxi15(h))+'%） · 神识 '+costs[1]+'　可反复催动')+group(btn(h.pref15===k?'已优先':'优先催动','prefer15('+i+','+k+',1)',true)+btn((h.off15?.[k]?'启用':'停用')+' · '+ratingDeltaText33(combatRating33(h,{...h,off15:{...h.off15,[k]:!h.off15?.[k]}})-combatRating33(h)),'prefer15('+i+','+k+',0)') +btn('下击使用','queue15('+i+','+k+')')+btn('对比','hideItem();compare15('+i+','+k+')')))}
 function prefer15(i,k,v){let h=G.people[i];h.off15??={};if(v){h.pref15=k;h.off15[k]=false}else h.off15[k]=!h.off15[k];save();slotView(i,k)}
 const runes15=splitWords('锋纹 岩纹 炎纹 玄纹 星纹 月纹'),ratios15=[1.6,.85,1.48,1.16,1.32,1.25,2.25,.76,1.4,1.99]
 function multiplier15(u,e){
@@ -366,7 +366,7 @@ function baseTool15(h){return {insight15:(h.sense19||0)*.002+Math.min(.38,(h.bio
 function estimate15(h,e){return Math.round(hitPower13(h)*multiplier15(baseTool15(h),e))}
 function perf15(h,e){let a=hitPower13(h),b=multiplier15(baseTool15(h),e),t=itemTraits15(e),u=stats15(h),[mp,sp]=itemCosts15({...u,gear:{[e.k]:e}},e.k),pct=n=>(n*100).toFixed(1)+'%',extras=[];
  if(t.heal)extras.push('恢复气血 '+pct(t.heal));if(t.mpReturn)extras.push('返还法力 '+pct(t.mpReturn));if(t.spReturn)extras.push('返还神识 '+pct(t.spReturn));if(t.guard)extras.push('减伤 '+pct(t.guard)+' / '+t.guardTime.toFixed(2)+'秒');if(t.stun)extras.push('定身 '+t.stun.toFixed(2)+'秒（回合战折算为护身）');if(t.expose)extras.push('破甲增伤 '+pct(t.expose));if(t.drain)extras.push('拘魂削神识 '+pct(t.drain)+'（野外/秘境折算抑制妖兽攻击）');if(t.burn)extras.push('后两击额外威力 '+pct(t.burn));
- return '<div class=spec15><small>'+names(h.i)+' · '+stage(h)+'　'+(canWear(h,e)?'单次催动':'未解封 · 达'+realm[gearMinLv22(e)]+'后可催动')+'</small><strong>'+pretty13(Math.round(a*b))+'</strong> <small>未暴击基础威力</small>'+para('自身攻击 '+pretty13(a)+' × '+pct(b)+' · '+desc15[e.k])+para('法力 '+mp+' · 神识 '+sp+' · 暴击率 '+pct(t.crit)+' · 暴击威力 '+pct(t.critPower))+para(lineage15[e.set||0]||lineage15[0])+para(extras.join('　')||'专注爆发，无附加效果')+para('锋、炎纹提高催动威力；岩纹降低法力消耗；玄、月纹降低神识消耗；星纹提高暴击率。部分器型兼获对应附加效果；不提供常驻属性。境界压制优先，无法跨大境界伤害。')+'</div>'}
+ return gearPreview33(h,e)+'<div class=spec15><small>'+names(h.i)+' · '+stage(h)+'　'+(canWear(h,e)?'单次催动':'未解封 · 达'+realm[gearMinLv22(e)]+'后可催动')+'</small><strong>'+pretty13(Math.round(a*b))+'</strong> <small>未暴击基础威力</small>'+para('自身攻击 '+pretty13(a)+' × '+pct(b)+' · '+desc15[e.k])+para('法力 '+mp+' · 神识 '+sp+' · 暴击率 '+pct(t.crit)+' · 暴击威力 '+pct(t.critPower))+para(lineage15[e.set||0]||lineage15[0])+para(extras.join('　')||'专注爆发，无附加效果')+para('锋、炎纹提高催动威力；岩纹降低法力消耗；玄、月纹降低神识消耗；星纹提高暴击率。部分器型兼获对应附加效果；不提供常驻属性。境界压制优先，无法跨大境界伤害。')+'</div>'}
 function soulFactor15(h,a=catalog[h.ancient]){
 let e=h.sigil?.gem13
 return (a?relicBaseSoul26(a)*relicScale(a,h):[.42,.26,.3,.48][h.sigil?.craft]||.15)+gemPower(h)*.01+Math.min(.4,etchSum(e?.etch||[])*.0008)}
@@ -381,7 +381,7 @@ return {hp,atk}}
 function bestiary15(){
 panel('妖兽 · 境界图鉴',para('同一驻地同时刷新低、中、高阶普通妖兽、精英及妖王；各界保留自己的境界范围。按当前驻地、胜场与界域折算单只基础值。精英威压、秘境、合击另外结算。')+G.herds.map(g=>{let v=beast15(g.rank,g.type);return card('<b>'+level11(g.rank)+'期 · '+(g.type===2?bossName({id:g.form}):wild()[g.type])+'</b>'+para('气血 '+pretty13(v.hp)+'　攻击 '+pretty13(v.atk))+btn('追猎','G.mark='+g.id+';G.auto=true;closePanel()'))}).join('')+realm.map((s,l)=>'<details><summary>'+s+'</summary>'+[0,1,2].map(j=>card('<b>'+level11(3*l+j)+'期</b>'+[0,1,2].map(k=>{let v=beast15(3*l+j,k);return para(['普通','精英','妖王'][k]+'　血 '+pretty13(v.hp)+' · 攻 '+pretty13(v.atk))}).join(''))).join('')+'</details>').join(''))}
 function compare15(i,k){let h=G.people[i],e=h.gear[k];if(!e)return profile(i)
-panel('同宝异主 · '+e.name,para('相同法器在不同修士手中的单次基础威力。仅比较，不转移法器。')+priority().sort((a,b)=>estimate15(b,e)-estimate15(a,e)).map(u=>card('<div class=row><b>'+names(u.i)+' · '+stage(u)+'</b><b>'+pretty13(estimate15(u,e))+'</b></div>'+para('自身攻击 '+pretty13(hitPower13(u))+' × '+(100*multiplier15(baseTool15(u),e)).toFixed(1)+'%　悟性 '+u.bio.mind))).join('')+group(btn('回储物袋','profile('+i+')')))}
+panel('同宝异主 · '+e.name,para('相同法器在不同修士手中的单次基础威力。仅比较，不转移法器。')+priority().sort((a,b)=>estimate15(b,e)-estimate15(a,e)).map(u=>card('<div class=row><b>'+names(u.i)+' · '+stage(u)+'</b><b>'+pretty13(estimate15(u,e))+'</b></div>'+gearPreview33(u,e)+para('自身攻击 '+pretty13(hitPower13(u))+' × '+(100*multiplier15(baseTool15(u),e)).toFixed(1)+'%　悟性 '+u.bio.mind))).join('')+group(btn('回储物袋','profile('+i+')')))}
 
 function chron15(n,s){n.history.unshift(n.bio.age+'岁 · '+s);if(n.history.length>20)n.history.pop()}
 function news15(s){G.news15.unshift('第'+G.year+'年　'+s);if(G.news15.length>40)G.news15.pop()}

@@ -86,7 +86,7 @@ function equipPersonalGear24(i,id){
 }
 function personalGearCards24(key){
  let items=personalItems24(key),r=personalResolve24(key);
- return items.length?items.map(e=>card(itemText(e)+(e.lock||e.bound||pending(e)?para('锁定 / 绑定 / 待处理，保留原账户'):group((r?.current&&canWear(r.h,e)?btn('装备私人法器','equipPersonalGear24('+r.h.i+','+e.id+')',true):'')+btn('交归宗门',"personalHandInUI24('"+key+"',"+e.id+")"))))).join(''):para('暂无私人法器')
+ return items.length?items.map(e=>card(itemText(e)+(r?.current?gearPreview33(r.h,e):'')+(e.lock||e.bound||pending(e)?para('锁定 / 绑定 / 待处理，保留原账户'):group((r?.current&&canWear(r.h,e)?btn('装备 · '+ratingDeltaText33(gearRatingDelta33(r.h,e)),'equipPersonalGear24('+r.h.i+','+e.id+')',true):'')+btn('交归宗门',"personalHandInUI24('"+key+"',"+e.id+")"))))).join(''):para('暂无私人法器')
 }
 function personalMenu24(i){
  let h=G.people[i];if(!h||h.fallen)return personalEstates24();
