@@ -1,0 +1,11 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+const g=make(71);
+g.run('G.year=50;G.open=1;land(1);G.people.forEach(h=>{h.world=0;h.lv=1;h.sub=0;h.hp=hpmax(h);h.restUntil=0;h.rolling=null;delete h.deep19;h.line=null;h.marketAuto24=false});G.people[0].lv=3;G.people[0].hp=hpmax(G.people[0]);G.people[5].world=1;G.people[5].lv=5;G.people[5].hp=hpmax(G.people[5]);G.stoneWallet14=[1000,10,5,2];G.cash=G.stoneWallet14.reduce((s,n,j)=>s+n*stoneValues14[j],0);G.hoard[0]=1;marketTick22()');
+let total=()=>g.run("G.cash+personalTotal24()+Object.values(market22().npcs).reduce((sum,n)=>sum+n.wallet.reduce((s,q,i)=>s+q*stoneValues14[i],0),0)+market22().lots.filter(a=>a.status==='open'&&a.bidder!=null).reduce((s,a)=>s+a.price*stoneValues14[a.grade],0)+(G.cup?.prize24?.stones||[]).reduce((s,q,i)=>s+q*stoneValues14[i],0)");
+let before=total();
+g.run('tourney()');assert.equal(g.run('cupWorld14'),0,'default chooses viable realm when current realm lacks two');
+g.click('cupStonePrize24(0,10)');g.click('cupAncientPick24(0)');assert(g.options().some(b=>b.cmd==='cupAutoStart24()'));
+g.click('cupAutoStart24()');assert.equal(total(),before);assert(g.run('!G.cup&&G.cups===1&&cupSchedule24().next===100'));
+assert.equal(g.run('personalWallet24(G.people[0])[0]'),10);assert.equal(g.run('privateAncientCount24(G.people[0],0)'),1);assert.equal(g.run('G.hoard[0]'),0);
+g.run('cupAutoStart24();prize()');assert.equal(total(),before);assert.equal(g.run('personalWallet24(G.people[0])[0]'),10);
+console.log('PASS 仅选奖池一键自动赛完并领奖；跨界默认可参赛，个人/宗门/外宗/托管灵石总值守恒，古宝不复制');

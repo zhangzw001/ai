@@ -133,13 +133,13 @@ function node14(){
 let n=G.rein14||0
 panel('空间节点 · '+(G.link14?'已贯通':G.node14?'星坠峡':'寻踪'),'<div class="gate14"><div class="ring14">'+(G.link14?'通':G.node14?'界':'寻')+'</div><b>'+(G.link14?'人界灵脉贯通 · 灵气仍仅为低浓度':G.node14?'裂隙稳固 '+n+' / 3　破界基础率 '+(18+10*n)+'%':'合成定界盘 · 探明坐标')+'</b></div>'+
 (!G.link14?card(pieces14.map((s,k)=>'<div class=row><b>'+s+'　'+G.pieces[k]+' / '+counts14[k]+'</b>'+'</div>').join('')+(n<3&&G.people.some(qual17)?group(btn(G.node14?'再耗一套 · 破界基础率 +10%':'合成定界盘','fuse14()',enough14())):'')+para('在人界收集，化神后才能合盘探索。首次偷渡成功前，化神初期封顶。须化神领路，单挑战胜化神妖王后再判机缘。战败有七成陨落，破界失败有五成陨落，幸存养伤三十年。')):para('空间节点贯通后，人界灵气略有回升，但仍远低于灵界；化神不再受太初露硬性限制。'))+
-crossingGuide14()+group(btn('三界飞升台','sky()')+btn('成长规则','stagesGuide()')+btn('灵仙外宗','realmPeers14()'))+group(btn('进入星坠峡 · 十二境刷宝','openRiftMap14()',true))+para('十二境后期极限首领，建议同境后期六人组队；每副本滚动百年最多3次，同一修士同副本百年1次。胜利结算大量材料、极品以上法器、通天灵宝、玄天至宝及异虫；35%奇遇。此外围副本不同于化神偷渡单挑战。')+para('太初露 × '+G.seeds+' · 宗门商店1枚极品灵石购买，秘境与战斗不再掉落。')+group(btn('前往宗门商店','sectShop14()',true)+btn('灵脉采集','veinMenu14()')+btn('材料获取图鉴','sourceBook14()'))+G.people.filter(h=>!h.fallen&&!h.world).map(h=>card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para(ageText14(h))+group((h.lv===3&&!G.link14&&!h.seed14?btn('赐太初露','seed14('+h.i+')'):'')+(G.node14&&illicit(h)?btn('偷渡评估','risk('+h.i+')',true):'')+btn('详情','profile('+h.i+',1)')))).join(''))}
+crossingGuide14()+group(btn('三界飞升台','sky()')+btn('成长规则','stagesGuide()')+btn('本界外宗 / 结交','realmPeers14()'))+group(btn('进入星坠峡 · 十二境刷宝','openRiftMap14()',true))+para('十二境后期极限首领，建议同境后期六人组队；每副本滚动百年最多3次，同一修士同副本百年1次。胜利结算大量材料、极品以上法器、通天灵宝、玄天至宝及异虫；35%奇遇。此外围副本不同于化神偷渡单挑战。')+para('太初露 × '+G.seeds+' · 宗门商店1枚极品灵石购买，秘境与战斗不再掉落。')+group(btn('前往宗门商店','sectShop14()',true)+btn('灵脉采集','veinMenu14()')+btn('材料获取图鉴','sourceBook14()'))+G.people.filter(h=>!h.fallen&&!h.world).map(h=>card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para(ageText14(h))+group((h.lv===3&&!G.link14&&!h.seed14?btn('赐太初露','seed14('+h.i+')'):'')+(G.node14&&illicit(h)?btn('偷渡评估','risk('+h.i+')',true):'')+btn('详情','profile('+h.i+',1)')))).join(''))}
 function risk(i){let h=G.people[i];if(!h.world)return brief17(h);
 let p=riskPct14(h)
 panel('裂隙偷渡 · '+names(i),card('<b>'+planes[h.world]+' → '+planes[h.world+1]+'</b>'+para('每次 300 灵石和 30 典籍，至少留一人。')+'<p class=warning>破界基础率 '+p+'%　永久陨落 '+(100-p)+'%</p>'+para('失败无法正常复活，确认让该修士冒险？'))+group(btn('放弃','stepBack()',true)+btn('确认冒死偷渡','cross('+i+',true)')))}
 function announce14(i){let s=names(i)+' 偷渡成功，打通人界灵脉！';log(s);save();panel('三界通告','<div class=gate14><div class=ring14>通</div><b>'+s+'</b></div>'+para('人界灵脉略有复苏，但仍保持低浓度修行环境；解开化神初期限制，众生无需太初露也可尝试化神。')+group(btn('查看三界','sky()',true)))}
 function stagesGuide(){panel('修行路线',card('<b>人界 · 每 6 秒一年</b>'+para('不设固定年龄门槛；是否突破只看修为圆满、灵根资质、功法与渡劫。人界灵气浓度约 1%，修行速度极慢，正常修士往往需数百年至千年。')+para('基础寿元 100 / 220 / 520 / 1000 / 2000 年，血脉和延寿另计。伪灵根不能结丹。人界灵气稀薄，元婴突破依赖长期积累、功法与机缘。'))+para('化神起可挑战节点妖王。首人成功后解除灵薄，化神后期圆满可正常飞升。灵界合体可偷渡，渡劫后期圆满可飞升仙界。')+group(btn('寻找节点','node14()',true)+btn('三界','sky()')))}
-function sky(){panel('三界 · 飞升台','<div class=skyhead><b>'+planes[plane()]+'　修炼 ×'+[G.link14?1.4:.66,1.65,3.25][plane()]+'</b><br>人界'+(G.link14?'灵脉已通':'灵气浓度约 1% · 化神初期封顶')+'</div>'+group(planes.map((s,i)=>btn(s+(i>G.open?' · 封':''),'shiftTo('+i+')',i===plane())).join(''))+group(btn('空间节点','node14()',true)+btn('灵仙外宗','realmPeers14()')+btn('三界历练','patrolOverview23()')+btn('路线','stagesGuide()')+btn('九霄','ascend()'))+G.people.map((h,i)=>h.fallen?btn(names(i)+' · '+h.mode,'memorial('+i+')'):card('<b>'+names(i)+' · '+stage(h)+' · '+planes[h.world]+'</b>'+para(ageText14(h))+track(h.xp,limit(h))+group(btn('仙骨 · 4晶','immortal('+i+')')+btn('修炼','profile('+i+',1)')+(normal(h)?btn('飞升','cross('+i+',false)',true):illicit(h)?btn('偷渡','risk('+i+')'):'')))).join(''))}
+function sky(){panel('三界 · 飞升台','<div class=skyhead><b>'+planes[plane()]+'　修炼 ×'+[G.link14?1.4:.66,1.65,3.25][plane()]+'</b><br>人界'+(G.link14?'灵脉已通':'灵气浓度约 1% · 化神初期封顶')+'</div>'+group(planes.map((s,i)=>btn(s+(i>G.open?' · 封':''),'shiftTo('+i+')',i===plane())).join(''))+group(btn('空间节点','node14()',true)+btn('本界外宗 / 结交','realmPeers14()')+btn('三界历练','patrolOverview23()')+btn('路线','stagesGuide()')+btn('九霄','ascend()'))+G.people.map((h,i)=>h.fallen?btn(names(i)+' · '+h.mode,'memorial('+i+')'):card('<b>'+names(i)+' · '+stage(h)+' · '+planes[h.world]+'</b>'+para(ageText14(h))+track(h.xp,limit(h))+group(btn('仙骨 · 4晶','immortal('+i+')')+btn('修炼','profile('+i+',1)')+(normal(h)?btn('飞升','cross('+i+',false)',true):illicit(h)?btn('偷渡','risk('+i+')'):'')))).join(''))}
 
 const artVal14=a=>4+(a.id%17)*.25+Math.floor(a.id/30)*.55
 const causes14=splitWords('气血低于一半 遭遇首领 同根共鸣 以多敌一 第三次出手')
@@ -443,9 +443,9 @@ function realmPeerTick14(){
   }
  }
 }
-function realmPeers14(p=plane()||1,only=0){
- let rows=G.npcs15.filter(n=>n.id>=288&&n.world===p&&(!only||realmAffinityMax23(n)>0)).sort((a,b)=>only?realmAffinityMax23(b)-realmAffinityMax23(a)||step11(b)-step11(a):step11(b)-step11(a)||b.wins-a.wins);
- panel(planes[p]+' · 外宗修士',group(btn('灵界','realmPeers14(1)',p===1)+btn('仙界','realmPeers14(2)',p===2)+btn('人界六州','provinces14()'))+group(btn('全部修士','realmPeers14('+p+',0)',!only)+btn('已结交','realmPeers14('+p+',1)',!!only))+para('修士随年岁修行、历练、争宝、突破及坐化。'+(plane()===p?'同界弟子可寻访论道，亦有自主结交机缘。':'尚未身处此界，仅可查阅生平，不可隔界结交。'))+(rows.length?'':para('暂无此界结交记录。'))+rows.map(n=>card('<b>'+n.name+' · '+n.sect+' · '+stage(n)+'</b>'+para('道龄 '+n.bio.age+' / '+spanYears(n)+'岁 · '+n.mode)+para(spouseText14(n)+' · '+(realmAffinityMax23(n)?'最高好感 '+realmAffinityMax23(n)+' / 100 · '+realmAffinityLabel23(realmAffinityMax23(n)):'尚未结交'))+btn('生平 / 结交','realmPeerBio14('+n.id+')'))).join(''))
+function realmPeers14(p=plane(),only=0){
+ let rows=G.npcs15.filter(n=>(n.world||0)===p&&(p!==0||only||(n.id/48|0)===(G.area14||0))&&(!only||realmAffinityMax23(n)>0)).sort((a,b)=>only?realmAffinityMax23(b)-realmAffinityMax23(a)||step11(b)-step11(a):step11(b)-step11(a)||b.wins-a.wins);
+ panel(planes[p]+' · 外宗修士',group(btn('灵界','realmPeers14(1)',p===1)+btn('仙界','realmPeers14(2)',p===2)+btn('人界六州','provinces14()')+btn('人界修士','realmPeers14(0)',p===0))+group(btn('全部修士','realmPeers14('+p+',0)',!only)+btn('已结交','realmPeers14('+p+',1)',!!only))+para('修士随年岁修行、历练、争宝、突破及坐化。'+(plane()===p?'同界弟子可寻访论道，亦有自主结交机缘。':'尚未身处此界，仅可查阅生平，不可隔界结交。'))+(rows.length?'':para('暂无此界结交记录。'))+rows.map(n=>card('<b>'+n.name+' · '+n.sect+' · '+stage(n)+'</b>'+para('道龄 '+n.bio.age+' / '+spanYears(n)+'岁 · '+n.mode)+para(spouseText14(n)+' · '+(realmAffinityMax23(n)?'最高好感 '+realmAffinityMax23(n)+' / 100 · '+realmAffinityLabel23(realmAffinityMax23(n)):'尚未结交'))+btn('生平 / 结交',(n.id<288?'outsider15(':'realmPeerBio14(')+n.id+')'))).join(''))
 }
 function realmPeerBio14(id){let n=G.npcs15[id];if(!n||id<288)return realmPeers14();let v=view15(n);panel(n.name+' · '+n.sect,card('<b>'+planes[n.world]+' · '+stage(n)+'</b>'+para(n.bio.age+'/'+spanYears(n)+'岁 · '+spouseText14(n))+track(n.bio.age,spanYears(n))+para('攻击 '+pretty13(v.atk)+' · 气血 '+pretty13(v.hp)+' · 历练 '+n.raids+'次')+para(n.focus.map((j,k)=>roles14[k]+' '+books[j]+' '+n.skills[j]+'重').join(' / '))+para(n.gear.filter(Boolean).map(e=>quality[e.q]+'·'+e.name).join('、')||'暂无法宝'))+realmAffinityPanel23(n)+n.history.map(para).join('')+btn('本界外宗','realmPeers14('+n.world+')'))}
 function initPeers15(){
@@ -513,7 +513,7 @@ let k=(G.year+a)%8,j=roll(6),l=(j+1+roll(5))%6,x=rival14(a,j,k),y=rival14(a,l,k)
 if(!G.npcs15[x.id].rest&&!G.npcs15[y.id].rest){if(!plane()&&a===G.area14&&G.year%3===0){bystand15={...duelState15(x,y),a,x:roll(2)?38:318,y:416+roll(230)};continue}
 let w=pk14(x,y,true).won;news15(provinces[a]+'论道 · '+(w?x.name:y.name)+'胜'+(w?y.name:x.name))}}
 realmPeerTick14();if(G.year%10===0)for(let z=0;z<48;z++)rotate15(z)}
-function rankLinks15(){return group(btn('天骄榜','rank15(0)',true)+btn('宗门实力榜','rank15(1)')+btn('六州动态','log15()')+btn('灵仙两界','realmPeers14()'))+cacheLink15()}
+function rankLinks15(){return group(btn('天骄榜','rank15(0)',true)+btn('宗门实力榜','rank15(1)')+btn('六州动态','log15()')+btn('三界修士 / 结交','realmPeers14()'))+cacheLink15()}
 function log15(){panel('六州动态 · 第'+G.year+'年',group(btn('江湖恩怨','ledger16()'))+rankLinks15()+para('外宗每年修炼、轮队历练，同职业切磋，每十年争夺称号。')+G.news15.map(para).join('')+(!G.news15.length?para('开山第一年，静候各地传讯。'):''))}
 function rank15(mode=0,a=-1,page=0){
 let all=G.npcs15.filter(n=>n.id<288).filter(n=>a===-1||(n.id/48|0)===a).map(view15),own=G.people.filter(h=>!h.fallen).map(h=>({...local14(h.i),wins:h.win14||0,age:h.bio.age})),rows=[]
@@ -526,7 +526,7 @@ panel((mode?'宗门实力榜':'天骄榜')+' · '+(provinces[a]||'人界'),rankL
 function outsider15(id,i=0){
 if(id>=288)return realmPeerBio14(id);let n=G.npcs15[id],u=view15(n),b=n.bio,a=id/48|0,k=n.k
 if(!G.people[i]||G.people[i].fallen)i=priority()[0]?.i??0
-panel(n.name+' · '+n.sect,peerTools16(n)+card('<div class=row>'+avatar(faces[id%6],'mini')+'<b>'+stage(n)+' · '+schoolName[k]+'</b>'+btn('切磋','match14('+[a,i,0,k,n.code]+')',true)+'</div>'+para((leader14(a,k).id===id?provinces[a]+'第一'+schoolName[k]+' · ':'')+n.mode)+para('寿元 '+b.age+'/'+spanYears(n)+' · 历练 '+n.raids+'次 · '+n.wins+'胜 '+n.loss+'负')+para(spouseText14(n))+para('气血 '+pretty13(u.hp)+'　攻 '+pretty13(u.atk)+'　我方 '+names(i))+meter15('法力',n.mp,maxi15(n),'#5ccaff')+meter15('神识',n.sp,mind15(n),'#cc9df7')+meter15('修为',n.xp,limit(n),'#ffda8b'))+group(btn('访宗','school14('+[a,n.code,i]+')')+btn('选出战者','peers14('+[a,i,0,k]+')'))+card('<b>'+rootLine(b)+' · '+ways[b.type]+'</b>'+para('根骨 '+b.bone+'　悟性 '+b.mind)+b.luck.map(j=>para(luck[j]+' · '+benefits[j])).join(''))+card('<b>主辅神通</b>'+n.focus.map((v,j)=>para(roles14[j]+'　'+books[v]+' · '+n.skills[v]+'重')).join(''))+card('<b>储物袋 · 离火符 ×'+n.charm15+'</b>'+n.gear.filter(Boolean).map(e=>para(quality[e.q]+' · '+e.name+' · 威力 '+pretty13(Math.round(u.atk*multiplier15(u,e)))+'　'+desc15[e.k])).join(''))+'<h3>生平</h3>'+n.history.map(para).join(''))}
+panel(n.name+' · '+n.sect,peerTools16(n)+card('<div class=row>'+avatar(faces[id%6],'mini')+'<b>'+stage(n)+' · '+schoolName[k]+'</b>'+btn('切磋','match14('+[a,i,0,k,n.code]+')',true)+'</div>'+para((leader14(a,k).id===id?provinces[a]+'第一'+schoolName[k]+' · ':'')+n.mode)+para('寿元 '+b.age+'/'+spanYears(n)+' · 历练 '+n.raids+'次 · '+n.wins+'胜 '+n.loss+'负')+para(spouseText14(n))+para('气血 '+pretty13(u.hp)+'　攻 '+pretty13(u.atk)+'　我方 '+names(i))+meter15('法力',n.mp,maxi15(n),'#5ccaff')+meter15('神识',n.sp,mind15(n),'#cc9df7')+meter15('修为',n.xp,limit(n),'#ffda8b'))+group(btn('访宗','school14('+[a,n.code,i]+')')+btn('选出战者','peers14('+[a,i,0,k]+')'))+card('<b>'+rootLine(b)+' · '+ways[b.type]+'</b>'+para('根骨 '+b.bone+'　悟性 '+b.mind)+b.luck.map(j=>para(luck[j]+' · '+benefits[j])).join(''))+card('<b>主辅神通</b>'+n.focus.map((v,j)=>para(roles14[j]+'　'+books[v]+' · '+n.skills[v]+'重')).join(''))+card('<b>储物袋 · 离火符 ×'+n.charm15+'</b>'+n.gear.filter(Boolean).map(e=>para(quality[e.q]+' · '+e.name+' · 威力 '+pretty13(Math.round(u.atk*multiplier15(u,e)))+'　'+desc15[e.k])).join(''))+realmAffinityPanel23(n)+'<h3>生平</h3>'+n.history.map(para).join(''))}
 function legacyDuel15(dt){
 let d=bystand15
 if(!d)return
@@ -758,7 +758,7 @@ return false}
 function links16(){return group(btn('野外争夺','wild16()',true)+btn('恩怨 · '+G.bags16.length+' 袋','ledger16()'))}
 function wild16(){
 if(plane())return panel('人界 · 野外争夺',para('外宗争夺发生在人界六州。')+group(btn('返回人界','shiftTo(0)',true)+btn('恩怨','ledger16()')))
-panel(provinces[G.area14]+' · 野外争夺',links16()+group(btn(G.autoField16?'自动争宝 · 开':'自动争宝 · 关','G.autoField16=!G.autoField16;G.auto=true;save();wild16()',G.autoField16))+para('当前州三支外宗小队轮换历练。点地图上的队名、灵物或遗袋可互动。')+spots16().map(z=>card('<div class=row><b>'+siteNames16[z.id]+'</b>'+btn(z.ready?'前往争夺':Math.ceil(z.until-G.time)+'秒后再现','place16('+z.id+')',z.ready)+'</div>')).join('')+walkers16().map(t=>card('<div class=row><b>'+sects14[t.d]+'</b>'+btn('查看队伍','party16('+t.k+')')+'</div>'+para(fieldName16(t)+'　'+find16(t).map(n=>n.name).join('、')))).join('')+group(btn('换州','provinces14()')+btn('六州动态','log15()')+btn('灵仙两界','realmPeers14()')))}
+panel(provinces[G.area14]+' · 野外争夺',links16()+group(btn(G.autoField16?'自动争宝 · 开':'自动争宝 · 关','G.autoField16=!G.autoField16;G.auto=true;save();wild16()',G.autoField16))+para('当前州三支外宗小队轮换历练。点地图上的队名、灵物或遗袋可互动。')+spots16().map(z=>card('<div class=row><b>'+siteNames16[z.id]+'</b>'+btn(z.ready?'前往争夺':Math.ceil(z.until-G.time)+'秒后再现','place16('+z.id+')',z.ready)+'</div>')).join('')+walkers16().map(t=>card('<div class=row><b>'+sects14[t.d]+'</b>'+btn('查看队伍','party16('+t.k+')')+'</div>'+para(fieldName16(t)+'　'+find16(t).map(n=>n.name).join('、')))).join('')+group(btn('换州','provinces14()')+btn('六州动态','log15()')+btn('三界修士 / 结交','realmPeers14()')))}
 function party16(k){let t=walkers16()[k]
 panel(sects14[t.d]+' · '+fieldName16(t),para('仇怨 '+grudge16(t.d)+' / 100　'+t.mode)+group(btn('追踪位置','locate16('+t.x+','+t.y+')')+btn('恩怨','ledger16()'))+find16(t).map(n=>card('<b>'+n.name+' · '+stage(n)+'</b>'+para(schoolName[n.k]+' · '+rootLine(n.bio))+group(btn('生平','outsider15('+n.id+')')+btn('切磋','match14('+[G.area14,priority()[0]?.i??0,0,n.k,n.code]+')')+btn('夺宝','ask16('+n.id+')')))).join('')+(goal16(t)?group(btn('争夺目标','intercept16('+k+')',true)):''))}
 function locate16(x,y){closePanel();follow=-1;zoom=1.12;left=x-180/zoom;cam=y-270/zoom;draw()}
@@ -800,7 +800,7 @@ if(G.hunt16?.id===id)G.hunt16=null}
 function drop16(u,cause,held=null){
 let npc=u.i==null,name=npc?u.name:names(u.i),items=(u.gear||[]).filter(Boolean),paper=u.charm15||0
 u.gear=[];u.charm15=0;delete u.next15
-for(let e of items){e.id??=++G.gid;e.set??=0;e.v??=e.base?.[0]?.[1]||1}
+for(let e of items){delete e.personalOwner24;e.id??=++G.gid;e.set??=0;e.v??=e.base?.[0]?.[1]||1}
 let b={id:++G.serial16,owner:name,cause,items,paper,area:G.area14,x:fit(u.x??180,-111,460),y:fit(u.y??590,395,795),year:G.year,held,hero:u.i}
 if(npc){let t=walkers16().find(t=>t.ids.includes(u.id));b.x=t?.x??180;b.y=t?.y??590}
 if(items.length||paper)G.bags16.push(b);else{tale16(name+" · "+cause+"，储物袋已空");return b}
@@ -979,6 +979,22 @@ for(let i=0;i<7;i++){let a=12+3*i;box(a,25,3,61-i*3,i%2?'#8cddf7ab':'#52b9d8aa')
 for(let k=0;k<12;k++)orb(77*sin(k*44+G.time*.3),18-(k*19+G.time*17)%80,2,color)
 draw18(j,G.time);if(zoom>=.95)label(['洗剑池 · 聚灵阵','丹房 · 药园','育兽苑 · 试炼场'][j],0,43,14,color);label(s+' · '+(G.staff[j]>=0?names(G.staff[j]):'空缺'),0,-113,zoom<.75?24:16,color,'#102e32f2')
 c.restore()}}
+// Loaned/equipped weapons and the sect vault are never silently privatized.
+ // One in four eligible surplus ordinary field drops can instead become a real
+ // disciple-owned item. All high-value drops and useful empty-slot equipment
+ // retain the existing allocation priority.
+function personalLootOwner24(e,boss,f=F){
+ if(!G.opts.dress||boss||f.kind||!e||e.q>2||e.lock||e.bound||pending(e)||e.etch)return null;
+ let eligible=f.team.map(i=>G.people[i]).filter(h=>h&&!h.fallen&&h.hp>0&&strikeOK(h,f)&&canWear(h,e));
+ if(!eligible.length||eligible.some(h=>!h.gear?.[e.k]||diff(h,e)>0))return null;
+ let pool=eligible.filter(h=>personalGear24(h).length<8).sort((a,b)=>personalGear24(a).length-personalGear24(b).length||(a.personalLootAt24??-1)-(b.personalLootAt24??-1)||a.i-b.i);
+ if(!pool.length)return null;
+ G.personalLootTurn24=(G.personalLootTurn24||0)+1;
+ if(G.personalLootTurn24%4!==0)return null;
+ let owner=pool[0];personalGear24(owner).push(e);owner.personalLootAt24=G.year;G.catalog[e.name]=Math.max(G.catalog[e.name]??0,e.q);
+ e.source18='第 '+G.year+' 年 · '+planes[plane()]+' · '+names(owner.i)+' 私人战利品';
+ chapter(owner,'余宝按约分配 · 私人法器 '+e.name);return owner
+}
 function take18(e,boss){
 let h=F.team.map(i=>G.people[i]).filter(v=>!v.fallen&&v.hp>0&&!v.gear?.[e.k]&&!v.keep15?.[e.k]&&canWear(v,e)).sort((a,b)=>a.gear.filter(Boolean).length-b.gear.filter(Boolean).length)[0]
 let blank=boss||roll(100)<35
@@ -987,7 +1003,7 @@ e.source18='第 '+G.year+' 年 · '+squad()+' 击退'+opponent()+' · '+(h?names
 if(h&&G.opts.dress){
 h.gear[e.k]=e;G.catalog[e.name]=Math.max(G.catalog[e.name]??0,e.q)
 if(h.gear.filter(Boolean).length===1){h.pref15=e.k;chapter(h,'首次讨妖得宝 · '+e.name);note(names(h.i)+' 首获 '+e.name)}
-}else{h=null;e.source18='第 '+G.year+' 年 · '+squad()+' 击退'+opponent()+' · 缴入宝库';storeGear(e)}
+}else{h=personalLootOwner24(e,boss);if(!h){e.source18='第 '+G.year+' 年 · '+squad()+' 击退'+opponent()+' · 缴入宝库';storeGear(e)}}
 if(blank)log('讨妖所得 · 妖器胚 +1')
 return h}
 function facilities18(j,l){
@@ -1196,7 +1212,7 @@ function screenArgs14(key,a){
   case 'manual':return [a[0]??focusId];
   case 'review':return [a[0],a[1]??-1];
   case 'rank15':return [a[0]??0,a[1]??-1,a[2]??0];
-  case 'realmPeers14':return [a[0]??(plane()||1),a[1]??0];
+  case 'realmPeers14':return [a[0]??plane(),a[1]??0];
   case 'petRank':return [a[0]??plane()];
   case 'shopAncient14':return [a[0]??-1,a[1]??plane(),a[2]??0,a[3]??0,a[4]??0];
   case 'collection':{let [t=0,i=-1,p=-1,have=false,kind=0,page=null]=a;if(t===2||!t&&kind===3)kind=0;return [t,i,p,have,kind,page??([t,i,p,have,kind].join(',')===relicSig22?relicPage22:0)]}
@@ -1214,7 +1230,7 @@ function stepBack(){
  try{window[a.key](...a.args);document.querySelector('section').scrollTop=a.scroll;lastPanelRoute14=a.id}finally{panelRenderRoute14=old;restoring=false;previousLabel()}
 }
 function screens(){
- let views='deepMenu19 summits17 spirit17 bugs17 history16 wild16 ledger16 ask16 duel16 bag16 party16 place16 yield16 compare15 cacheMenu15 bestiary15 rank15 outsider15 paper15 log15 school14 node14 provinces14 peers14 match14 hall14 balance13 bindAsk13 design13 sutra13 hunt12 foundationPlan unlocks collection shrine petRank review profile peopleMenu ordersMenu family historyPage destiny flyBook mountMenu hub atlasMenu diplomacy plot resources regions sky stagesGuide work vault inspectItem prizeDetail policyPanel recruit industry ledger showTrade pickWorker orderBoard fateBook askEnd descend ties choosePair fortune auction marketClaimsMenu22 marketHistory22 marketSell22 manual chooseStudent runeMenu warRoom fieldMenu formationMenu ruinMenu siegeMenu sect staff assign selectHero huntPet checkRisk risk memorial post newLot lot removeLot renameSect seeLinks tourney openPanel selectHero selectStudent sectShop14 shopAncient14 veinMenu14 contributionMenu22 realmPeers14 realmPeerBio14 realmContacts23 patrolOverview23 saveManager14 importSaveMenu14 guide22 veinGuardMenu14 puppetMenu14 sourceBook14 formStudyMenu20 dewGuide14 fishingMenu lineage14'.split(' ')
+ let views='deepMenu19 summits17 spirit17 bugs17 history16 wild16 ledger16 ask16 duel16 bag16 party16 place16 yield16 compare15 cacheMenu15 bestiary15 rank15 outsider15 paper15 log15 school14 node14 provinces14 peers14 match14 hall14 balance13 bindAsk13 design13 sutra13 hunt12 foundationPlan unlocks collection shrine petRank review profile peopleMenu ordersMenu family historyPage destiny flyBook mountMenu hub atlasMenu diplomacy plot resources regions sky stagesGuide work vault inspectItem prizeDetail policyPanel recruit industry ledger showTrade pickWorker orderBoard fateBook askEnd descend ties choosePair fortune auction marketClaimsMenu22 marketHistory22 marketSell22 manual chooseStudent runeMenu warRoom fieldMenu formationMenu ruinMenu siegeMenu sect staff assign selectHero huntPet checkRisk risk memorial post newLot lot removeLot renameSect seeLinks tourney openPanel selectStudent sectShop14 shopAncient14 veinMenu14 contributionMenu22 realmPeers14 realmPeerBio14 realmContacts23 patrolOverview23 saveManager14 importSaveMenu14 guide22 veinGuardMenu14 puppetMenu14 sourceBook14 formStudyMenu20 dewGuide14 fishingMenu lineage14 personalMenu24 personalEstates24 personalRoster24 rankPeople14 auctionAffinityMenu24 marketAttendees24 marketEnrollMenu24 marketPersonalMenu24 marketPrivateChoose24 marketPrivate24 marketLocalPrivateChoose24 marketLocalPrivate24 marketLocalGreetMenu24'.split(' ')
  for(let key of new Set(views)){
   let fn=window[key];if(typeof fn!='function')continue
   window[key]=function(...args){

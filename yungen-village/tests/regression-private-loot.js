@@ -1,0 +1,18 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+const g=make(24);
+g.run('G.opts.dress=true;F=G.fronts[0];F.team=[0,1,2];F.kind=0;F.type=0;F.enemyLv=0;F.enemyRank=0;G.bag=[];for(let h of G.people.slice(0,3)){h.lv=2;h.sub=0;h.hp=hpmax(h);h.line=null;h.restUntil=0;h.rolling=null;delete h.deep19;h.gear[0]=createItem(0,3);h.gear[0].lock=false};var drops=[];for(let i=0;i<4;i++){let e=createItem(0,0);drops.push(e.id);take18(e,false)}');
+assert.equal(g.run('G.bag.length'),3);
+assert.equal(g.run('G.people.slice(0,3).reduce((s,h)=>s+personalGear24(h).length,0)'),1);
+assert(g.run('drops.every(id=>[...G.bag,...G.people.flatMap(h=>personalGear24(h))].filter(e=>e.id===id).length===1)'));
+assert.equal(g.run('personalTotal24()'),0,'items never create spirit stones');
+let owner=g.run('G.people.find(h=>personalGear24(h).length).i'),item=g.run('personalGear24(G.people['+owner+'])[0].id');
+g.run('F.team=[];G.people['+owner+'].line=null;personalMenu24('+owner+')');
+g.click('equipPersonalGear24('+owner+','+item+')');
+assert(g.run('G.people['+owner+'].gear[0].id==='+item+'&&G.people['+owner+'].gear[0].personalOwner24===personalKey24(G.people['+owner+'])'));
+assert.equal(g.run('personalGear24(G.people['+owner+']).length'),0);
+let count=g.run('G.bag.length');g.run('unwear('+owner+',0)');
+assert.equal(g.run('G.bag.length'),count,'private item never leaks to sect bag');
+assert(g.run('personalGear24(G.people['+owner+']).some(e=>e.id==='+item+')'));
+g.run('personalMenu24('+owner+');save(true)');let re=make(24,Object.fromEntries(g.store));assert(re.run('personalGear24(G.people['+owner+']).some(e=>e.id==='+item+')'));
+re.run('personalMenu24('+owner+')');assert(re.options().some(b=>b.cmd==='equipPersonalGear24('+owner+','+item+')'));
+console.log('PASS 实际多余战利品单份入私仓，未凭空造灵石，装备卸下归原世私人储物袋，存档无重复');
