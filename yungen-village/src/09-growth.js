@@ -77,3 +77,26 @@ function rankFieldMats27(f){
  let lv=Math.floor(Math.max(0,Math.min(35,Number(f?.enemyRank)||0))/3),scale=[1,1,1.5,2,2.5,3,4,5,6,8,10,12][lv],boss=f?.type===2;
  return {herb:Math.round(3*scale),ore:Math.round((boss?5:2)*scale),core:Math.max(1,Math.round((boss?3:1)*scale))};
 }
+
+// Visible funding priority, not a second payment or escrow. Only ordinary automatic
+// expenditure is restrained; the player may still spend the money deliberately.
+// A ready promotion is checked from REAL personnel, stage years and qualifying victories.
+let fundingCache29={g:null,key:'',value:0,target:null};
+function fundingGoal29(){
+ let key=[Math.floor(G.time),G.year,plane(),G.grade,G.open,G.link14?1:0,G.node14?1:0,G.people.length].join(':');
+ if(fundingCache29.g===G&&fundingCache29.key===key)return fundingCache29.value;
+ let amount=0,target=null;
+ for(let p=0;p<=Math.min(2,G.open||0);p++){
+  if(!rankPatrolEnabled25(p))continue;
+  let d=rankRegion27(p),q=rankPlan14((d?.grade||0)+1,p);if(!q||!d?.towns?.[q.zone])continue;
+  let people=rankPersonnel14(q),t=d.towns[q.zone];
+  if(people.prime&&people.supports.length>=q.supportCount&&people.living.length>=q.live&&people.living.filter(h=>h.i>=6).length>=q.novices&&G.year-(d.rankSince14??G.year)>=q.dwell&&(d.rankWins14?.[0]??t.wins??0)>=q.wins&&(d.rankWins14?.[1]??rankBossWins14(t))>=q.bosses&&(d.fame||0)>=q.fame&&(p!==0||(d.grade||0)!==4||G.link14)&&q.cash>amount){amount=q.cash;target={p,n:(d.grade||0)+1,fee:q.cash,kind:'rank'}}
+ }
+ // The FIRST crossing is already unlocked, so optional upkeep must not drain the 300-stone challenge fare.
+ if(G.node14&&!G.link14&&G.people.filter(h=>!h.fallen).length>=2&&G.people.some(qual17)&&amount<300){amount=300;target={p:0,fee:300,kind:'cross'}}
+ fundingCache29={g:G,key,value:amount,target};return amount;
+}
+function fundingTarget29(){fundingGoal29();return fundingCache29.target}
+function lifeReserve29(){let living=G.people.filter(h=>!h.fallen).length;return Math.max(20,Math.min(260,20+Math.max(0,living-6)*15))}
+function autoStoneAllowed29(qty,reserve=0){return G.stoneWallet14[0]>=qty+Math.max(reserve,fundingGoal29())}
+function fundingHint29(){let t=fundingTarget29();return t?'自动经营正优先留存 '+t.fee+' 枚初品灵石 · '+planes[t.p]+' '+(t.kind==='rank'?grades[t.n]+'晋升':'首次破界')+'。提交时才实际扣除，手动消费仍由掌门决定。':'宗门晋升达到其他条件后，自动经营会优先留足所需初品灵石。'}

@@ -62,22 +62,22 @@ function riftEnemyStats14(team,zone,puppets=[]){
 function openRiftMap14(){
  closePanel();riftResetView14();ensurePuppets14();let r=riftState14(),alivePeople=riftZoneParty14(r);r.puppets=riftPuppets14(r,riftZones14[r.zone]).map(p=>p.uid14);
  r.team=r.team.filter(i=>alivePeople.some(h=>h.i===i));
- if(!r.team.length)r.team=alivePeople.slice().sort((a,b)=>hitPower13(b)-hitPower13(a)||b.lv-a.lv).slice(0,Math.min(6,alivePeople.length)).map(h=>h.i);
+ if(!r.team.length)r.team=balancedTeam31(alivePeople,Math.min(6,alivePeople.length),true).map(h=>h.i);
  riftActive14=true;document.body.classList.add('rift-open');$('riftWorld').hidden=false;renderRiftMap14();if(r.lootPending14&&r.lastLoot14)showRiftLoot14(r.lastLoot14);save(true);
 }
 function closeRiftMap14(){resumeRift14()}
 function riftLeave14(){resumeRift14();if(!riftActive14)note('已撤离星坠峡，材料保留，宗门时间继续')}
 function riftSetZone14(i){if(riftBusy14())return note('探索交战中，请先结束或撤离');let r=riftState14(),speed=riftSpeed14;riftResetView14();riftSpeed14=speed;r.zone=Math.max(0,Math.min(riftZones14.length-1,i));r.puppets=riftPuppets14(r,riftZones14[r.zone]).map(p=>p.uid14);r.team=r.team.filter(id=>riftZoneEligible14(G.people[id],r.zone));if(!r.team.length)riftBestTeam14();else{save();renderRiftMap14()}}
 function riftToggleHero14(i){if(riftBusy14())return note('探索交战中不可换队');let r=riftState14(),h=G.people[i];if(!riftZoneEligible14(h,r.zone))return note('该修士忙碌、境界不足或百年内已出战');riftResult14=null;let at=r.team.indexOf(i);if(at>=0)r.team.splice(at,1);else if(r.team.length<6)r.team.push(i);else return note('最多选择六名修士');save();renderRiftMap14()}
-function riftBestTeam14(){if(riftBusy14())return note('探索交战中不可换队');let r=riftState14(),alivePeople=riftZoneParty14(r);riftResult14=null;r.team=alivePeople.slice().sort((a,b)=>hitPower13(b)-hitPower13(a)||b.lv-a.lv).slice(0,Math.min(6,alivePeople.length)).map(h=>h.i);save();renderRiftMap14();note('已编入当前最强 '+r.team.length+' 人')}
+function riftBestTeam14(){if(riftBusy14())return note('探索交战中不可换队');let r=riftState14(),alivePeople=riftZoneParty14(r);riftResult14=null;r.team=balancedTeam31(alivePeople,Math.min(6,alivePeople.length),true).map(h=>h.i);save();renderRiftMap14();note('已编入同境协作 '+r.team.length+' 人')}
 function riftHealTeam14(){if(riftBusy14())return note('探索交战中不可整队回春');let r=riftState14(),team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone));if(!team.length)return note('请先编入出战修士');if((G.herb||0)<3)return note('灵草不足 3 株');G.herb-=3;team.forEach(h=>h.hp=Math.min(hpmax(h),h.hp+Math.round(hpmax(h)*.45)));save(true);renderRiftMap14();note('已耗 3 灵草整备出战队伍气血')}
 function renderRiftMap14(){
  let r=riftState14(),z=riftZones14[r.zone],loot=riftLootTable14(z.baseLv),alivePeople=riftZoneParty14(r),team=r.team.map(i=>G.people[i]).filter(h=>riftZoneEligible14(h,r.zone)),b=r.battle,busy=riftBusy14();
  if(b){alivePeople=b.ids.map(i=>G.people[i]);team=alivePeople}else alivePeople=riftAlive14().filter(h=>riftCanStrike14(h,z));let pets=riftPuppets14(r,z),st=team.length?riftEnemyStats14(team,r.zone,pets):null;
  $('riftZones14').innerHTML=riftZones14.map((v,i)=>({v,i})).sort((a,b)=>a.v.baseLv-b.v.baseLv).map(({v,i})=>'<button '+(busy?'disabled ':'')+'class="'+(i===r.zone?'on':'')+'" onclick="riftSetZone14('+i+')">'+realm[v.baseLv]+' · '+v.name+'<small>'+v.enemy+' · 后期极限<br>'+'百年 '+riftUses14(r,i)+'/3 次 · '+(riftEntryWait14(r,i)?'余 '+riftEntryWait14(r,i)+' 年':riftZoneParty14({zone:i}).length?'可挑战':'暂无合阶修士')+'</small></button>').join('');
- $('riftRoster14').innerHTML=alivePeople.map(h=>{let used=!b&&riftHeroEntry14(r,r.zone,h.i),selected=!used&&r.team.includes(h.i),sub=used?'已出战 · '+(used.year+riftWindow14-G.year)+' 年后可再来':stage(h)+' · 血'+Math.round((b?.ids.includes(h.i)?b.hp[b.ids.indexOf(h.i)]:h.hp)/Math.max(1,hpmax(h))*100)+'%';return '<button '+(busy||used?'disabled ':'')+'class="'+(selected?'on':'')+'" onclick="riftToggleHero14('+h.i+')">'+avatar(faces[h.i],'mini')+'<span>'+(used?'锁 ':selected?'✓ ':'＋ ')+names(h.i)+'<small>'+sub+'</small></span></button>'}).join('')||'<p>暂无可出战修士；同境后期或中期天骄，亦可更高境界挑战；百年内已参战者不再入选。</p>';
+ $('riftRoster14').innerHTML=alivePeople.map(h=>{let used=!b&&riftHeroEntry14(r,r.zone,h.i),selected=!used&&r.team.includes(h.i),sub=used?'已出战 · '+(used.year+riftWindow14-G.year)+' 年后可再来':stage(h)+' · '+schoolName[school(h)]+'／'+role31(h).name+' · 血'+Math.round((b?.ids.includes(h.i)?b.hp[b.ids.indexOf(h.i)]:h.hp)/Math.max(1,hpmax(h))*100)+'%';return '<button '+(busy||used?'disabled ':'')+'class="'+(selected?'on':'')+'" onclick="riftToggleHero14('+h.i+')">'+avatar(faces[h.i],'mini')+'<span>'+(used?'锁 ':selected?'✓ ':'＋ ')+names(h.i)+'<small>'+sub+'</small></span></button>'}).join('')||'<p>暂无可出战修士；同境后期或中期天骄，亦可更高境界挑战；百年内已参战者不再入选。</p>';
 
- $('riftRoster14').innerHTML+=riftFormControls22(r,team,busy);
+ $('riftRoster14').innerHTML+=para('当前协作 · '+roleTeamText31(team))+'<details><summary>流派协作说明</summary>'+roleDescription31()+'</details>'+riftFormControls22(r,team,busy);
  $('riftLimits14').textContent='滚动100年：本区域已进入 '+riftUses14(r,r.zone)+' / 3 次'+(riftEntryWait14(r,r.zone)?' · '+riftEntryWait14(r,r.zone)+' 年后恢复名额':' · 同一修士只能进本区域1次')+'。抵达首领才消耗名额，战败和撤退也计次。';
  $('riftPuppets14').innerHTML=ensurePuppets14().filter(p=>p.job==='guard'&&puppetRealm14(p)>=z.baseLv).map(p=>'<button '+(busy||!p.dur14?'disabled ':'')+'class="'+(r.puppets.includes(p.uid14)?'on':'')+'" onclick="riftTogglePuppet14('+p.uid14+')">'+(r.puppets.includes(p.uid14)?'✓ ':'＋ ')+p.name+'<small>'+realm[puppetRealm14(p)]+' · 耐久 '+Math.round(p.dur14)+'%</small></button>').join('')||'<p>暂无合阶护山傀儡；机关阁可铸造或将采矿傀儡撤回。</p>';
  $('riftInfo14').innerHTML=['裂界石','空痕砂','妖王髓'].map((n,i)=>'<article><b>'+n+'</b><br>'+G.pieces[i]+' 枚 · 合盘需 '+counts14[i]+'</article>').join('')+'<article><b>太虚晶</b><br>'+(G.voidCrystal14||0)+' 枚</article>';
@@ -161,7 +161,7 @@ function startRiftBattle14(){
 function advanceRiftRound14(){
  let r=riftState14(),b=r.battle;if(!b||b.finished)return;
  b.round++;let z=riftZones14[b.zone];b.tools15??=b.ids.map(i=>({...stats15(G.people[i]),gear:G.people[i].gear,last15:null}));b.guards15??=b.ids.map(()=>0);
- riftFormPulse22(b,z);let exposure=b.expose15||0;b.expose15=0;b.lastTools15=[];b.toolDrain15=0;b.pillUsed21??={};
+ riftFormPulse22(b,z);let exposure=b.expose15||0;b.expose15=0;b.lastTools15=[];b.lastRoles31=[];b.toolDrain15=0;b.pillUsed21??={};
  let hits=b.hp.map((hp,j)=>{
   let h=G.people[b.ids[j]],u=b.tools15[j];if(hp<=0||!h||!riftCanStrike14(h,z))return 0;
   if(h.lv>z.baseLv)return b.attack[j]; // higher realm is already handled by the fixed baseline.
@@ -176,8 +176,8 @@ function advanceRiftRound14(){
   if(act.traits){let t=act.traits;b.lastTools15.push(act.name);if(t.heal)b.hp[j]=Math.min(b.max[j],b.hp[j]+Math.round(b.max[j]*t.heal*.6));if(t.guard||t.stun)b.guards15[j]=Math.max(b.guards15[j]||0,t.guard||0,Math.min(.28,(t.stun||0)*.18));if(t.drain)b.toolDrain15=Math.max(b.toolDrain15||0,t.drain);if(t.expose)b.expose15=Math.max(b.expose15,t.expose*.6);if(t.burn){u.burn=2;u.burnPower15=t.burn;}}
   // Boss fights have their own fixed six-person balance curve. Active treasure hits
   // improve that baseline but only by a bounded proportion; no passive equipment bonus.
-  let boost=act.k>=0?Math.max(0,(act.power-1)*.55):0,burn=priorBurn;
-  return Math.round((b.attack[j]*(1+Math.min(.75,boost+burn+exposure+(spell.mult-1)*.36+riftFormBonus22(b,j).atk))+spell.extra*unit13(h.lv)*.35));
+  let role=riftRole31(b,j,h,u,act,z);let boost=act.k>=0?Math.max(0,(act.power-1)*.55):0,burn=priorBurn;
+  return Math.round((b.attack[j]*(1+Math.min(.75,boost+burn+exposure+role.attack+(spell.mult-1)*.36+riftFormBonus22(b,j).atk))+spell.extra*unit13(h.lv)*.35));
  }),puppetHits=(b.puppets||[]).map(p=>p.hp>0?p.atk:0);b.mob=Math.max(0,b.mob-hits.concat(puppetHits).reduce((a,x)=>a+x,0));let target=-1,puppetTarget=-1,retaliation=0;
  if(b.mob>0){let pi=(b.puppets||[]).findIndex(p=>p.hp>0&&p.lv===b.enemyLv);if(pi>=0){let p=b.puppets[pi];puppetTarget=pi;retaliation=Math.max(2,Math.round(b.enemyAtk*.88*(1-(b.toolDrain15||0)*.35)));p.hp=Math.max(0,p.hp-retaliation)}else{let pick=b.hp.map((v,j)=>({v,j})).filter(a=>a.v>0&&(!b.levels||b.levels[a.j]===b.enemyLv)).sort((a,z)=>a.v/b.max[a.j]-z.v/b.max[z.j])[0];if(pick){target=pick.j;retaliation=Math.max(2,Math.round(b.enemyAtk*(1-(b.toolDrain15||0)*.35)*(1-b.mit[target])*(1-Math.min(.60,(b.guards15[target]||0)*.6+riftFormBonus22(b,target).def))));b.guards15[target]=0;b.hp[target]=Math.max(0,b.hp[target]-retaliation);if(b.hp[target]<=1)b.hp[target]=0}}}
  b.last={hits,puppetHits,target,puppetTarget,retaliation};b.finished=b.mob<=0||!b.hp.some(v=>v>0)||b.round>=riftRoundLimit14;riftVisual14=0;save(true);renderRiftMap14();

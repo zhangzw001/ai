@@ -49,7 +49,7 @@ function personalClaim24(key){
 function personalAnnual24(){
  let p=personalState24();if(p.lastYear===G.year)return;p.lastYear=G.year;
  let living=G.people.filter(h=>!h.fallen),budget=24;if(!living.length)return;
- syncStoneWallet14();let reserve=Math.max(personalReserve24(0),Math.min(200,Math.ceil(veinReserve14(0)*.15)));budget=Math.min(budget,Math.max(0,G.stoneWallet14[0]-reserve));
+ syncStoneWallet14();let reserve=Math.max(personalReserve24(0),Math.min(200,Math.ceil(veinReserve14(0)*.15)),fundingGoal29());budget=Math.min(budget,Math.max(0,G.stoneWallet14[0]-reserve));
  for(let k=0;k<living.length;k++){
   let h=living[(p.cursor+k)%living.length],a=personalAccount24(h),runs=h.life?.runs||0,battles=h.battles||0;
   let contribution=Math.max(0,runs-a.runs)+Math.max(0,battles-a.battles)+Number(veinGuardBusy14(h)||puppetBusy14(h));

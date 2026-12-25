@@ -34,7 +34,7 @@ function remoteIdle23(h,dt){
  return true
 }
 function prepareRemote23(p,state){
- let d=G.pages[p],q=rankPatrolPlan25(p,d),pool=G.people.filter(h=>patrolEligible23(h,p)&&G.time-(h.lastPatrol22??-999)>=20),priority=q?pool.filter(h=>rankPatrolHealthy25(h,q)):[];if(q&&priority.length>=3&&d.zone!==q.z&&G.time>=(rankPatrolState25(p).holdUntil||0)){d.zone=q.z;log(planes[p]+' · 晋升优先迁往'+q.name)}let rankTarget=q&&d.zone===q.z&&priority.length>=3?q:null,team=(rankTarget?priority:pool).sort((a,b)=>(a.lastPatrol22??-999)-(b.lastPatrol22??-999)||step11(a)-step11(b)).slice(0,3);
+ let d=G.pages[p],q=rankPatrolPlan25(p,d),pool=G.people.filter(h=>patrolEligible23(h,p)&&G.time-(h.lastPatrol22??-999)>=20),priority=q?pool.filter(h=>rankPatrolHealthy25(h,q)):[];if(q&&priority.length>=3&&d.zone!==q.z&&G.time>=(rankPatrolState25(p).holdUntil||0)){d.zone=q.z;log(planes[p]+' · 晋升优先迁往'+q.name)}let rankTarget=q&&d.zone===q.z&&priority.length>=3?q:null,team=balancedTeam31((rankTarget?priority:pool).sort((a,b)=>(a.lastPatrol22??-999)-(b.lastPatrol22??-999)||step11(a)-step11(b)),3,!!rankTarget);
  if(team.length!==3)return;
  // Prefer three combatants that can actually attack; never raise prey to a
  // realm which only the strongest team member can hit.

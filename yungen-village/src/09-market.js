@@ -13,10 +13,10 @@ function marketChange22(grade){if(!Number.isInteger(grade)||grade<1||grade>3)ret
 function marketMine22(){
  let m=market22();if(G.year<m.lastMine+5)return;
  let periods=Math.min(20,Math.floor((G.year-m.lastMine)/5));m.lastMine=G.year;
- for(let id=0;id<36*(Math.min(2,G.open||0)+1);id++){if(id>=36&&id%36>=6)continue;
-  let n=marketNpc22(id),lv=marketNpcLv22(id);
+ for(let id=0;id<108;id++){if(id>=36&&id%36>=6)continue;
+  let lv=worldMineRank28(id);if(lv<0)continue;let n=marketNpc22(id);
   for(let j=0;j<periods;j++)for(let g=0;g<=Math.min(3,lv>=4?3:lv>=3?2:lv>=2?1:0);g++)if(roll(100)<veinChances14[g]&&n.wallet[g]<[1200,120,36,8][g]){
-   let qty=[50+roll(31),8+roll(5),2+roll(3),1+roll(2)][g];n.wallet[g]+=qty;m.mined[g]+=qty;
+   let qty=Math.max(1,Math.floor([50+roll(31),8+roll(5),2+roll(3),1+roll(2)][g]*worldMineFactor28(id)));n.wallet[g]+=qty;m.mined[g]+=qty;
   }
   if(n.goods.ore<80)n.goods.ore=Math.min(80,n.goods.ore+periods*3);if(n.goods.core<60)n.goods.core=Math.min(60,n.goods.core+periods*2);
   if(lv>=3&&n.goods.jade<24)n.goods.jade=Math.min(24,n.goods.jade+periods);

@@ -17,5 +17,7 @@
   "09-personal.js",
   "09-cup-rewards.js",
   "09-growth.js",
+  "09-combat-roles.js",
+  "09-world-factions.js",
   "10-init.js"
 ]
