@@ -1,0 +1,4 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+let g=make(539);g.run('var rr=riftState14();rr.zone=11;var z=riftZones14[11],seen=new Set(),start=G.cash;for(let k=0;k<150;k++){let items=riftRewards14(rr,z,{...riftLootTable14(z.baseLv),event:100},false);for(let i of items.filter(v=>v.kind==="event"))seen.add(i.name)}');
+assert.equal(g.run('seen.size'),15,'每种额外奇遇实际进入奖励分支');assert.equal(g.run('G.cash'),g.run('start'));assert(g.run('G.hoard.every(Number.isFinite)&&G.hoard.slice(100,210).every(n=>n<=1)'));assert(g.run('rr.eventHistory22.length===20'));g.run('save(true)');let re=make(539,Object.fromEntries(g.store));assert.equal(re.run('riftState14().eventHistory22.length'),20);assert(re.run('G.pills.every(Number.isFinite)'));
+console.log('PASS 15种秘境实际奇遇奖励、唯一宝、材料和丹药入库、无额外灵石、历史落盘');

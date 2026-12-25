@@ -14,5 +14,5 @@ g=make(73);for(let lv=0;lv<11;lv++){
 }
 console.log('PASS 秘境真实自动回法与次数落盘，撤离不退丹；十二大境界逐级验证下位攻击为零、高位免伤');
 let c=make(42);prepareRiftParty(c,1);c.run('G.opts.dan=true;G.herb=200;G.core=30;G.pills=Array(8).fill(0);G.nextPeakPill21=0;G.focus=[];G.people.forEach(h=>{h.path=[];h.mode="闲逛";h.timer=100})');
-let herb=c.run('G.herb');assert(c.run('autoPeakPills21()'));assert(c.run('G.herb')<herb);assert(c.run('G.pills.some(n=>n>0)'));assert(c.run('G.people.some(h=>h.mode==="炼丹备药")'));let stocks=c.run('JSON.stringify(G.pills)');assert(!c.run('autoPeakPills21()'));assert.equal(c.run('JSON.stringify(G.pills)'),stocks);
+let herb=c.run('G.herb');assert(c.run('autoPeakPills21()'));assert(c.run('G.herb')<herb);assert(c.run('G.people.some(h=>!!h.pillJob22)'));assert(c.run('G.people.some(h=>h.mode==="炼丹备药")'));let stocks=c.run('JSON.stringify(G.pills)');assert(!c.run('autoPeakPills21()'));assert.equal(c.run('JSON.stringify(G.pills)'),stocks);c.run('G.opts.food=false;G.opts.storm=false;G.auto=false;closePanel()');c.wait(6.2);assert(c.run('G.pills.some(n=>n>0)'));
 console.log('PASS 丹峰按需备药真实消费，间隔及库存防无限加丹');

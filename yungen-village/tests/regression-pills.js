@@ -4,7 +4,7 @@ let g=make(42);g.run('G.pills=[9,8,7,6];save(true)');g=make(42,Object.fromEntrie
 assert.deepEqual(json(g,'G.pills'),[9,8,7,6,0,0,0,0],'旧档丹药原样保留');
 prepareRiftParty(g,2);g.run('G.herb=G.core=200;G.pills=Array(8).fill(9);work(1,0)');
 let oldH=g.run('G.herb'),oldC=g.run('G.core'),old=g.run('G.pills[4]');
-g.click('brew(4)');assert.equal(g.run('G.herb'),oldH-g.run('herbs(4)'));assert.equal(g.run('G.core'),oldC-1);assert(g.run('G.pills[4]')>old);
+g.click('brew(4)');assert.equal(g.run('G.herb'),oldH-g.run('herbs(4)'));assert.equal(g.run('G.core'),oldC-1);assert.equal(g.run('G.pills[4]'),old,'炼丹须实际推进一年');assert(g.run('G.people.some(h=>h.pillJob22?.j===4)'));g.run('G.opts.food=false;G.opts.dan=false;G.auto=false;G.opts.storm=false;closePanel()');g.wait(6.2);assert(g.run('G.pills[4]')>old);
 g.run("G.cash=0;G.stoneWallet14=[0,0,0,0];G.people[0].xp=0;G.people[0].sub=0;G.people[0].hp=hpmax(G.people[0]);work(1,0)");
 old=g.run('G.pills[0]');g.click('take(0,0)');assert.equal(g.run('G.pills[0]'),old-1);assert(g.run('G.people[0].xp')>0);assert.equal(g.run('G.people[0].lv'),2);
 let xp=g.run('G.people[0].xp');assert(!g.options().some(b=>b.cmd==='take(0,0)'),'显示药力冷却，无连续服用按钮');g.run('take(0,0)');assert.equal(g.run('G.pills[0]'),old-1);assert.equal(g.run('G.people[0].xp'),xp);

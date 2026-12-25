@@ -1,0 +1,17 @@
+const assert=require('assert'),{make,prepareRiftParty}=require('./helpers/player-harness');
+let g=make(71);prepareRiftParty(g,2);
+g.run('G.pills=Array(8).fill(0); addPill22(4,1,4);G.people[0].mp=0;G.people[0].hp=hpmax(G.people[0]);save(true)');
+g=make(71,Object.fromEntries(g.store));assert.equal(g.run('G.pills[4]'),1);assert.equal(g.run('pillPotency22(4)'),1.25);
+g.run('usePill21(0,4)');assert(g.run('G.people[0].mp/maxi15(G.people[0])')>=.60);assert.equal(g.run('G.pills[4]'),0);assert.equal(g.run('pillPotency22(4)'),1);
+g.run('addPill22(7,1,3);usePill21(0,7)');assert(g.run('pillAttack21(G.people[0],{enemyLv:2,enemyRank:6})')>1.08);
+assert.equal(g.run('pillAttack21(G.people[0],{enemyLv:3,enemyRank:9})'),1);
+g.run('G.pills=Array(8).fill(0);G.herb=G.core=200;G.opts.food=false;G.opts.dan=false;G.opts.storm=false;G.auto=false;startPillJob22(5,false)');
+let worker=g.run('G.people.find(h=>h.pillJob22).i');let before=g.run('G.herb');assert.equal(g.run('G.pills[5]'),0);assert.equal(g.run('startPillJob22(5,false)'),false);assert.equal(g.run('G.herb'),before);g.run('save(true)');g=make(71,Object.fromEntries(g.store));g.run('closePanel()');g.wait(6.2);assert(g.run('G.pills[5]')>0);assert(!g.run('G.people['+worker+'].pillJob22'));
+g=make(89);prepareRiftParty(g,2);
+g.run('F=G.fronts[0];F.team=[0,1,2];F.phase="交战";F.enemyLv=2;F.enemyRank=8;F.mob=[{hp:100000,max:100000,x:0,y:0}];G.people.slice(0,3).forEach(h=>{h.line=0;h.hp=hpmax(h)});G.bonds[0]=1;G.pets[1]={lv:5,trust:5,r17:0};F.petCD=0;G.active17=-1;G.bugTeams22=[-1]');
+g.run('petTick(1)');assert.equal(g.run('F.mob[0].hp'),100000,'低阶灵兽不得借队伍境界攻击');
+g.run('G.pets[1].r17=8;F.petCD=0;petTick(1)');assert(g.run('F.mob[0].hp')<100000,'同境灵兽真实伤害');
+g.run('G.bugs17[2]=1;G.bugTeams22=[2];F.next17=0;F.mob[0].hp=100000;bugTick17(1)');assert.equal(g.run('F.mob[0].hp'),100000);
+g.run('G.bugs17[2]=5;F.next17=0;bugTick17(1)');assert(g.run('F.mob[0].hp')<100000,'同境异虫真实伤害');
+assert.equal(g.run('bugTeam22(G.fronts[1])'),-1,'不再全队自动复制一只异虫');
+console.log('PASS 丹药品质旧档子库存、真实药效、定时炼制重载、灵兽异虫独立阶位与队伍');

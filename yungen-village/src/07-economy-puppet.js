@@ -8,14 +8,14 @@ function subCost14(h){
   return {grade:3,qty:3+(lv-4)*2+sub*3};         // 化神及以上：极品灵石
 }
 function subCostText14(h){let r=subCost14(h);return stoneNames14[r.grade]+' ×'+r.qty+'（折合 '+r.qty*stoneValues14[r.grade]+' 灵石）'}
-function canSubStone14(req){syncStoneWallet14();return (G.stoneWallet14?.[req.grade]||0)>=req.qty}
+function canSubStone14(req){syncStoneWallet14();return !!req&&Number.isInteger(req.grade)&&req.grade>=0&&req.grade<4&&Number.isSafeInteger(req.qty)&&req.qty>=0&&(G.stoneWallet14?.[req.grade]||0)>=req.qty}
 function takeSubStone14(req){if(!canSubStone14(req))return false;G.stoneWallet14[req.grade]-=req.qty;G.cash=G.stoneWallet14.reduce((n,q,i)=>n+Math.max(0,q||0)*stoneValues14[i],0);syncStoneWallet14();return true}
 
 // 非战斗弟子驻守灵脉（加速冷却、提升成功率与产量，仍保持灵脉采集为唯一灵石来源）
 function veinGuardBusy14(h){return !!h&&(G.veinGuards14||[]).includes(h.i)}
-function canGuard14(h){return !!h&&!h.bindPending13&&G.pendingRift17?.i!==h.i&&!G.riftMap14?.battle?.ids?.includes(h.i)&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
+function canGuard14(h){return !!h&&!h.bindPending13&&!h.pillJob22&&h.mode!=='炼丹备药'&&h.mode!=='做工'&&G.pendingRift17?.i!==h.i&&!G.riftMap14?.battle?.ids?.includes(h.i)&&!h.fallen&&!h.deep19&&!injured(h)&&!h.rolling&&h.line==null&&h.hp>0&&h.mode!=='返村'&&!puppetBusy14(h)}
 function placeGuard14(h){G.queue=G.queue.filter(i=>i!==h.i);G.focus=G.focus.filter(i=>i!==h.i);h.path=[];h.pending=null;h.delay=h.anim=0;h.mode='灵脉驻守';}
-function guardAutoQuota14(){return Math.max(0,Math.min(G.veinGuardTarget14||0,Math.max(1,G.people.filter(h=>!h.fallen).length-3)))}
+function guardAutoQuota14(){return Math.max(0,Math.min(G.veinGuardTarget14||0,Math.max(0,G.people.filter(h=>!h.fallen).length-3)))}
 function reconcileGuards14(){
  G.veinGuards14??=[];
  G.veinGuardTarget14??=Math.min(4,G.veinGuards14.length||(G.veinAuto14===false?0:1));
@@ -39,7 +39,7 @@ function reconcileGuards14(){
 function veinGuardMenu14(){
  reconcileGuards14();
  let living=G.people.filter(canGuard14),rows=living.map(h=>{let on=veinGuardBusy14(h);return card('<div class=row><b>'+names(h.i)+' · '+stage(h)+' · '+h.mode+'</b>'+btn(on?'撤离':'驻守','toggleVeinGuard14('+h.i+')',on)+'</div>')}).join('');
- panel('灵脉驻守 · 最多 4 人',card('<b>实际驻守 '+G.veinGuards14.length+' / 目标 '+G.veinGuardTarget14+' 人</b>'+para('新宗门默认1人驻守；自动采集开启时伤亡、闭关或失散会优先派低资质空闲弟子补位。驻守不出征、不同时生产，仍可获得年度修为。')+para('每人成功率 +2% · 冷却 -5% · 产量 +6%。自动补位优先保留3人历练；手动指定可突破该上限。'))+rows+group(btn('返回灵脉','veinMenu14()',true)));
+ panel('灵脉驻守 · 最多 4 人',card('<b>实际驻守 '+G.veinGuards14.length+' / 目标 '+G.veinGuardTarget14+' 人</b>'+para('新宗门默认1人驻守；自动采集开启时伤亡、闭关或失散会优先派低资质空闲弟子补位。驻守不出征、不同时生产，仍可获得年度修为。')+para('每人成功率 +2% · 冷却 -5% · 产量 +6%。自动补位严格保留3人历练；人数不足4且缺突破灵石时，空闲者短时轮采，不占永久驻守岗位。手动指定不强制撤离。'))+rows+group(btn('返回灵脉','veinMenu14()',true)));
 }
 function toggleVeinGuard14(i){
  reconcileGuards14();let h=G.people[i],at=G.veinGuards14.indexOf(i);
@@ -102,7 +102,7 @@ function cancelPuppet14(show=true){
  let j=G.puppetJob14;if(!j)return;let t=puppetTiers14[j.tier],req=j.paid||puppetReq14(t);for(let [k,v] of Object.entries(req))if(v)G[k]=(G[k]||0)+Math.floor(v/2);
  G.puppetJob14=null;let h=G.people[j.hero];if(h&&!h.fallen)lifeStart(h);save(true);if(show){puppetMenu14();note('已中止并退回一半已付材料')}
 }
-function togglePuppetJob14(idx){let p=ensurePuppets14()[idx];if(!p||!p.dur14)return note('傀儡损坏，请先修理');p.job=p.job==='vein'?'guard':'vein';save(true);puppetMenu14()}
+function togglePuppetJob14(idx){let p=ensurePuppets14()[idx];if(!p||!p.dur14)return note('傀儡损坏，请先修理');if(p.job!=='vein'&&G.puppets14.filter(p=>p.job==='vein').length>=4)return note('最多四具机关驻守灵脉');p.job=p.job==='vein'?'guard':'vein';save(true);puppetMenu14()}
 function repairPuppet14(idx){let p=ensurePuppets14()[idx];if(!p||p.dur14>=100)return;let req=puppetRepairReq14(p);if(!puppetHasMats14(req))return note('修理材料不足');for(let [k,v] of Object.entries(req))if(v)G[k]-=v;p.dur14=100;save(true);puppetMenu14();note('傀儡耐久恢复')}
 
 // 三峰晋升分境界稀有材料门槛（全部对应 materialCatalog14 可达来源）

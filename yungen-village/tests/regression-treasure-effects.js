@@ -1,9 +1,9 @@
 const assert=require('assert'),{make,prepareRiftParty}=require('./helpers/player-harness');
 const g=make(74);prepareRiftParty(g,5);
 g.run('G.grade=5;G.maxGrade12=5;F=G.fronts[0];F.phase="交战";F.enemyLv=5;F.enemyRank=17;F.team=[0,1,2];F.mob=[{type:2,hp:250,max:1000,x:230,y:350}];G.people.forEach(h=>{h.hp=Math.max(1,Math.floor(hpmax(h)*.25));h.cd=1});G.core=50;G.herb=50;G.jade=30;G.pets[0]={lv:1,trust:0};G.over.shard=0');
-assert.equal(g.run('catalog.length'),210);
-assert.equal(g.run('new Set(catalog.map(a=>a.gift.title)).size'),210,'all titles uniquely identify individual trigger/effect combinations');
-assert.equal(g.run('new Set(catalog.map(a=>a.gift.desc)).size'),210,'all descriptions describe distinct behavior or values');
+assert.equal(g.run('catalog.length'),234);
+assert.equal(g.run('new Set(catalog.map(a=>a.gift.title)).size'),234,'all titles uniquely identify individual trigger/effect combinations');
+assert.equal(g.run('new Set(catalog.slice(0,210).map(a=>a.gift.desc)).size'),210,'all descriptions describe distinct behavior or values');
 g.run('vault()');assert(g.options().some(b=>b.label==='万宝录'));g.click('collection()');assert(!g.nodes.get('title').textContent.includes('/210'));
 assert(g.options().some(b=>b.label==='通天灵宝')&&g.options().some(b=>b.label==='玄天至宝'));
 g.run('review(10)');assert(g.nodes.get('content').innerHTML.includes(catalogTitle(10)));

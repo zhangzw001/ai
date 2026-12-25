@@ -1,0 +1,40 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+const g=make(42), json=s=>JSON.parse(g.run('JSON.stringify('+s+')'));
+g.run("G.stoneWallet14=[10000,100,4,1];G.cash=12400;G.grade=1;G.year=20;marketTick22();");
+g.run("G.year=30;marketTick22();G.year=40;marketTick22();");
+g.run("auction()");
+let lots=json("market22().lots.filter(a=>a.status==='open')");
+assert(lots.length,'actual market goods');
+let unchanged=json("market22().lots");
+g.run("auction();auction();auction()");
+assert.deepEqual(json("market22().lots"),unchanged,'view does not reroll');
+let a=lots.find(a=>a.grade===0&&a.type==='mat'&&a.bidder!=='player');assert(a);
+let total=()=>g.run("G.cash+Object.values(market22().npcs).reduce((sum,n)=>sum+n.wallet.reduce((s,q,i)=>s+q*stoneValues14[i],0),0)+market22().lots.filter(a=>a.status==='open'&&a.bidder!=null).reduce((s,a)=>s+a.price*stoneValues14[a.grade],0)");
+const before=total();g.click("marketBid22("+a.id+")");assert.equal(total(),before,'escrow conservation');
+assert.equal(g.run("market22().lots.find(a=>a.id==="+a.id+").bidder"),'player');
+g.run("save(true)");const re=make(42,Object.fromEntries(g.store));
+assert.equal(re.run("market22().lots.find(a=>a.id==="+a.id+").bidder"),'player');
+const q=g.run("G."+a.data.key);
+g.run("marketSettle22(market22().lots.find(a=>a.id==="+a.id+"));marketSettle22(market22().lots.find(a=>a.id==="+a.id+"))");
+assert.equal(g.run("G."+a.data.key),q+a.data.qty);assert.equal(total(),before);
+g.run("G.stoneWallet14=[0,0,0,1];G.cash=1000;pay(2,0);marketChange22(3)");
+assert.deepEqual(json("G.stoneWallet14"),[0,0,0,1]);
+g.run("G.stock.fill(100);let beforeOrder22=G.over.shard;deliver();deliver()");
+assert.equal(g.run("G.over.shard-beforeOrder22"),2);
+assert.match(g.nodes.get('content').innerHTML,/贡献 ＋ 2 仙晶/);
+console.log('PASS 市场固定场次、实物托管、竞价与结算资金守恒、存档保留、重复结算、极品保护、订单真实奖励及刷新');
+// Duplicate highest bid and stable gear IDs: no second debit or accidental following item.
+g.run("G.year+=10;G.stoneWallet14=[10000,100,10,1];G.cash=13000;marketTick22();auction()");
+let lot=json("market22().lots.find(a=>a.status==='open'&&a.type==='mat'&&a.grade===0&&a.bidder!=='player')");
+assert(lot);g.run("marketBid22("+lot.id+")");let spent=g.run('G.cash');g.run("marketBid22("+lot.id+")");assert.equal(g.run('G.cash'),spent);
+g.run("G.bag=[createItem(0,1),createItem(1,1)];marketSell22()");
+let ids=json("G.bag.map(e=>e.id)");g.click("sellMarketItem22("+ids[0]+")");g.run("sellMarketItem22("+ids[0]+")");
+assert.deepEqual(json("G.bag.map(e=>e.id)"),[ids[1]]);
+// Real proxy offer and NPC overbid, then automatic response, preserving all value.
+let p=g.run("market22().lots.find(a=>a.id==="+lot.id+").price");
+g.run("setMarketProxy22("+lot.id+","+(p*2+2)+")");
+let bidNPC=g.run("market22().lots.find(a=>a.id==="+lot.id+").seller===0?1:0");
+let poolBefore=total();
+g.run("var proxyLot=market22().lots.find(a=>a.id==="+lot.id+");marketOffer22(proxyLot,"+bidNPC+",marketNext22(proxyLot));marketProxyTick22(proxyLot)");
+assert.equal(total(),poolBefore);assert.equal(g.run("proxyLot.bidder"),'player');
+console.log('PASS 最高出价禁止连点，ID寄售防止下一件误售，限额代理实际托管与退款守恒')

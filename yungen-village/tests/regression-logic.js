@@ -20,7 +20,7 @@ g.run("G.people[1].lv=4;G.people[1].sub=2;G.people[1].xp=limit(G.people[1]);G.li
 assert.equal(g.run('G.people[1].world'),0,'铸造中不能飞升');
 // Reserve stops auto-only generation; spending or manual mining still possible.
 g=make(73);g.wait(2);g.run("G.stoneWallet14=[veinReserve14(0),0,0,0];G.cash=G.stoneWallet14[0];G.vein14.last[0]=-999;G.vein14.tries[0]=0;autoMineTick14()");
-assert.equal(g.run('G.vein14.tries[0]'),0);g.run("G.cash-=100;autoMineTick14()");assert.equal(g.run('G.vein14.tries[0]'),1);
+assert.equal(g.run('G.vein14.tries[0]'),0);g.run("G.cash-=100;G.time=Math.max(G.time,...Object.values(G.vein14.jobs22||{}).map(j=>j.until));autoMineTick14()");assert.equal(g.run('G.vein14.tries[0]'),1);
 g.run("syncStoneWallet14();G.stoneWallet14[0]=veinReserve14(0);G.cash=G.stoneWallet14[0];G.vein14.last[0]=-999;var __oldRandom=Math.random;Math.random=()=>0");
 menu(g,'veinMenu14()');g.click('mineVein14(0)');assert(g.run('G.stoneWallet14[0]>veinReserve14(0)'),'手动仍可超储备继续采矿');g.run("Math.random=__oldRandom");g.click('closePanel()');
 // A permanently deceased novice frees a slot, but a normally departed one retains its reincarnation slot.
