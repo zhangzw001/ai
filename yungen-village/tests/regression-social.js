@@ -30,7 +30,13 @@ g.click('outsider15('+pid+','+i+')');
 assert(g.nodes.get('content').innerHTML.includes('道侣'),'external profile shows spouse');
 // External spouses can participate in bloodline inheritance safely (NPCs lack local lineage array).
 g.run('G.cash=1000;syncStoneWallet14();profile('+i+',2)');
-g.run('descend('+i+')');g.click('heir('+i+')');
+g.run('descend('+i+')');
+if(g.run('G.npcs15['+pid+'].rest>0')){
+ const count=g.status().people.length;g.click('heir('+i+')');assert.equal(g.status().people.length,count,'配偶闭关时不可迎入后人');
+ // Advance the actual external study / recovery routine before retesting the same UI.
+ g.run('for(let k=0;k<100&&G.npcs15['+pid+'].rest>0;k++){yearPeer15(G.npcs15['+pid+'])}descend('+i+')');
+}
+g.click('heir('+i+')');
 let child=g.status().people.at(-1).i;
 assert(child>=6&&g.run('G.people['+child+'].lineage[0].includes(spouseName14(G.npcs15['+pid+']))'),'cross-sect heir records both parents');
 g.run('sect(1)');

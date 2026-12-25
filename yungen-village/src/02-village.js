@@ -73,7 +73,7 @@ else if(h.mode=='修炼'){let n=4+Math.floor(h.bio.mind/16)+(temper(h)==2?5:0)+(
 else if(h.mode=='候队'){if(!G.auto||h.life.policy==1||G.queue.length<3&&G.time-(h.since||0)>90&&!patrolNeeds22(h)){G.queue=G.queue.filter(i=>i!=h.i);return lifeStart(h)}h.timer=4;let z=gain(h,1);animate(h,3,1);effect(h,z?'静修 +'+z:'调息')}
 }
 function spawn(){
-F.help=null;F.aidCD=0;F.enemyRank=F.pack?.rank??F.enemyRank??0;F.tier=Number(F.enemyRank>Math.max(...F.team.map(i=>step11(G.people[i]))));F.enemyLv=Math.floor(F.enemyRank/3);let type=F.type,boss=type==2;F.petCD=1.2;F.ultTimer=2.8;F.warn=0;F.charge=0;F.phase='交战';F.stun=0;F.break=0;F.shield=0;F.toolGuard15=0;F.toolExpose15=0
+F.help=null;F.aidCD=0;F.enemyRank=F.pack?.rank??F.enemyRank??0;F.tier=Number(F.enemyRank>Math.max(...F.team.map(i=>step11(G.people[i]))));F.enemyLv=Math.floor(F.enemyRank/3);let type=F.type,boss=type==2;F.petCD=1.2;F.ultTimer=2.8;F.warn=0;F.charge=0;F.phase='交战';F.stun=0;F.break=0;F.shield=0;F.toolGuard15=0;F.toolExpose15=0;F.toolDrain15=0;F.toolDrainUntil15=0
 F.mob=Array.from({length:boss?1:3},(_,i)=>{let base=beast15(F.enemyRank,type),hp=Math.round(base.hp*threat()*(1+.15*F.tier)),attack15=Math.round(base.atk*enemyForce()*(1+.1*F.tier));return {type,attack15,x:boss?225:214+i%2*32,y:boss?448:400+44*i,hp,max:hp,cd:1.2+i*.57,hurt:0,attack:0,turn:i}})
 F.team.forEach((id,j)=>{let h=G.people[id];h.mode='讨妖';h.ghost13=h.saved12=h.scribed=false;h.proc12=0;h.mandate21=0;h.cd=.32+j*.35;h.dir=1})
 situate();deployFormation20(F);log(squad()+'遭遇'+opponent())
@@ -116,7 +116,7 @@ animate(h,4,.44);effect(h,'−'+pretty13(m.bolt.dmg),'#ffad99');m.bolt=null}
 if(!m.hp||F.stun>0||(m.cd-=dt)>0)continue
 let p=alive();if(!p.length)break;let h=m.link?p.sort((a,b)=>a.hp-b.hp)[0]:p[m.turn++%p.length];m.cd=m.type==2?1.30:m.type===1?1.88:1.69;m.attack=.48;m.target=h.i
 let hit=(m.attack15||beast15(F.enemyRank,m.type).atk)/unit13(F.enemyLv),mit=G.qi[2]*2+(F.shield>0?13:0)+guardOf(h)+formationDef20(h)+pillGuard21(h,F)
-m.bolt={dmg:enemyHit13(h,Math.round(Math.max(hit*.22,hit*(m.link?1.25:1)-mit)*(h.lv===F.enemyLv?1-(F.toolGuard15||0):1)),F),id:h.i}}
+m.bolt={dmg:enemyHit13(h,Math.round(Math.max(hit*.22,hit*(m.link?1.25:1)*(G.time<(F.toolDrainUntil15||0)?1-(F.toolDrain15||0)*.35:1)-mit)*(h.lv===F.enemyLv?1-(F.toolGuard15||0):1)),F),id:h.i}}
 }
 function tick(dt){
 let old=G.time;economy(dt);G.time+=dt;daily();worldTick(dt);roam(dt);walk16(dt)
@@ -701,8 +701,8 @@ function cupStep(dt){
   q.struck=true;for(let u of [a,b])if(u.rank==null){let now=cupSnapshot14(u.i);Object.assign(u,{...now,...u,rank:now.rank,cap:now.cap,lv:now.lv,name:now.name,gen:now.gen,atk:now.atk})}
   let blocked=a.lv<b.lv||a.cap<b.rank,ac=blocked?{k:-1,power:0,name:'境界压制'}:choose15(a,(a.hits=(a.hits||0)+1),a.hp/a.max),t=ac.traits;a.spell=ac.k===11?books[a.book22]:ac.name;
   let same=!blocked&&a.lv===b.lv,spell=same?localRoundBook22(a,ac,{life:a.hp/a.max,enemyLife:b.hp/b.max,boss:false,allies:1,enemies:1,turn:a.hits||1}):{mult:1,extra:0};
-  let damage=blocked?0:a.lv>b.lv?b.max:Math.round((a.atk*(a.rank<b.rank?.75:1)*spell.mult+spell.extra*unit13(a.lv))*(ac.power+(a.burn>0?(a.burnPower15??.32):0))*(1-(b.guard||0))*(1+(b.exposed||0))*(1-(b.relicMit26||0)));
-  if(!blocked){b.guard=b.exposed=0;if(a.burn>0)a.burn--;if(t?.heal)a.hp=Math.min(a.max,a.hp+Math.round(a.max*t.heal));if(t?.burn){a.burn=2;a.burnPower15=t.burn}if(t?.guard)a.guard=t.guard;if(t?.expose)b.exposed=t.expose;if(t?.drain)b.sp=Math.max(0,b.sp-b.maxSp*t.drain)}
+  let damage=blocked?0:a.lv>b.lv?b.max:Math.round((a.atk*(a.rank<b.rank?.75:1)*spell.mult+spell.extra*unit13(a.lv))*(ac.power+(a.burn>0?(a.burnPower15??.32):0))*(1-(b.guard||0))*(1+(b.exposed||0))*(1-(b.relicMit26||0))*(1-bookGuard22(b)));
+  if(!blocked){b.guard=b.exposed=0;if(a.burn>0)a.burn--;if(t?.heal)a.hp=Math.min(a.max,a.hp+Math.round(a.max*t.heal));if(t?.burn){a.burn=2;a.burnPower15=t.burn}if(t?.guard||t?.stun)a.guard=Math.max(a.guard||0,t.guard||0,Math.min(.28,(t.stun||0)*.18));if(t?.expose)b.exposed=t.expose;if(t?.drain)b.sp=Math.max(0,b.sp-b.maxSp*t.drain)}
   if(same){a.hp=Math.min(a.max,a.hp+Math.round((spell.heal+spell.teamHeal)*unit13(a.lv)));a.mp=Math.min(a.maxMp,a.mp+a.maxMp*spell.mp);a.sp=Math.min(a.maxSp,a.sp+a.maxSp*spell.sp);a.guard=Math.max(a.guard||0,spell.guard,spell.stun);b.exposed=Math.max(b.exposed||0,spell.expose)}
   b.hp=Math.max(0,b.hp-damage);if(!b.hp)cupWinner14(q,a,b);else if(q.hits>=47){let aWins=a.rank!==b.rank?a.rank>b.rank:a.hp/a.max!==b.hp/b.max?a.hp/a.max>b.hp/b.max:a.atk!==b.atk?a.atk>b.atk:a.i<b.i;cupWinner14(q,aWins?a:b,aWins?b:a,true)}else persistCup14()
  }
@@ -777,7 +777,7 @@ const attrs=['攻击','气血','术伤','防御','暴击率','吸血'],variants=
 function aff(q){let k=roll(6);return [k,(1+roll(2+q))*(k==1?4:1)]}
 function stats(e){if(!e.base){let k=(e.k+(variants.includes(e.name)?2:1))%3;e.base=[[mainStat[e.k],e.v],[k,(e.q+1)*(k==1?5:1)],[3,1+roll(2)]];e.mods=[aff(e.q),aff(e.q)]}return e}
 function fmt([k,v]){return runes15[k]+' '+v+'阶'}
-function detail(e){return para(e.base.map(fmt).join(' · '))+'<div class=sub>'+e.mods.map(fmt).join('　')+'</div>'}
+function detail(e){return para((e.base||[]).filter(Array.isArray).map(fmt).join(' · '))+'<div class=sub>'+(e.mods||[]).filter(Array.isArray).map(fmt).join('　')+'</div>'}
 function refine(i=focusId){profile(i)}
 function travelArt(h,x,y){let d=h.dir==3?-1:1;c.save();c.translate(x,y);c.scale(d,1)
 if(h.mount<0){for(let i=1;i<15;i++)box(-12-i*2,2*sin(i+G.time*9),2,1,'#99ffff');tile(-15,-2,31,3,'#85f5ed');box(-10,-2,27,1,cream);box(-9,-5,2,9,gold);box(16,-1,4,1,cream)}
