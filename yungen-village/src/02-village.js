@@ -665,20 +665,20 @@ function cupSnapshot14(i){let h=G.people[i],u=stats15(h);return {...structuredCl
 function tourney(){
  let q=G.cup;
  if(!q){
-  let clock=cupSchedule24();if(!cupDue24())return panel('宗门大比',card('<b>论剑台 · 五十年一届</b>'+para('下一届第 '+clock.next+' 年开放，尚余 '+Math.max(0,clock.next-G.year)+' 年。开放时游戏内提醒，待掌门选择奖品及选手后开赛。')+btn('返回宗门','closePanel()'))+G.legend.map(n=>para(n)).join(''));
+  let clock=cupSchedule24();if(!cupDue24())return panel('宗门大比',card('<b>论剑台 · 五十年一届</b>'+para('下一届第 '+clock.next+' 年开放，尚余 '+Math.max(0,clock.next-G.year)+' 年。开放时游戏内提醒，待掌门选择奖品及选手后开赛。')+btn('返回宗门','closePanel()'))+cupLastResult25()+G.legend.map(n=>para(n)).join(''));
   let p=cupWorld14??cupDefaultWorld24();if(p>G.open)p=cupDefaultWorld24();cupWorld14=p;let list=cupAvailable14(p);
   cupDraft14=(cupDraft14??list.slice().sort((a,b)=>step11(b)-step11(a)||a.i-b.i).slice(0,8).map(h=>h.i)).filter(i=>list.some(h=>h.i===i));
   syncStoneWallet14();let ready=cupDraft14.length>=2&&cupPrizeValid24(cupPrizeDraft24);
-  return panel('宗门大比',card('<b>论剑台 · 第 '+(G.cups+1)+' 届</b>'+para('本届自动推荐有合格弟子的界域与2–8名选手，可按需调整；单败淘汰、轮空晋级。报名取境界、功法和储物袋的独立镜像，历练与生产中的健康弟子可报名，不打断原任务。')+group(planes.slice(0,G.open+1).map((n,i)=>btn(n,'cupSetWorld14('+i+')',p===i)).join(''))+para('已报名 '+cupDraft14.length+' / 8 · 本界合格 '+list.length+' 人 · 本届开放第 '+clock.next+' 年')+(list.length<2?para('至少两名本界健康修士；灵界须化神以上、仙界须渡劫以上。'):'')+list.map(h=>group(btn((cupDraft14.includes(h.i)?'✓ ':'＋ ')+names(h.i)+' · '+stage(h)+' · '+h.mode,'cupToggle14('+h.i+')',cupDraft14.includes(h.i)))).join('')+para('冠军永久攻击+1（最多5次），宗门得3灵髓、10参悟、20声望；每个大境界首冠另得同境功法。')+cupPrizePanel24()+(ready?group(btn('确认奖池 · 自动完赛领奖','cupAutoStart24()',true)+btn('确认奖池并开赛','startCup()')):para('报名未齐或选定奖池库存不足。')))+G.legend.map(n=>para(n)).join(''));
+  return panel('宗门大比',card('<b>论剑台 · 第 '+(G.cups+1)+' 届</b>'+para('本届自动推荐有合格弟子的界域与2–8名选手，可按需调整；单败淘汰、轮空晋级。报名取境界、功法和储物袋的独立镜像，历练与生产中的健康弟子可报名，不打断原任务。')+group(planes.slice(0,G.open+1).map((n,i)=>btn(n,'cupSetWorld14('+i+')',p===i)).join(''))+para('已报名 '+cupDraft14.length+' / 8 · 本界合格 '+list.length+' 人 · 本届开放第 '+clock.next+' 年')+(list.length<2?para('至少两名本界健康修士；灵界须化神以上、仙界须渡劫以上。'):'')+list.map(h=>group(btn((cupDraft14.includes(h.i)?'✓ ':'＋ ')+names(h.i)+' · '+stage(h)+' · '+h.mode,'cupToggle14('+h.i+')',cupDraft14.includes(h.i)))).join('')+para('冠军永久攻击+1（最多5次），宗门得3灵髓、10参悟、20声望；每个大境界首冠另得同境功法。')+cupPrizePanel24()+(ready?group(btn('确认奖池 · 自动完赛领奖','cupAutoStart24()',true)+btn('确认奖池并开赛','startCup()')):para('报名未齐或选定奖池库存不足。')))+cupLastResult25()+G.legend.map(n=>para(n)).join(''));
  }
- panel('宗门大比 · '+(q.done?'魁首诞生':q.ids.length>4?'首轮':q.ids.length>2?'半决赛':'决赛'),'<canvas id=cup width=680 height=386></canvas><div id=duel></div>'+group(q.done?btn('收下奖励','prize()',true):btn('加速演武','cupFast()')+btn('结算本届','quickCup()')+btn('暂停本届 · 返回宗门','save(true);closePanel()'))+'<div id=matchlog></div>'+para('本届封存奖池：'+cupPrizeText24(q.prize24)));modal='cup';showCup(0)
+ panel('宗门大比 · '+(q.done?'魁首诞生':q.ids.length>4?'首轮':q.ids.length>2?'半决赛':'决赛'),'<canvas id=cup width=680 height=386></canvas><div id=duel></div>'+group(q.done?btn('收下奖励','prize()',true):btn('加速演武','cupFast()')+btn('结算本届','quickCup()')+btn('暂停本届 · 返回宗门','save(true);closePanel()'))+'<div id=matchlog></div>'+para('本届封存奖池：'+cupPrizeText24(q.prize24))+(q.done?card('<b>名次与应得奖励</b>'+cupRewardRows25(cupSplit25(q.prize24,cupRankings25(q)))):''));modal='cup';showCup(0)
 }
 function cupFast(){if(!G.cup||G.cup.done)return;G.cup.fast=!G.cup.fast;save(true);note(G.cup.fast?'三倍演武':'正常速度')}
 function startCup(){
  if(G.cup)return tourney();if(!cupDue24())return note('本届尚未开放，五十年一届');if(spar15||riftActive14)return note('先结束当前斗法或秘境');
  let p=cupWorld14??cupDefaultWorld24(),ids=[...new Set(cupDraft14??cupAvailable14(p).slice(0,8).map(h=>h.i))].filter(i=>cupEligible14(G.people[i],p));
- if(p>G.open||ids.length<2||ids.length>8)return note('至少两名本界合格修士');let entrants=Object.fromEntries(ids.map(i=>[i,cupSnapshot14(i)]));let prize24=cupReserve24(cupPrizeDraft24);if(!prize24)return note('奖池库存不足，请重新选择');for(let i=ids.length-1;i>0;i--){let j=roll(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
- G.cup={world:p,ids,next:[],log:[],index:0,entrants,prize24,scheduledYear24:cupSchedule24().next};match();save(true);tourney()
+ if(p>G.open||ids.length<2||ids.length>8)return note('至少两名本界合格修士');let entrants=Object.fromEntries(ids.map(i=>[i,cupSnapshot14(i)]));let prize24=cupReserve24(cupPrizeDraft24,ids.length);if(!prize24)return note('奖池库存不足，请重新选择');for(let i=ids.length-1;i>0;i--){let j=roll(i+1);[ids[i],ids[j]]=[ids[j],ids[i]]}
+ G.cup={world:p,ids,next:[],log:[],index:0,entrants,losses25:[],prize24,scheduledYear24:cupSchedule24().next};match();save(true);tourney()
 }
 function cupAutoStart24(){if(G.cup||!cupDue24())return;startCup();if(!G.cup)return;quickCup();if(G.cup?.done)prize()}
 function match(){let q=G.cup;if(!q||q.done)return;
@@ -687,7 +687,7 @@ function match(){let q=G.cup;if(!q||q.done)return;
 }
 function cupWinner14(q,a,b,timed=false){
  if(q.delay||q.done)return;
- q.next.push(a.i);q.log.unshift((timed?'回合上限判胜 · ':a.lv>b.lv?'境界压制 · ':'')+a.name+' 胜 '+b.name);q.delay=.65;persistCup14(true)
+ cupLosses25(q).push({i:b.i,round:q.ids.length});q.next.push(a.i);q.log.unshift((timed?'回合上限判胜 · ':a.lv>b.lv?'境界压制 · ':'')+a.name+' 胜 '+b.name);q.delay=.65;persistCup14(true)
 }
 function cupStep(dt){
  let q=G.cup;if(!q||q.done)return;
@@ -711,7 +711,7 @@ function showCup(dt){let q=G.cup;if(!q||!$('cup'))return;cupStep(dt*(q.fast?3:1)
  else q.duo.forEach((p,j)=>{let own=j===q.turn,t=Math.min(1,q.timer/.58),skill=q.hits%4>=2,x=(j?263:97)+(own?(j?-1:1)*(skill?25:123)*motion(t):0);doll(p.i,x,164,j?3:1,own?(skill?3:2):q.struck?4:0,own?t:Math.max(0,(t-.45)*1.8),2.05);label(p.name||names(p.i),j?282:78,22,13);bar(j?282:78,38,p.hp/p.max,'#8cfc8a',94);bar(j?282:78,43,(p.mp||0)/(p.maxMp||1),'#56caff',94);if(own&&p.spell)label(p.spell,180,64,12,gold)})
  c=ctx;$('duel').textContent=q.done?'比试结束，领取本届奖励，下一届按五十年周期开放。':'本轮参赛 · '+q.ids.map(i=>q.entrants?.[i]?.name||names(i)).join('、');$('matchlog').innerHTML=q.log.map(n=>para(n)).join('')
 }
-function prize(){let q=G.cup;if(!q?.done)return;let h=G.people[q.ids[0]],entry=q.entrants?.[q.ids[0]],live=h&&!h.fallen&&(!entry||lifeGen14(h)===entry.gen),lv=entry?.lv??h?.lv??0,rank=entry?.rank??step11(h),name=entry?.name??names(h.i);G.cup=null;cupDraft14=null;let extra=cupAwardPrivate24(q,h,entry);cupNext24();
+function prize(){let q=G.cup;if(!q?.done)return;let h=G.people[q.ids[0]],entry=q.entrants?.[q.ids[0]],live=h&&!h.fallen&&(!entry||lifeGen14(h)===entry.gen),lv=entry?.lv??h?.lv??0,rank=entry?.rank??step11(h),name=entry?.name??names(h.i);G.cup=null;cupDraft14=null;let extra=cupAwardPrivate24(q);cupNext24();
  if(live)h.crown=Math.min(5,(h.crown||0)+1);G.cups++;G.cupBook14??={};if(!G.cupBook14[lv]){G.cupBook14[lv]=true;unlock14(3,rank,'宗门大比')}G.insight+=10;let p=q.world??plane();if(p===plane())G.fame+=20;else if(G.pages?.[p])G.pages[p].fame=(G.pages[p].fame||0)+20;G.jade+=3;wonder(live?h:null,'灵髓 ×3',3,0,'大比夺魁','第 '+G.cups+' 届冠军');G.legend.unshift('第 '+G.cups+' 届 · '+name+' 夺魁，灵髓 ×3 入库'+extra);G.legend.length=Math.min(10,G.legend.length);log(G.legend[0]);save(true);tourney()
 }
 

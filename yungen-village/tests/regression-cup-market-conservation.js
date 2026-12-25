@@ -6,6 +6,6 @@ let before=total();
 g.run('tourney()');assert.equal(g.run('cupWorld14'),0,'default chooses viable realm when current realm lacks two');
 g.click('cupStonePrize24(0,10)');g.click('cupAncientPick24(0)');assert(g.options().some(b=>b.cmd==='cupAutoStart24()'));
 g.click('cupAutoStart24()');assert.equal(total(),before);assert(g.run('!G.cup&&G.cups===1&&cupSchedule24().next===100'));
-assert.equal(g.run('personalWallet24(G.people[0])[0]'),10);assert.equal(g.run('privateAncientCount24(G.people[0],0)'),1);assert.equal(g.run('G.hoard[0]'),0);
-g.run('cupAutoStart24();prize()');assert.equal(total(),before);assert.equal(g.run('personalWallet24(G.people[0])[0]'),10);
+assert.equal(g.run('G.cupResult25.rows[0].stones[0]'),g.run('personalWallet24(G.people[0])[0]'));assert(g.run('personalWallet24(G.people[0])[0]<10'));assert.equal(g.run('G.cupResult25.rows.reduce((s,r)=>s+r.stones[0],0)'),10);assert.equal(g.run('privateAncientCount24(G.people[0],0)'),1);assert.equal(g.run('G.hoard[0]'),0);
+g.run('cupAutoStart24();prize()');assert.equal(total(),before);assert.equal(g.run('G.cupResult25.rows[0].stones[0]'),g.run('personalWallet24(G.people[0])[0]'));assert(g.run('personalWallet24(G.people[0])[0]<10'));assert.equal(g.run('G.cupResult25.rows.reduce((s,r)=>s+r.stones[0],0)'),10);
 console.log('PASS 仅选奖池一键自动赛完并领奖；跨界默认可参赛，个人/宗门/外宗/托管灵石总值守恒，古宝不复制');
