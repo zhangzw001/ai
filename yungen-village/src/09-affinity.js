@@ -18,10 +18,33 @@ function realmAffinityBlock23(h,n,context='visit'){
  if(context==='auction'&&(typeof marketLocalAttends24==='function'&&!marketLocalAttends24(h)))return '本宗弟子尚未报名或已离席';
  if(h.deep19||h.rolling||injured(h)||h.hp<=0||n.rest>0||n.study19!=null)return '双方须健康且非闭关，待出关或疗伤后再访';
  if(riftActive14||spar15||modal==='cup')return '须先结束当前斗法页面';
+ let r=realmAffinityRecord23(h,n);
+ if(context==='auction'){
+  if(realmAffinity23(h,n)>=marketGreetCap24(h,n))return Math.abs(h.lv-n.lv)>2?'境界悬殊，仅可礼貌相识至15好感；缩小境界差后再深交':'好感已满';
+  if(G.year<(r?.auctionNext24||0))return '本人与其的会场结交冷却：第 '+r.auctionNext24+' 年';
+  if(marketGreetLeft24(h)<=0)return '本场结交次数已用完（每名弟子2次）';
+  return '';
+ }
  if(Math.abs(h.lv-n.lv)>2)return '境界相差过大，暂无机缘';
- let r=realmAffinityRecord23(h,n),until=Math.max(h.affinityNext23||0,r?.next||0);
+ let until=Math.max(h.affinityNext23||0,r?.next||0);
  if(G.year<until)return '下次寻访：第 '+until+' 年';
  return '';
+}
+// Auction courtesies do not spend ordinary seeking cooldown or award cultivation/books.
+function marketGreetState24(h){
+ let s=typeof marketSession24==='function'?marketSession24():null,round=s?.round??Math.floor(G.year/10),gen=lifeGen14(h),world=plane(),r=h.marketGreet24;
+ return r&&r.round===round&&r.gen===gen&&r.world===world?r:{round,gen,world,used:0};
+}
+function marketGreetLeft24(h){return Math.max(0,2-(marketGreetState24(h).used||0))}
+function marketGreetUse24(h){let r=marketGreetState24(h);r.used=(r.used||0)+1;h.marketGreet24=r}
+function marketGreetGain24(h,n){return [10,8,5][Math.abs(h.lv-n.lv)]??3}
+function marketGreetCap24(h,n){return Math.abs(h.lv-n.lv)>2?15:100}
+function marketGreetIncrease24(h,n,score,amount=marketGreetGain24(h,n)){return Math.max(score,Math.min(marketGreetCap24(h,n),score+amount))}
+function auctionAffinitySuccess24(h,n,kind='会场结交',amount=marketGreetGain24(h,n)){
+ let r=realmAffinityRecord23(h,n,true),before=realmAffinity23(h,n);
+ r.score=marketGreetIncrease24(h,n,before,amount);r.auctionNext24=G.year+10;r.visits=(r.visits||0)+1;marketGreetUse24(h);
+ let msg=kind+'成功 · '+names(h.i)+' 与 '+n.name+' · 好感 +'+(r.score-before)+'（'+before+' → '+r.score+'/100）';
+ r.last='第'+G.year+'年 · '+msg;chapter(h,msg);chron15(n,msg);return msg;
 }
 function affinityBusy24(h){return !socialReady14(h)||!free19(h)||h.bindPending13||h.mode==='做工'||h.path?.length}
 function realmAffinityChance23(h,n){let d=Math.abs(h.lv-n.lv),score=realmAffinity23(h,n);return Math.min(95,[75,48,18][d]+Math.floor(score/4)+(h.bio.grade>=3?5:0))}
@@ -29,6 +52,10 @@ function realmAffinityVisit23(i,id,gen,gift=false,automatic=false,heroGen=undefi
  let h=G.people[i],n=G.npcs15[id];
  if(!n||lifeGen14(n)!==gen||!h||(heroGen!=null&&lifeGen14(h)!==heroGen))return automatic?false:note('缘分已变，请重新查看生平');
  let block=realmAffinityBlock23(h,n,context);if(block)return automatic?false:note(block);
+ if(context==='auction'){
+  if(gift)return note('会场只需当面或传讯结交，无需馈赠');
+  let msg=auctionAffinitySuccess24(h,n);save(true);if(!automatic){auctionAffinityMenu24(id,gen);note(msg)}return true;
+ }
  let cost=3+h.lv;
  if(gift&&(!realmAffinity23(h,n)||G.scroll<cost||realmAffinity23(h,n)>=100))return note('须已相识且好感未满，并备足典籍');
  let r=realmAffinityRecord23(h,n,true),before=realmAffinity23(h,n),gap=Math.abs(h.lv-n.lv);
@@ -71,6 +98,7 @@ function realmAffinityTick23(){
  if(!pool.length)return;let [h,n]=pool[roll(pool.length)];realmAffinityVisit23(h.i,n.id,lifeGen14(n),false,true,lifeGen14(h));
 }
 function realmAffinityPanel23(n,context='visit'){
+ if(context==='auction')return auctionGreetRows24(n);
  let same=G.people.filter(h=>!h.fallen&&((h.world||0)===(n.world||0)||realmAffinity23(h,n)>0));
  return card('<b>机缘结交 · 好感度</b>'+para('0 陌生 · 15 相识 · 40 知己 · 70 莫逆 · 90 生死之交。每名弟子5年寻访一次，同一人10年一次；相差两个大境界只能结交；相差不超过一个大境界且空闲才可论道增修为，70好感有机会获授合阶功法。健康忙碌者可通过传讯建立情谊，不打断工作、历练或扣战斗资源。')+(!same.length?para('尚无弟子亲临此界。'):'')+
  same.map(h=>{let score=realmAffinity23(h,n),r=realmAffinityRecord23(h,n),block=realmAffinityBlock23(h,n,context),args=[h.i,n.id,lifeGen14(n)],hg=lifeGen14(h),suffix=context==='auction'?",\'auction\'":'',cmd='realmAffinityVisit23('+args+',false,false,'+hg+suffix+')';
@@ -94,17 +122,24 @@ function realmContacts23(i){
  panel(names(i)+' · 结交录',para('同一人跨界飞升仍保留情谊；坐化、转世或继任后不继承前世好感。')+(rows.length?rows.map(n=>{let score=realmAffinity23(h,n);return card('<b>'+n.name+' · '+n.sect+'</b>'+para(planes[n.world]+' · '+stage(n)+' · '+realmAffinityLabel23(score)+' '+score+'/100')+track(score,100)+para(realmAffinityRecord23(h,n).last)+btn('生平 / 寻访',(n.id<288?'outsider15(':'realmPeerBio14(')+n.id+')'))}).join(''):para('尚无三界知交，可前往本界寻访，也可能于山野奇遇结识。'))+group(btn('人界六州','provinces14()')+btn('本界外宗','realmPeers14('+(h.world||0)+')')+btn('弟子详情','profile('+i+',3)')))
 }
 
+function auctionGreetRows24(n){
+ let rows=G.people.filter(h=>!h.fallen&&((h.world||0)===(n.world||0)||realmAffinity23(h,n)>0));
+ return card('<b>本场结交 · 每名弟子2次</b>'+para('合法会面必定增加好感，同一对修士十年一次。境界相差超过两个大境界仅可礼貌相识（好感上限15），其余可正常结交，但只增情谊，不赠修为或功法。与寻访共用好感记录，普通寻访概率及冷却独立。')+(!rows.length?para('本宗尚无本界在世弟子。'):'')+rows.map(h=>{
+  let score=realmAffinity23(h,n),r=realmAffinityRecord23(h,n),block=realmAffinityBlock23(h,n,'auction'),gain=marketGreetIncrease24(h,n,score)-score,args=[h.i,n.id,lifeGen14(n)];
+  return '<div class=row><b>'+names(h.i)+' · '+stage(h)+'</b><small>'+realmAffinityLabel23(score)+' '+score+'/100</small></div>'+track(score,100)+(r?.last?para(r.last):'')+para('本场剩余 '+marketGreetLeft24(h)+' 次 · '+(affinityBusy24(h)?'传讯委托':'本人参与'))+(block?para('暂不可结交：'+block):btn('确认结交 · 好感 +'+gain,'realmAffinityVisit23('+args+',false,false,'+lifeGen14(h)+",'auction')",true))
+ }).join(''))
+}
+
 // Auction uses the same generation, world and cooldown record, never a separate farm.
 function auctionAffinityPanel24(n){
  if(!n||G.npcs15[n.id]!==n||typeof marketAttends24!=='function'||!marketAttends24(n))return '';
- return btn('结交 · 最高好感 '+realmAffinityMax23(n),'auctionAffinityMenu24('+n.id+','+lifeGen14(n)+')',true)
+ return btn('结交 / 选弟子 · 最高好感 '+realmAffinityMax23(n),'auctionAffinityMenu24('+n.id+','+lifeGen14(n)+')',true)
 }
 function auctionAffinityMenu24(id,gen){
  let n=G.npcs15[id];if(!n||lifeGen14(n)!==gen||typeof marketAttends24!=='function'||!marketAttends24(n))return note('对方已离开本场拍卖会');
- panel('拍卖会结交 · '+n.name,card('<b>'+n.sect+' · '+stage(n)+'</b>'+para('本场修士传讯相识；好感与普通寻访共享，不因反复开场重置。'))+realmAffinityPanel23(n,'auction')+btn('返回拍卖','auction()'))
+ panel('拍卖会结交 · '+n.name,card('<b>'+n.sect+' · '+stage(n)+'</b>'+para('本场修士传讯相识；确认结交必定提升好感，不因重新打开会场重置。'))+realmAffinityPanel23(n,'auction')+group(btn('返回出席名册','marketAttendees24()')+btn('返回拍卖','auction()')))
 }
 function auctionAffinityTrade24(h,n){
  if(!h||!n||realmAffinityBlock23(h,n,'auction'))return false;
- let r=realmAffinityRecord23(h,n,true),old=realmAffinity23(h,n);if(old>=100)return false;
- r.score=Math.min(100,old+3);r.last='第'+G.year+'年 · 公平交易 · 好感 +'+(r.score-old);r.visits=(r.visits||0)+1;r.next=G.year+10;h.affinityNext23=G.year+5;chapter(h,n.name+' · '+r.last);chron15(n,names(h.i)+' · 公平交易');return true;
+ auctionAffinitySuccess24(h,n,'公平交易',3);return true;
 }

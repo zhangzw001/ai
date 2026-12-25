@@ -78,7 +78,7 @@ F.mob=Array.from({length:boss?1:3},(_,i)=>{let base=beast15(F.enemyRank,type),hp
 F.team.forEach((id,j)=>{let h=G.people[id];h.mode='讨妖';h.ghost13=h.saved12=h.scribed=false;h.proc12=0;h.mandate21=0;h.cd=.32+j*.35;h.dir=1})
 situate();deployFormation20(F);log(squad()+'遭遇'+opponent())
 }
-function endFight(win){if(win)loot17();
+function endFight(win){rankPatrolOutcome25(F,win);if(win)loot17();
 if(win){for(let id of F.team){let h=G.people[id];if(h.hp>0&&strikeOK(h)){civil12(h,6);if(F.type===2){civil12(h,7);if(h.lv===F.enemyLv&&special13(h,"蚀月归泉诀"))gain(h,20)}}if(!h.battles||F.type==2&&id===G.star)chapter(h,'携手'+F.team.filter(u=>u!=id).map(names).join('、')+'击退'+opponent())}if(F.tier>=1&&!G.challengeWon){G.challengeWon=true;wonder(G.people[F.team[0]],"天骄越境",4,0,"以弱胜强",squad()+" 完成挑战")}G.goods[G.zone]+=(1+F.tier)*(F.type==2?2:1);if(spoils16(F)){settle();reward()}else if(F.kind===1){settle()}G.wins++;G.herb+=3;log('讨妖成功！灵草 +3');}
 else{lose();log(squad()+'撤退，回村休整')}
 F.finished=G.time;F.phase='回程';F.mob=[];F.team.forEach(id=>{let h=G.people[id];let down=h.hp<=0;if(down)harm13(h,15);h.lastLine=F.id;h.line=null;h.battles=(h.battles||0)+1;h.lastPatrol22=G.time;h.hp=Math.max(1,h.hp);h.buff=0;if(!down&&!F.escaped&&strikeOK(h))gain(h,win?14*(1+F.tier):5);if(down){h.hp=1;h.restUntil=G.time+6*Math.min(3,1+Math.floor(h.lv/4));h.path=[];h.pending=null;h.mode='养伤';G.queue=G.queue.filter(i=>i!==id);return}h.delay=h.slot*.52;route(h,'返村',[[180,367],[180,346],[180,290]])});F.team=[];F.wait=3
@@ -241,9 +241,9 @@ function door(b,h){let [x,y]=peaks17[peak17(h)];return [x+roll(129)-64,y+roll(49
 function pickTeam(){
 G.queue=[...new Set(G.queue)].filter(i=>{let h=G.people[i];return (h?.world||0)===plane()&&canTakeTask14(h)&&cap11(h)>=wildBounds20()[0]&&h.mode==='候队'});
 let fixed=G.focus.length==3&&G.focus.every(i=>(G.people[i]?.world||0)===plane()&&cap11(G.people[i])>=wildBounds20()[0]&&!G.people[i]?.pillJob22&&!G.people[i]?.bindPending13&&!puppetBusy14(G.people[i])&&!veinGuardBusy14(G.people[i])&&!G.people[i].fallen&&!G.people[i].deep19&&!injured(G.people[i])&&!G.people[i].rolling&&G.people[i].life.policy!==1),ready=fixed&&G.focus.every(i=>G.queue.includes(i))
-let ids=ready?[...G.focus]:G.queue.filter(i=>!fixed||!G.focus.includes(i)).slice(0,3)
+let q=rankPatrolLocal25(),qualified=q?G.queue.filter(i=>(!fixed||!G.focus.includes(i))&&rankPatrolHealthy25(G.people[i],q)).sort((a,b)=>step11(G.people[b])-step11(G.people[a])||a-b):[];let prioritized=!ready&&qualified.length>=3;let ids=ready?[...G.focus]:prioritized?qualified.slice(0,3):G.queue.filter(i=>!fixed||!G.focus.includes(i)).slice(0,3)
 if(ids.length<3)return []
-if(!ready){let pool=G.queue.filter(i=>!fixed||!G.focus.includes(i)),j=peak17(G.people[pool[0]]);ids=pool.sort((a,b)=>Number(peak17(G.people[b])===j)-Number(peak17(G.people[a])===j)).slice(0,3)}
+if(!ready&&!prioritized){let pool=G.queue.filter(i=>!fixed||!G.focus.includes(i)),j=peak17(G.people[pool[0]]);ids=pool.sort((a,b)=>Number(peak17(G.people[b])===j)-Number(peak17(G.people[a])===j)).slice(0,3)}
 G.queue=G.queue.filter(i=>!ids.includes(i));return ids}
 function power(h){return sectBuff13(h,0)+spiritPower(h)+G.tech[0]*2+G.grade+G.relic[0]*2+(G.staff[0]==h.i?4:0)+Math.min(5,Math.floor((h.merit||0)/90))+(formationAtk20(h))}
 function dutyReady14(h){return canTakeTask14(h)}
@@ -257,10 +257,10 @@ if(p.job==0)G.scroll+=n;if(p.job==2)G.herb+=n}}
 function victory(){town().wins++;wildBook14(F);let q=rankPlan14(G.grade+1);if(q&&G.zone===q.zone&&F.enemyRank>=q.support){G.rankWins14??=[Math.max(0,town().wins-1),rankBossWins14(town()),0];G.rankWins14[0]++;if(F.type===2)G.rankWins14[1]++}if(F.type==2){town().bossWins14=(town().bossWins14??(town().boss?1:0))+1;town().boss=true;}G.fame+=5+G.zone*3;G.scroll+=5+G.zone*3;
 if(F.type==2){G.fame+=12;G.choice.push(G.zone);note(bossName(F)+'已退 · 领取秘宝');log('首领掉落秘宝，点底部提示选择')}}
 function travel(i){clearFronts();G.zone=i;resetWild();G.travel=null;G.queue=[];F.team=[];F.phase='待命';F.mob=[];F.wait=.5;particles=[];syncTown()
-G.people.forEach((h,j)=>{if(h.fallen||remotePatrolBusy23(h)||h.pillJob22||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;h.x=54+84*(j%4);h.y=j<3?290:210;h.line=null;h.delay=h.anim=0;h.path=[];h.hp=Math.min(hpmax(h),h.hp);h.mode='闲逛';h.timer=.4+j*.25;if(j<6&&h.life.policy!=1&&G.auto)ready(h)})
+G.people.forEach((h,j)=>{if(h.fallen||patrolWorld23(h)!==plane()||remotePatrolBusy23(h)||h.pillJob22||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;h.x=54+84*(j%4);h.y=j<3?290:210;h.line=null;h.delay=h.anim=0;h.path=[];h.hp=Math.min(hpmax(h),h.hp);h.mode='闲逛';h.timer=.4+j*.25;if(j<6&&h.life.policy!=1&&G.auto)ready(h)})
 log('抵达'+lands[i]+'，各堂开始运作');save();note('抵达'+lands[i])}
-function unlocked(i){return i==0||(G.towns[i-1].wins>=3&&G.towns[i-1].boss)}
-function go(i){if(!unlocked(i))return note('先击退上一境首领');closePanel();if(i==G.zone){G.travel=null;note('留守本境')}else if(active()){G.travel=i;note('全队归来后前往'+lands[i])}else travel(i);save();draw()}
+function unlocked(i){return i==0||(G.towns[i-1].wins>=3&&rankBossWins14(G.towns[i-1])>0)}
+function go(i){if(!unlocked(i))return note('先击退上一境首领');rankPatrolState25().holdUntil=G.time+120;closePanel();if(i==G.zone){G.travel=null;note('留守本境')}else if(active()){G.travel=i;note('全队归来后前往'+lands[i])}else travel(i);save();draw()}
 function paint(){}
 backdrop.onload=()=>{if(G)draw()}
 let hudClock22=-99;
@@ -317,7 +317,7 @@ return takeSubStone14({grade:0,qty})
 function pay(x,y){if(G.herb<y||!marketCost22(x)){note('初品灵石或灵草不足，可在灵脉主动拆分高阶灵石');return false}G.herb-=y;return true}
 function regions(wanted=-1){
  let p=plane(),zones=charts[p][0];
- panel('驻地行旅 · '+planes[p],para('三个真实巡猎驻地 · 迁移时三峰弟子全员同行。先击退上一驻地首领并达3胜，才开放下一驻地。宗门晋升的驻地历练在这里完成。')+
+ panel('驻地行旅 · '+planes[p],card('<b>'+rankPatrolText25()+'</b>'+para('开启晋升优先后，自动选择合阶健康三人队，并在可安全迁移时前往考核驻地。手动选择驻地后暂留20年；可随时关闭自动优先。')+btn(rankPatrolEnabled25()?'晋升优先 · 开':'晋升优先 · 关','rankPatrolToggle25()',rankPatrolEnabled25()))+para('三个真实巡猎驻地 · 迁移本界驻地不打断其他界域历练。先击退上一驻地首领并达3胜，才开放下一驻地。宗门晋升的驻地历练在这里完成。')+
  zones.map((x,i)=>{let t=G.towns[i],b=rankBossWins14(t),on=i===G.zone,open=unlocked(i);
  return card('<div class=row><b>'+(i===wanted?'◆ 晋升考核 · ':'')+x+'</b><small>'+(on?'当前驻地':open?'已开通':'未开通')+'</small></div>'+para('巡猎 '+t.wins+' 胜 · 首领 '+b+' 胜　'+(G.travel===i?'已安排远行':''))+para('首领 · '+charts[p][3][i*3+2]+' · 珍材 '+charts[p][4][i])+track(t.wins,Math.max(3,rankPlan14(Math.min(5,G.grade+1)).wins))+
  group(on?btn(G.travel!=null?'取消远行':'留驻巡猎','go('+i+')',true):open?btn('前往'+x,'go('+i+')',true):btn('查看解锁条件','regions('+(i-1)+')'))+
@@ -374,40 +374,43 @@ function rankPersonnel14(q){
  let living=G.people.filter(h=>h&&!h.fallen),actual=h=>step11(h);
  let candidates=living.filter(h=>actual(h)>=q.prime).sort((a,b)=>actual(b)-actual(a)||Number((b.world||0)===q.p)-Number((a.world||0)===q.p)||a.i-b.i);
  let prime=candidates[0]||null,supports=living.filter(h=>h.i!==prime?.i&&actual(h)>=q.support);
- let supportIds=new Set(supports.map(h=>h.i));
- let rows=G.people.filter(Boolean).map(h=>{
-  let rank=actual(h),isPrime=prime?.i===h.i,eligible=!h.fallen&&(isPrime||supportIds.has(h.i)),canPrime=!h.fallen&&rank>=q.prime;
-  let reason=h.fallen?(h.departed?'已坐化，不计人数':'已陨落，不计人数'):isPrime?'主修已选定 · 不重复计入辅佐':eligible?(canPrime?'辅佐合格 · 同时具备主修资格':'辅佐合格'):'未计入主辅：实际境界低于'+rankStage14(q.support);
-  return {id:h.i,name:names(h.i),rank,world:h.world||0,fallen:!!h.fallen,isPrime,eligible,canPrime,reason};
- }).sort((a,b)=>Number(b.isPrime)-Number(a.isPrime)||Number(b.eligible)-Number(a.eligible)||Number(a.fallen)-Number(b.fallen)||b.rank-a.rank||a.id-b.id);
- return {living,prime,supports,rows,candidates};
+ return {living,prime,supports,candidates};
 }
 function rankRequirements14(n=G.grade+1){
  let q=rankPlan14(n);if(!q)return {n,list:[],ready:false,plan:null};
  initRankClock14();syncStoneWallet14();let people=rankPersonnel14(q),living=people.living,t=G.towns[q.zone];
  let list=[
- {name:'主峰坐镇 · '+rankStage14(q.prime)+'及以上',have:people.prime?1:0,need:1,go:'rankPeople14()'},
- {name:'辅佐修士 · '+rankStage14(q.support)+'及以上（不计主修）',have:people.supports.length,need:q.supportCount,go:'rankPeople14()'},
- {name:'在世修士',have:living.length,need:q.live,go:'rankPeople14()'},
+ {name:'主峰坐镇 · '+rankStage14(q.prime)+'及以上',have:people.prime?1:0,need:1},
+ {name:'辅佐修士 · '+rankStage14(q.support)+'及以上（不计主修）',have:people.supports.length,need:q.supportCount},
+ {name:'在世修士',have:living.length,need:q.live},
  {name:'在世新增弟子',have:living.filter(h=>h.i>=6).length,need:q.novices,go:'recruit()'},
  {name:'本阶经营年数',have:Math.max(0,G.year-G.rankSince14),need:q.dwell,go:'closePanel()'},
  {name:q.zoneName+' · 巡猎胜场',have:G.rankWins14?.[0]??t?.wins??0,need:q.wins,go:'regions('+q.zone+')'},
  {name:q.zoneName+' · 击败首领',have:G.rankWins14?.[1]??rankBossWins14(t),need:q.bosses,go:'regions('+q.zone+')'},
  {name:'声望',have:G.fame,need:q.fame,go:'fieldMenu()'},
- {name:'初品灵石（实际支付）',have:G.stoneWallet14[0],need:q.cash,go:'veinMenu14()'}
+ {name:'晋升所需初品灵石',have:G.stoneWallet14[0],need:q.cash,cost:true}
  ];
  if(n===5&&plane()===0)list.splice(2,0,{name:'人界灵脉已贯通（首次偷渡成功）',have:G.link14?1:0,need:1,go:'node14()'});
  return {n,list,plan:q,people,ready:n===G.grade+1&&n<=5&&list.every(x=>x.have>=x.need)}
 }
-function rankPeople14(){
- let r=rankRequirements14();if(!r.plan)return sect();
- let q=r.plan,p=r.people,who=p.prime;
- let summary=card('<b>'+planes[q.p]+' · 晋升'+grades[r.n]+' · 修士实名核对</b>'+para('该驻地需要主修 '+rankStage14(q.prime)+'，其余 '+q.supportCount+' 名辅佐须达'+rankStage14(q.support)+'。三界同宗弟子均可计入；飞升、闭关、养伤、历练或驻守不影响人数。不按天骄临战上限计境界。')+para('主修 '+(who?names(who.i)+' · '+rankStage14(step11(who))+' · '+planes[who.world||0]:'未有任何一名达到'+rankStage14(q.prime))+'；辅佐 '+p.supports.length+' / '+q.supportCount+'；在世 '+p.living.length+' / '+q.live));
- let rows=eligible=>p.rows.filter(x=>x.eligible===eligible).map(x=>card('<div class=row><b>'+x.name+'</b><small>'+planes[x.world]+' · '+rankStage14(x.rank)+(x.fallen?'（生前）':'')+'</small></div>'+para(x.reason)+(x.fallen?'':para(x.id>=6?'新增弟子 · 计入在世总数和新增人数':'初始弟子 · 计入在世总数'))+(!x.fallen?btn('弟子详情','profile('+x.id+')') :''))).join('')||para('无');
- panel('晋升 · 修士实名核对',summary+'<h3>计入主辅</h3>'+rows(true)+'<h3>未计入主辅</h3>'+rows(false)+group(btn('返回宗门晋升','sect()',true)+btn('刷新人数','rankPeople14()')))
+function rankProgress14(){
+ let r=rankRequirements14();if(!r.plan)return para('圣地·全部考核已完成');
+ let need=r.plan.cash,have=G.stoneWallet14[0],missing=Math.max(0,need-have);
+ return card('<b>下一阶考核 · '+grades[r.n]+'</b>'+para('在世主峰、辅佐与弟子人数已自动核实，提交时再次检查，不需要手动核对。')+
+ r.list.filter(x=>!x.cost).map(x=>para((x.have>=x.need?'✓ ':'待达成 · ')+x.name+' '+x.have+' / '+x.need)+(x.have<x.need&&x.go&&x.go!=='closePanel()'?btn(x.go.startsWith('regions')?'查看该驻地':'前往处理',x.go):'')).join('')+
+ para((missing?'待达成 · ':'✓ ')+'晋升费用：'+need+' 枚初品灵石（宗门现有 '+have+' 枚'+(missing?'，尚缺 '+missing+' 枚':'')+'）')+
+ para('仅在最终提交晋升成功时自动扣除；不提前支付、不扣个人灵石、不自动拆分高阶灵石。')+
+ (r.ready?btn('提交晋升 · 扣除 '+need+' 初品灵石','rankUp()',true):para('全部考核达成后即可一键提交晋升。')))
 }
-function rankProgress14(){let r=rankRequirements14();if(!r.plan)return para('圣地·全部考核已完成');let p=r.people;return card('<b>下一阶考核 · '+grades[r.n]+'</b>'+para('三界同宗在世修士按实际修为核对，一名主修与其他辅佐分别计数；仍须完成当前驻地的真实战绩及持阶经营年数。')+para('当前主修：'+(p.prime?names(p.prime.i)+' · '+rankStage14(step11(p.prime))+' · '+planes[p.prime.world||0]:'暂无合格修士')+' · 辅佐合格 '+p.supports.length+' 人')+group(btn('核对修士实名名单','rankPeople14()',true))+r.list.map(x=>para((x.have>=x.need?'✓ ':'待达成 · ')+x.name+' '+x.have+' / '+x.need)+(x.have<x.need?btn(x.go.startsWith('regions')?'查看该驻地':'前往处理',x.go):'')).join('')+(r.ready?btn('晋升'+grades[r.n],'rankUp()',true):para('全部考核达成才允许升阶。')))}
-function rankUp(){let r=rankRequirements14(),n=r.n;if(!r.ready)return note('升阶条件尚未满足');if(!pay(r.plan.cash,0))return;G.grade=n;G.rankSince14=G.year;G.rankWins14=[0,0,0];wakeGate(n);log('宗门晋升'+grades[n]);sect();note('晋升成功；新阶经营考核开始')}
+function rankUp(){
+ // Re-evaluate the same real conditions and exact treasury at the instant of submission.
+ let r=rankRequirements14(),n=r.n;if(!r.ready){
+  let missing=r.list.filter(x=>x.have<x.need).map(x=>x.name+' '+x.have+'/'+x.need);
+  sect();return note(missing.length?'尚未满足：'+missing.join('；'):'当前没有可提交的晋升')
+ }
+ if(!takeSubStone14({grade:0,qty:r.plan.cash})){sect();return note('宗门初品灵石不足，未扣费')}
+ G.grade=n;G.rankSince14=G.year;G.rankWins14=[0,0,0];wakeGate(n);log('宗门晋升'+grades[n]+' · 宗门支付 '+r.plan.cash+' 初品灵石');sect();note('晋升成功 · 已自动扣除 '+r.plan.cash+' 初品灵石')
+}
 function staff(j){panel('任命'+posts[j],para('已有职位的修士将与现任交换。')+'<div class=grid>'+G.people.map(h=>btn(names(h.i)+' · '+stage(h),'appoint('+j+','+h.i+')',G.staff[j]==h.i)).join('')+'</div>')}
 function appoint(j,i){let k=G.staff.indexOf(i);if(k>=0)G.staff[k]=G.staff[j];G.staff[j]=i;sect()}
 function assign(j){let p=G.novices[j];panel(names(6+j),para('师父每人最多三名徒弟；须同界健康且境界较高。师父境界越高，弟子每轮学得越多。传授时师父也能获得修为和功绩。')+'<div class=grid>'+G.people.filter(h=>mentor14(G.people[6+j],h.i)?.i===h.i).map(h=>btn(names(h.i)+' · 每轮 +'+(3+h.lv+(h.i%3==p.gift?2:0)),'setJob('+j+','+h.i+',1)',p.teacher==h.i)).join('')+'</div>'+group(jobs.map((n,k)=>btn(n,'setJob('+j+','+k+',0)',p.job==k)).join(''))+para('每份产出为 1 卷或 1 草；灵石只能从灵脉采集。每晋升一次多一份。')+btn('回弟子堂','sect(1)'))}
@@ -566,9 +569,10 @@ function loadLegacy(){try{G=JSON.parse(localStorage.getItem('yungen_ascend_3'))}
 function upgrade(){resetFronts();for(let t of G.towns)t.boss=t.wins>=3;for(let p of Object.values(G.pets))p.trust??=1;if(G.pet>=0)G.bonds[0]=G.pet;G.queue=[];G.people.forEach((h,j)=>{h.line=null;h.x=40+54*(j%6);h.y=130+80*(j%3);h.delay=h.anim=0;h.path=[];h.hp=hpmax(h);ready(h);for(let e of h.gear||[])if(e)e.set??=G.zone});for(let e of G.bag)e.set??=G.zone;log('上版修士已整队，宗门进度已接续')}
 function sendAll(){if(G.next14!=null){if(!active())enter14();return}if(G.newPlane!=null)return;
 if(G.travel!=null){if(!active())travel(G.travel);F=G.fronts[0];return}
+if(rankPatrolTravel25())return;
 for(let f of G.fronts.slice(0,capacity())){F=f;dispatch()}
 F=G.fronts[0]}
-function order(){if(!plane()&&G.autoField16&&G.order16==null&&!G.orders.length&&((town().draws??town().wins)%3===0)&&G.time>=(G.nextPick16||0)){
+function order(){F.rankHunt25=null;let rankTarget=rankPatrolLocal25();if(!rankTarget&&!plane()&&G.autoField16&&G.order16==null&&!G.orders.length&&((town().draws??town().wins)%3===0)&&G.time>=(G.nextPick16||0)){
 let z=spots16().filter(p=>p.ready&&!G.fronts.some(g=>g.team.length&&g.site16===p.id))[roll(spots16().filter(p=>p.ready&&!G.fronts.some(g=>g.team.length&&g.site16===p.id)).length)]
 if(z){G.order16=z.id;G.nextPick16=G.time+18}}
 F.site16=null;F.race16=null;
@@ -578,7 +582,7 @@ else if(G.over.target!=null&&!G.fronts.some(f=>f.kind==4&&f.team.length)){F.kind
 else if(!plane()&&G.order16!=null&&spots16()[G.order16]?.ready){F.site16=G.order16;G.order16=null}
 else if(G.orders.length&&!G.fronts.some(v=>v.kind==1&&v.team.length&&v!=F)){F.kind=1;F.path=G.orders.shift()}
 F.type=F.kind==4?(F.goal==9||G.over.owners[F.goal]==4?2:1):F.kind==1?G.depth%3:F.kind==2?1:F.kind==3?2:(town().draws=(town().draws??town().wins)+1, (town().draws-1)%3)
-if(!plane()&&F.kind===1){F.site16=0;if(G.order16===0)G.order16=null}if(F.site16>0)F.type=0;F.forceBoss=false;if(F.site16==null&&!F.kind&&G.huntPair>0){F.forceBoss=true;F.type=2;G.huntPair--}F.depth=G.depth;F.castAt=-99;F.kind&&log(squad()+' · '+opponent())}
+if(!plane()&&F.kind===1){F.site16=0;if(G.order16===0)G.order16=null}if(F.site16>0)F.type=0;F.forceBoss=false;if(rankTarget&&!F.kind&&F.site16==null&&F.team.every(i=>rankPatrolHealthy25(G.people[i],rankTarget))){F.rankHunt25=rankTarget;F.type=rankTarget.type;F.forceBoss=rankTarget.boss;log('宗门晋升 · '+rankTarget.name+' · 优先'+(rankTarget.boss?rankTarget.bossName:'合格巡猎'))}if(F.site16==null&&!F.kind&&G.huntPair>0){F.forceBoss=true;F.type=2;G.huntPair--}F.depth=G.depth;F.castAt=-99;F.kind&&log(squad()+' · '+opponent())}
 function opponent(){if(!F.kind&&F.type==2)return bossName(F);if(F.kind==4)return F.goal==9?"仙界 · "+(G.over.sky+1)+"重天":"攻占 "+lands9[F.goal];return F.kind==1?['灵泉窟','幻影廊','镇境兽'][F.type]+' · '+(F.depth+1)+'层':F.kind==2?((houses[G.over.state.indexOf(-1)]||'血煞宗')+'来袭'):F.kind==3?'妖兽攻村':wild()[F.type]}
 function threat(){if(F.kind==4)return F.goal==9?2.3+G.over.sky*.45:F.goal==2?1.85:1.35;return [1,(1+Math.min(10,F.depth)*.085)*[.95,1.18,1.46][F.path],1.45,1.15][F.kind]}
 function enemyForce(){return F.kind==1?1+.17*F.path:F.kind>1?1.24:1}
@@ -826,6 +830,7 @@ function supply(j){if(!facilities(j))return -1;let m=missing(j);return m==null?j
 function patrolNeeds22(h){
  if(!G.auto||(h.world||0)!==plane()||h.life?.policy===1||h.life?.locked||!canTakeTask14(h)||h.hp<hpmax(h)*.65||cap11(h)<wildBounds20()[0]||G.travel!=null||G.next14!=null)return false;
  let potential=G.people.filter(u=>!u.fallen&&(u.world||0)===plane()&&u.life?.policy!==1&&!u.life?.locked&&!u.bindPending13&&!veinGuardBusy14(u)&&!puppetBusy14(u)&&u.line==null&&cap11(u)>=wildBounds20()[0]).length;if(potential<3)return false;
+ let q=rankPatrolLocal25();if(q&&rankPatrolHealthy25(h,q)&&G.time-(h.lastPatrol22??-999)>12){let count=G.queue.filter(i=>i!==h.i&&rankPatrolHealthy25(G.people[i],q)).length+G.people.filter(u=>u!==h&&u.mode==='归位'&&rankPatrolHealthy25(u,q)).length;if(count<3)return true}
  let active=G.fronts.slice(0,capacity()).filter(f=>f.team.length).length,needed=Math.max(0,Math.min(3,(capacity()-active)*3));if(!needed)return false;
  let waiting=G.queue.filter(i=>i!==h.i&&G.people[i]?.mode==='候队'&&canTakeTask14(G.people[i])).length+G.people.filter(u=>u!==h&&u.mode==='归位'&&canTakeTask14(u)).length;
  // Keep one team moving. After a fight disciples get time for normal cultivation / work.
@@ -839,7 +844,7 @@ let want=h.bio.trade
 if(!u.locked&&u.runs%2){let opts=trades.map((_,i)=>i).filter(i=>facilities(i)&&missing(i)==null);opts.sort((a,b)=>G.made[a]-G.made[b]||G.stock[a]-G.stock[b]);want=opts[roll(Math.min(3,opts.length))]??want}
 if(!u.locked&&u.runs%3==2){let pending=orderItems().filter((j,k)=>G.stock[j]<quota(k));if(pending.length)want=pending[roll(pending.length)]}if(u.runs===1&&h.bio.trade<=2&&!u.locked)want=h.bio.trade;if(!u.locked&&G.rule&&u.runs%3===1)want=G.rule;let j=supply(want);if(j<0){j=trades.findIndex((_,i)=>facilities(i)&&missing(i)==null)}
 if(j<0)return visit(h,0);h.task=j;route(h,'赴工',road(h,...door(j+8,h)))}
-function startWork(h){let j=h.task;if(!facilities(j)||missing(j)!=null)return lifeStart(h)
+function startWork(h){if(patrolWorld23(h)===plane()&&rankPatrolDestination25()){h.mode='闲逛';h.timer=.75;return}let j=h.task;if(!facilities(j)||missing(j)!=null)return lifeStart(h)
 needs[j].forEach(i=>G.stock[i]--);h.mode='做工';h.dir=1;h.timer=h.shift=5.6-(h.life.joy>=85?.5:0)-(temper(h)==0?1:0)-Math.min(1,h.life.xp[j]*.08);h.anim=0}
 function output(h){let j=h.task,u=h.life,n=qty[j]+(peak17(h)==1?Math.ceil(G.peaks17[1]/2):0)+(h.blood==5?1:0)+Math.min(3,Math.floor(u.xp[j]/4))+(has(h,17)?1:0)+Math.min(3,Math.max(0,G.lv[j+8]-1))
 if(has(h,({0:12,1:1,5:4,9:19,10:18,12:13,20:23})[j]))n*=2

@@ -15,13 +15,25 @@ function marketNpcPool24(seat){let p=Math.floor(seat/36),idx=seat%36;if(p===0)re
 function marketSession24(){return market22().sessions24?.[plane()]||null}
 function marketNewSession24(round){
  let m=market22();m.sessions24??={};let base=plane()*36+(plane()?0:(G.area14||0))*6;
- let refs=[];for(let seat=base;seat<base+6;seat++){let n=marketNpcPool24(seat).sort((a,b)=>step11(b)-step11(a))[0];if(n)refs.push({seat,id:n.id,gen:lifeGen14(n),name:n.name})}
+ let participants=G.people.filter(marketLocalReady24).slice(0,8),near=n=>Math.min(...participants.map(h=>Math.abs(h.lv-n.lv)));
+ let refs=[];for(let seat=base;seat<base+6;seat++){let pool=marketNpcPool24(seat),n=pool.sort((a,b)=>(seat-base)%2===0&&participants.length?near(a)-near(b)||step11(b)-step11(a):step11(b)-step11(a))[0];if(n)refs.push({seat,id:n.id,gen:lifeGen14(n),name:n.name})}
  let local=G.people.filter(marketLocalReady24).slice(0,8).map(h=>({key:personalKey24(h),name:names(h.i)}));
  let s={round,world:plane(),start:G.year,end:G.year+5,npcs:refs,local};m.sessions24[plane()]=s;return s;
 }
-function marketEnsureSession24(){let m=market22(),s=marketSession24(),r=Math.floor(G.year/10);if(s&&s.round===r)return s;let next=marketNewSession24(r),lots=m.lots.filter(a=>a.world===plane()&&a.status==='open'&&a.seller!=='player');if(lots.length){next.end=Math.max(...lots.map(a=>a.end));next.start=next.end-5}else next.end=Math.min(next.end,r*10+5);return next}
+function marketSocialGuest24(s){
+ if(!s||G.year>=s.end)return;
+ let locals=s.local.map(r=>marketHero24(r.key)).filter(marketLocalReady24);
+ if(!locals.length)return;
+ let refs=[...s.npcs,...(s.guests24||[])],valid=r=>{let n=G.npcs15[r.id];return n&&lifeGen14(n)===r.gen&&marketNpcReady24(n)?n:null};
+ if(refs.some(r=>{let n=valid(r);return n&&locals.some(h=>Math.abs(h.lv-n.lv)<=2)}))return;
+ // A social guest cannot place bids or handle the representative's wallet. Existing
+ // seller/bidder identities and escrow remain unmodified.
+ let pool=G.npcs15.filter(n=>marketNpcReady24(n)&&!refs.some(r=>r.id===n.id&&r.gen===lifeGen14(n))&&locals.some(h=>Math.abs(h.lv-n.lv)<=2)).sort((a,b)=>Math.min(...locals.map(h=>Math.abs(h.lv-a.lv)))-Math.min(...locals.map(h=>Math.abs(h.lv-b.lv)))||a.id-b.id);
+ let n=pool[0];if(!n)return;s.guests24=(s.guests24||[]).filter(r=>valid(r));if(s.guests24.length>=2)return;s.guests24.push({id:n.id,gen:lifeGen14(n),name:n.name});
+}
+function marketEnsureSession24(){let m=market22(),s=marketSession24(),r=Math.floor(G.year/10);if(s&&s.round===r){marketSocialGuest24(s);return s;}let next=marketNewSession24(r),lots=m.lots.filter(a=>a.world===plane()&&a.status==='open'&&a.seller!=='player');if(lots.length){next.end=Math.max(...lots.map(a=>a.end));next.start=next.end-5}else next.end=Math.min(next.end,r*10+5);marketSocialGuest24(next);return next}
 function marketNpcSeat24(seat){let s=marketSession24();if(!s||G.year>=s.end)return null;let r=s.npcs.find(v=>v.seat===seat),n=r&&G.npcs15[r.id];return n&&lifeGen14(n)===r.gen&&marketNpcReady24(n)?r:null}
-function marketAttends24(n){let s=marketSession24();return !!s&&G.year<s.end&&marketNpcReady24(n)&&s.npcs.some(r=>r.id===n.id&&r.gen===lifeGen14(n))}
+function marketAttends24(n){let s=marketSession24();return !!s&&G.year<s.end&&marketNpcReady24(n)&&[...s.npcs,...(s.guests24||[])].some(r=>r.id===n.id&&r.gen===lifeGen14(n))}
 function marketLocalAttends24(h){let s=marketSession24();return !!s&&G.year<s.end&&marketLocalReady24(h)&&s.local.some(r=>r.key===personalKey24(h))}
 function marketActorRef24(key){if(key==='player')return null;if(marketPersonal24(key)){let h=marketHero24(key);return h?{key,name:names(h.i),gen:lifeGen14(h)}:null}return marketNpcSeat24(key)}
 function marketPersonalReceive24(key,e){let items=personalItems24(key);if(!items.some(x=>x.id===e.id))items.push(e)}
@@ -33,8 +45,16 @@ function marketNpcCraft24(seat){
  let h=G.npcs15[r.id],q=Math.min([2,4,6][plane()],Math.max(0,[2,2,4,4,4,5,5,5,5,6,6,6][h.lv]||0),roll(3)+plane()*2);
  n.goods.ore-=5;n.goods.core-=2;let e=createItem(roll(10),q);e.maker=h.name;e.source18=h.sect+' · 外宗工坊';n.gear.push(e);marketLog22('外宗炼器',null,{seller:seat,name:e.name});
 }
-function marketSessionCard24(){let s=marketSession24();return card('<b>'+planes[plane()]+' · 万宝拍卖会</b>'+para(s?'第 '+(s.round+1)+' 场 · '+s.start+' 至 '+s.end+' 年 · 实名出席席位 '+(s.npcs.length+s.local.length)+' 人':'尚无场次')+group(btn('参加者 / 结交','marketAttendees24()',true)+btn('弟子个人拍卖','marketPersonalMenu24()',true)))}
-function marketAttendees24(){marketTick22();let s=marketSession24();panel('拍卖会 · 出席名册',marketSessionCard24()+group(btn('返回拍卖','auction()'))+para('出席为当前世代实名；在世健康同界者可本人或传讯委托交易，历练、生产不被打断；闭关、渡劫、重伤、坐化或换界者暂停。外宗代表实际使用所属门派驻地钱包。')+(s&&G.year<s.end?s.npcs.map(r=>{let n=G.npcs15[r.id];return card('<b>'+r.name+'</b>'+para(marketNpcName22(r.seat)+'代表 · '+(marketNpcSeat24(r.seat)&&n?stage(n):'已离席'))+(marketAttends24(n)?(typeof auctionAffinityPanel24==='function'?auctionAffinityPanel24(n):'')+btn('私下交易','marketPrivateChoose24('+[r.seat,r.id,r.gen].join(',')+')',true):''))}).join('')+s.local.map(r=>{let h=marketHero24(r.key);return card('<b>'+r.name+' · 本宗</b>'+para(h&&marketLocalAttends24(h)?stage(h)+' · '+marketLocalMode24(h):'已离席')+(h?btn('个人储物袋 / 竞价','marketPersonalMenu24('+[h.i,lifeGen14(h)].join(',')+')')+(marketLocalAttends24(h)?btn('同门私下交易','marketLocalPrivateChoose24('+[h.i,lifeGen14(h)].join(',')+')')+btn('同门结交','marketLocalGreetMenu24('+[h.i,lifeGen14(h)].join(',')+')'):''):'') )}).join('')+group(btn('报名其他健康弟子','marketEnrollMenu24()')):para('本场已经结束，请返回宗门等待下一场。')))}
+function marketSessionCard24(){let s=marketSession24();return card('<b>'+planes[plane()]+' · 万宝拍卖会</b>'+para(s?'第 '+(s.round+1)+' 场 · '+s.start+' 至 '+s.end+' 年 · 实名出席席位 '+(s.npcs.length+s.local.length+(s.guests24||[]).length)+' 人':'尚无场次')+group(btn('参加者 / 结交','marketAttendees24()',true)+btn('弟子个人拍卖','marketPersonalMenu24()',true)))}
+function marketGreetingStatus24(s){
+ if(!s||G.year>=s.end)return '';
+ let locals=s.local.map(r=>marketHero24(r.key)).filter(marketLocalAttends24),peers=[...s.npcs,...(s.guests24||[])].map(r=>G.npcs15[r.id]).filter(marketAttends24);
+ if(!locals.length)return para('暂无本宗健康同界出席者，可报名其他弟子；闭关、渡劫或疗伤结束后再参加。');
+ if(!peers.length)return para('本场外宗修士均已离席，暂无可结交的外宗真人。');
+ if(!peers.some(n=>locals.some(h=>Math.abs(h.lv-n.lv)<=2)))return para('本场尚无境界相近的外宗修士；目前只可礼貌相识，不能深交。');
+ return para('本场有境界相近的外宗修士，选中真人再确认结交即可提升好感。');
+}
+function marketAttendees24(){marketTick22();let s=marketSession24();panel('拍卖会 · 出席名册',marketSessionCard24()+group(btn('返回拍卖','auction()'))+marketGreetingStatus24(s)+para('出席为当前世代实名；在世健康同界者可本人或传讯委托交易，历练、生产不被打断；闭关、渡劫、重伤、坐化或换界者暂停。外宗代表实际使用所属门派驻地钱包。')+(s&&G.year<s.end?s.npcs.map(r=>{let n=G.npcs15[r.id];return card('<b>'+r.name+'</b>'+para(marketNpcName22(r.seat)+'代表 · '+(marketNpcSeat24(r.seat)&&n?stage(n):'已离席'))+(marketAttends24(n)?(typeof auctionAffinityPanel24==='function'?auctionAffinityPanel24(n):'')+btn('私下交易','marketPrivateChoose24('+[r.seat,r.id,r.gen].join(',')+')',true):''))}).join('')+(s.guests24||[]).map(r=>{let n=G.npcs15[r.id];return card('<b>'+r.name+' · 交流宾客</b>'+para(marketAttends24(n)?stage(n)+' · 仅社交，不占原竞价席位':'已离席')+(marketAttends24(n)?auctionAffinityPanel24(n):''))}).join('')+s.local.map(r=>{let h=marketHero24(r.key);return card('<b>'+r.name+' · 本宗</b>'+para(h&&marketLocalAttends24(h)?stage(h)+' · '+marketLocalMode24(h):'已离席')+(h?btn('个人储物袋 / 竞价','marketPersonalMenu24('+[h.i,lifeGen14(h)].join(',')+')')+(marketLocalAttends24(h)?btn('同门私下交易','marketLocalPrivateChoose24('+[h.i,lifeGen14(h)].join(',')+')')+btn('同门结交','marketLocalGreetMenu24('+[h.i,lifeGen14(h)].join(',')+')'):''):'') )}).join('')+group(btn('报名其他健康弟子','marketEnrollMenu24()')):para('本场已经结束，请返回宗门等待下一场。')))}
 function marketEnrollMenu24(){let s=marketSession24();panel('拍卖会 · 弟子报名',para('仅本界健康在世且未参会的弟子可以参加，忙碌者可传讯委托；本场共8席。')+G.people.filter(h=>marketLocalReady24(h)&&!marketLocalAttends24(h)).map(h=>card(names(h.i)+btn('报名','marketEnroll24('+[h.i,lifeGen14(h)].join(',')+')',true))).join('')+btn('返回名册','marketAttendees24()'))}
 function marketEnroll24(i,gen){let h=G.people[i],s=marketSession24();if(!s||G.year>=s.end||!h||lifeGen14(h)!==gen||!marketLocalReady24(h)||marketLocalAttends24(h)||s.local.filter(r=>marketHero24(r.key)?.world===plane()).length>=8)return note('报名条件不足或名额已满');s.local.push({key:personalKey24(h),name:names(i)});save(true);marketAttendees24()}
 function marketPersonalMenu24(i=-1,gen=0){
@@ -108,8 +128,24 @@ function marketLocalDeal24(i,ig,j,jg,id){
  items.splice(at,1);marketAccountCredit24(v.seller,0,price);marketPersonalReceive24(v.buyer,e);m.privateCooldown24[pair]=G.year+5;
  marketLog22('同门私下交易',null,{seller:v.seller,buyer:v.buyer,grade:0,qty:price,name:e.name});save(true);marketLocalPrivate24(i,ig,j,jg);note('同门私下交易成交');
 }
-function marketLocalGreetMenu24(j,jg){let n=G.people[j];if(!n||lifeGen14(n)!==jg||!marketLocalAttends24(n))return note('该弟子已离席');panel('拍卖会 · 同门结交',para('同界在场、境界相近的同门互相论道，提高真实双方友好度；每对五年一次。')+marketSession24().local.map(r=>{let h=marketHero24(r.key);return h&&marketLocalDealReady24(h.i,lifeGen14(h),j,jg)?card(names(h.i)+para('双方情谊 '+(h.life.friends[j]||0)+' / '+(n.life.friends[h.i]||0))+btn('论道结交','marketLocalGreet24('+[h.i,lifeGen14(h),j,jg].join(',')+')')):''}).join('')+btn('返回名册','marketAttendees24()'))}
+function marketLocalGreetBlock24(h,n,ig,jg){
+ if(!h||!n||h===n||lifeGen14(h)!==ig||lifeGen14(n)!==jg||h.fallen||n.fallen)return '身份已变或此世已终结';
+ if((h.world||0)!==plane()||(n.world||0)!==plane())return '双方须同处本界';
+ if(!marketLocalAttends24(h)||!marketLocalAttends24(n))return '双方须健康且已经出席本场';
+ let pair=[personalKey24(h),personalKey24(n)].sort().join('|'),until=market22().greetCooldown24?.[pair]||0;
+ if(G.year<until)return '本对会场结交冷却：第 '+until+' 年';
+ if(marketGreetLeft24(h)<=0||marketGreetLeft24(n)<=0)return '一方本场结交次数已用完（每名弟子2次）';
+ let cap=marketGreetCap24(h,n);if((h.life.friends[n.i]||0)>=cap&&(n.life.friends[h.i]||0)>=cap)return cap===15?'境界悬殊，只能相识至15好感':'双方情谊已满';
+ return '';
+}
+function marketLocalGreetMenu24(j,jg){
+ let n=G.people[j];if(!n||lifeGen14(n)!==jg||!marketLocalAttends24(n))return note('该弟子已离席或身份已改变');
+ panel('拍卖会 · '+names(j)+'同门结交',para('双方合法出席后，结交必定提高情谊，只增好感、不扣真实资源；境界悬殊仅可相识至15好感。每对五年一次，每名弟子本场最多2次。')+marketSession24().local.map(r=>{let h=marketHero24(r.key);if(!h||h===n)return '';let ig=lifeGen14(h),block=marketLocalGreetBlock24(h,n,ig,jg),a=h.life.friends[j]||0,b=n.life.friends[h.i]||0,gain=marketGreetGain24(h,n);return card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para('双方情谊 '+a+'/100 · '+b+'/100 · 本场剩余 '+marketGreetLeft24(h)+' / '+marketGreetLeft24(n)+' 次')+para(h.marketGreetLast24?.peer===personalKey24(n)?h.marketGreetLast24.text:'')+(block?para('暂不可结交：'+block):btn('确认论道 · 好感 +'+(marketGreetIncrease24(h,n,a)-a)+' / +'+(marketGreetIncrease24(n,h,b)-b),'marketLocalGreet24('+[h.i,ig,j,jg].join(',')+')',true))) }).join('')+btn('返回名册','marketAttendees24()'))
+}
 function marketLocalGreet24(i,ig,j,jg){
- let v=marketLocalDealReady24(i,ig,j,jg);if(!v)return note('双方须当前在场');let m=market22();m.greetCooldown24??={};let pair=[v.buyer,v.seller].sort().join('|');if(G.year<(m.greetCooldown24[pair]||0))return note('双方论道冷却中');
- m.greetCooldown24[pair]=G.year+5;v.h.life.friends[j]=Math.min(100,(v.h.life.friends[j]||0)+4);v.n.life.friends[i]=Math.min(100,(v.n.life.friends[i]||0)+4);save(true);marketLocalGreetMenu24(j,jg);note('同门论道 · 双方情谊提升')
+ let h=G.people[i],n=G.people[j],block=marketLocalGreetBlock24(h,n,ig,jg);if(block)return note(block);
+ let m=market22();m.greetCooldown24??={};let pair=[personalKey24(h),personalKey24(n)].sort().join('|'),a=h.life.friends[j]||0,b=n.life.friends[i]||0,gain=marketGreetGain24(h,n);
+ m.greetCooldown24[pair]=G.year+5;marketGreetUse24(h);marketGreetUse24(n);h.life.friends[j]=marketGreetIncrease24(h,n,a,gain);n.life.friends[i]=marketGreetIncrease24(n,h,b,gain);
+ let msg='同门结交成功 · '+names(i)+' '+a+'→'+h.life.friends[j]+' / '+names(j)+' '+b+'→'+n.life.friends[i];
+ h.marketGreetLast24={peer:personalKey24(n),text:msg};n.marketGreetLast24={peer:personalKey24(h),text:msg};chapter(h,msg);chapter(n,msg);save(true);marketLocalGreetMenu24(j,jg);note(msg)
 }

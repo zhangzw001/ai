@@ -361,7 +361,7 @@ F.mob=Array.from({length:boss?1:3},(_,i)=>{let base=beast15(F.enemyRank,type),hp
 F.team.forEach((id,j)=>{let h=G.people[id];h.mode='讨妖';h.ghost13=h.saved12=h.scribed=false;h.proc12=0;h.mandate21=0;h.cd=.32+j*.35;h.dir=1})
 situate();deployFormation20(F);log(squad()+'遭遇'+opponent())
 }
-function endFight(win){if(win)loot17();
+function endFight(win){rankPatrolOutcome25(F,win);if(win)loot17();
 if(win){for(let id of F.team){let h=G.people[id];if(h.hp>0&&strikeOK(h)){civil12(h,6);if(F.type===2){civil12(h,7);if(h.lv===F.enemyLv&&special13(h,"蚀月归泉诀"))gain(h,20)}}if(!h.battles||F.type==2&&id===G.star)chapter(h,'携手'+F.team.filter(u=>u!=id).map(names).join('、')+'击退'+opponent())}if(F.tier>=1&&!G.challengeWon){G.challengeWon=true;wonder(G.people[F.team[0]],"天骄越境",4,0,"以弱胜强",squad()+" 完成挑战")}G.goods[G.zone]+=(1+F.tier)*(F.type==2?2:1);if(spoils16(F)){settle();reward()}else if(F.kind===1){settle()}G.wins++;G.herb+=3;log('讨妖成功！灵草 +3');}
 else{lose();log(squad()+'撤退，回村休整')}
 F.finished=G.time;F.phase='回程';F.mob=[];F.team.forEach(id=>{let h=G.people[id];let down=h.hp<=0;if(down)harm13(h,15);h.lastLine=F.id;h.line=null;h.battles=(h.battles||0)+1;h.lastPatrol22=G.time;h.hp=Math.max(1,h.hp);h.buff=0;if(!down&&!F.escaped&&strikeOK(h))gain(h,win?14*(1+F.tier):5);if(down){h.hp=1;h.restUntil=G.time+6*Math.min(3,1+Math.floor(h.lv/4));h.path=[];h.pending=null;h.mode='养伤';G.queue=G.queue.filter(i=>i!==id);return}h.delay=h.slot*.52;route(h,'返村',[[180,367],[180,346],[180,290]])});F.team=[];F.wait=3
@@ -524,9 +524,9 @@ function door(b,h){let [x,y]=peaks17[peak17(h)];return [x+roll(129)-64,y+roll(49
 function pickTeam(){
 G.queue=[...new Set(G.queue)].filter(i=>{let h=G.people[i];return (h?.world||0)===plane()&&canTakeTask14(h)&&cap11(h)>=wildBounds20()[0]&&h.mode==='候队'});
 let fixed=G.focus.length==3&&G.focus.every(i=>(G.people[i]?.world||0)===plane()&&cap11(G.people[i])>=wildBounds20()[0]&&!G.people[i]?.pillJob22&&!G.people[i]?.bindPending13&&!puppetBusy14(G.people[i])&&!veinGuardBusy14(G.people[i])&&!G.people[i].fallen&&!G.people[i].deep19&&!injured(G.people[i])&&!G.people[i].rolling&&G.people[i].life.policy!==1),ready=fixed&&G.focus.every(i=>G.queue.includes(i))
-let ids=ready?[...G.focus]:G.queue.filter(i=>!fixed||!G.focus.includes(i)).slice(0,3)
+let q=rankPatrolLocal25(),qualified=q?G.queue.filter(i=>(!fixed||!G.focus.includes(i))&&rankPatrolHealthy25(G.people[i],q)).sort((a,b)=>step11(G.people[b])-step11(G.people[a])||a-b):[];let prioritized=!ready&&qualified.length>=3;let ids=ready?[...G.focus]:prioritized?qualified.slice(0,3):G.queue.filter(i=>!fixed||!G.focus.includes(i)).slice(0,3)
 if(ids.length<3)return []
-if(!ready){let pool=G.queue.filter(i=>!fixed||!G.focus.includes(i)),j=peak17(G.people[pool[0]]);ids=pool.sort((a,b)=>Number(peak17(G.people[b])===j)-Number(peak17(G.people[a])===j)).slice(0,3)}
+if(!ready&&!prioritized){let pool=G.queue.filter(i=>!fixed||!G.focus.includes(i)),j=peak17(G.people[pool[0]]);ids=pool.sort((a,b)=>Number(peak17(G.people[b])===j)-Number(peak17(G.people[a])===j)).slice(0,3)}
 G.queue=G.queue.filter(i=>!ids.includes(i));return ids}
 function power(h){return sectBuff13(h,0)+spiritPower(h)+G.tech[0]*2+G.grade+G.relic[0]*2+(G.staff[0]==h.i?4:0)+Math.min(5,Math.floor((h.merit||0)/90))+(formationAtk20(h))}
 function dutyReady14(h){return canTakeTask14(h)}
@@ -540,10 +540,10 @@ if(p.job==0)G.scroll+=n;if(p.job==2)G.herb+=n}}
 function victory(){town().wins++;wildBook14(F);let q=rankPlan14(G.grade+1);if(q&&G.zone===q.zone&&F.enemyRank>=q.support){G.rankWins14??=[Math.max(0,town().wins-1),rankBossWins14(town()),0];G.rankWins14[0]++;if(F.type===2)G.rankWins14[1]++}if(F.type==2){town().bossWins14=(town().bossWins14??(town().boss?1:0))+1;town().boss=true;}G.fame+=5+G.zone*3;G.scroll+=5+G.zone*3;
 if(F.type==2){G.fame+=12;G.choice.push(G.zone);note(bossName(F)+'已退 · 领取秘宝');log('首领掉落秘宝，点底部提示选择')}}
 function travel(i){clearFronts();G.zone=i;resetWild();G.travel=null;G.queue=[];F.team=[];F.phase='待命';F.mob=[];F.wait=.5;particles=[];syncTown()
-G.people.forEach((h,j)=>{if(h.fallen||remotePatrolBusy23(h)||h.pillJob22||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;h.x=54+84*(j%4);h.y=j<3?290:210;h.line=null;h.delay=h.anim=0;h.path=[];h.hp=Math.min(hpmax(h),h.hp);h.mode='闲逛';h.timer=.4+j*.25;if(j<6&&h.life.policy!=1&&G.auto)ready(h)})
+G.people.forEach((h,j)=>{if(h.fallen||patrolWorld23(h)!==plane()||remotePatrolBusy23(h)||h.pillJob22||(injured(h)||h.deep19)||h.rolling||puppetBusy14(h)||veinGuardBusy14(h))return;h.x=54+84*(j%4);h.y=j<3?290:210;h.line=null;h.delay=h.anim=0;h.path=[];h.hp=Math.min(hpmax(h),h.hp);h.mode='闲逛';h.timer=.4+j*.25;if(j<6&&h.life.policy!=1&&G.auto)ready(h)})
 log('抵达'+lands[i]+'，各堂开始运作');save();note('抵达'+lands[i])}
-function unlocked(i){return i==0||(G.towns[i-1].wins>=3&&G.towns[i-1].boss)}
-function go(i){if(!unlocked(i))return note('先击退上一境首领');closePanel();if(i==G.zone){G.travel=null;note('留守本境')}else if(active()){G.travel=i;note('全队归来后前往'+lands[i])}else travel(i);save();draw()}
+function unlocked(i){return i==0||(G.towns[i-1].wins>=3&&rankBossWins14(G.towns[i-1])>0)}
+function go(i){if(!unlocked(i))return note('先击退上一境首领');rankPatrolState25().holdUntil=G.time+120;closePanel();if(i==G.zone){G.travel=null;note('留守本境')}else if(active()){G.travel=i;note('全队归来后前往'+lands[i])}else travel(i);save();draw()}
 function paint(){}
 backdrop.onload=()=>{if(G)draw()}
 let hudClock22=-99;
@@ -600,7 +600,7 @@ return takeSubStone14({grade:0,qty})
 function pay(x,y){if(G.herb<y||!marketCost22(x)){note('初品灵石或灵草不足，可在灵脉主动拆分高阶灵石');return false}G.herb-=y;return true}
 function regions(wanted=-1){
  let p=plane(),zones=charts[p][0];
- panel('驻地行旅 · '+planes[p],para('三个真实巡猎驻地 · 迁移时三峰弟子全员同行。先击退上一驻地首领并达3胜，才开放下一驻地。宗门晋升的驻地历练在这里完成。')+
+ panel('驻地行旅 · '+planes[p],card('<b>'+rankPatrolText25()+'</b>'+para('开启晋升优先后，自动选择合阶健康三人队，并在可安全迁移时前往考核驻地。手动选择驻地后暂留20年；可随时关闭自动优先。')+btn(rankPatrolEnabled25()?'晋升优先 · 开':'晋升优先 · 关','rankPatrolToggle25()',rankPatrolEnabled25()))+para('三个真实巡猎驻地 · 迁移本界驻地不打断其他界域历练。先击退上一驻地首领并达3胜，才开放下一驻地。宗门晋升的驻地历练在这里完成。')+
  zones.map((x,i)=>{let t=G.towns[i],b=rankBossWins14(t),on=i===G.zone,open=unlocked(i);
  return card('<div class=row><b>'+(i===wanted?'◆ 晋升考核 · ':'')+x+'</b><small>'+(on?'当前驻地':open?'已开通':'未开通')+'</small></div>'+para('巡猎 '+t.wins+' 胜 · 首领 '+b+' 胜　'+(G.travel===i?'已安排远行':''))+para('首领 · '+charts[p][3][i*3+2]+' · 珍材 '+charts[p][4][i])+track(t.wins,Math.max(3,rankPlan14(Math.min(5,G.grade+1)).wins))+
  group(on?btn(G.travel!=null?'取消远行':'留驻巡猎','go('+i+')',true):open?btn('前往'+x,'go('+i+')',true):btn('查看解锁条件','regions('+(i-1)+')'))+
@@ -657,40 +657,43 @@ function rankPersonnel14(q){
  let living=G.people.filter(h=>h&&!h.fallen),actual=h=>step11(h);
  let candidates=living.filter(h=>actual(h)>=q.prime).sort((a,b)=>actual(b)-actual(a)||Number((b.world||0)===q.p)-Number((a.world||0)===q.p)||a.i-b.i);
  let prime=candidates[0]||null,supports=living.filter(h=>h.i!==prime?.i&&actual(h)>=q.support);
- let supportIds=new Set(supports.map(h=>h.i));
- let rows=G.people.filter(Boolean).map(h=>{
-  let rank=actual(h),isPrime=prime?.i===h.i,eligible=!h.fallen&&(isPrime||supportIds.has(h.i)),canPrime=!h.fallen&&rank>=q.prime;
-  let reason=h.fallen?(h.departed?'已坐化，不计人数':'已陨落，不计人数'):isPrime?'主修已选定 · 不重复计入辅佐':eligible?(canPrime?'辅佐合格 · 同时具备主修资格':'辅佐合格'):'未计入主辅：实际境界低于'+rankStage14(q.support);
-  return {id:h.i,name:names(h.i),rank,world:h.world||0,fallen:!!h.fallen,isPrime,eligible,canPrime,reason};
- }).sort((a,b)=>Number(b.isPrime)-Number(a.isPrime)||Number(b.eligible)-Number(a.eligible)||Number(a.fallen)-Number(b.fallen)||b.rank-a.rank||a.id-b.id);
- return {living,prime,supports,rows,candidates};
+ return {living,prime,supports,candidates};
 }
 function rankRequirements14(n=G.grade+1){
  let q=rankPlan14(n);if(!q)return {n,list:[],ready:false,plan:null};
  initRankClock14();syncStoneWallet14();let people=rankPersonnel14(q),living=people.living,t=G.towns[q.zone];
  let list=[
- {name:'主峰坐镇 · '+rankStage14(q.prime)+'及以上',have:people.prime?1:0,need:1,go:'rankPeople14()'},
- {name:'辅佐修士 · '+rankStage14(q.support)+'及以上（不计主修）',have:people.supports.length,need:q.supportCount,go:'rankPeople14()'},
- {name:'在世修士',have:living.length,need:q.live,go:'rankPeople14()'},
+ {name:'主峰坐镇 · '+rankStage14(q.prime)+'及以上',have:people.prime?1:0,need:1},
+ {name:'辅佐修士 · '+rankStage14(q.support)+'及以上（不计主修）',have:people.supports.length,need:q.supportCount},
+ {name:'在世修士',have:living.length,need:q.live},
  {name:'在世新增弟子',have:living.filter(h=>h.i>=6).length,need:q.novices,go:'recruit()'},
  {name:'本阶经营年数',have:Math.max(0,G.year-G.rankSince14),need:q.dwell,go:'closePanel()'},
  {name:q.zoneName+' · 巡猎胜场',have:G.rankWins14?.[0]??t?.wins??0,need:q.wins,go:'regions('+q.zone+')'},
  {name:q.zoneName+' · 击败首领',have:G.rankWins14?.[1]??rankBossWins14(t),need:q.bosses,go:'regions('+q.zone+')'},
  {name:'声望',have:G.fame,need:q.fame,go:'fieldMenu()'},
- {name:'初品灵石（实际支付）',have:G.stoneWallet14[0],need:q.cash,go:'veinMenu14()'}
+ {name:'晋升所需初品灵石',have:G.stoneWallet14[0],need:q.cash,cost:true}
  ];
  if(n===5&&plane()===0)list.splice(2,0,{name:'人界灵脉已贯通（首次偷渡成功）',have:G.link14?1:0,need:1,go:'node14()'});
  return {n,list,plan:q,people,ready:n===G.grade+1&&n<=5&&list.every(x=>x.have>=x.need)}
 }
-function rankPeople14(){
- let r=rankRequirements14();if(!r.plan)return sect();
- let q=r.plan,p=r.people,who=p.prime;
- let summary=card('<b>'+planes[q.p]+' · 晋升'+grades[r.n]+' · 修士实名核对</b>'+para('该驻地需要主修 '+rankStage14(q.prime)+'，其余 '+q.supportCount+' 名辅佐须达'+rankStage14(q.support)+'。三界同宗弟子均可计入；飞升、闭关、养伤、历练或驻守不影响人数。不按天骄临战上限计境界。')+para('主修 '+(who?names(who.i)+' · '+rankStage14(step11(who))+' · '+planes[who.world||0]:'未有任何一名达到'+rankStage14(q.prime))+'；辅佐 '+p.supports.length+' / '+q.supportCount+'；在世 '+p.living.length+' / '+q.live));
- let rows=eligible=>p.rows.filter(x=>x.eligible===eligible).map(x=>card('<div class=row><b>'+x.name+'</b><small>'+planes[x.world]+' · '+rankStage14(x.rank)+(x.fallen?'（生前）':'')+'</small></div>'+para(x.reason)+(x.fallen?'':para(x.id>=6?'新增弟子 · 计入在世总数和新增人数':'初始弟子 · 计入在世总数'))+(!x.fallen?btn('弟子详情','profile('+x.id+')') :''))).join('')||para('无');
- panel('晋升 · 修士实名核对',summary+'<h3>计入主辅</h3>'+rows(true)+'<h3>未计入主辅</h3>'+rows(false)+group(btn('返回宗门晋升','sect()',true)+btn('刷新人数','rankPeople14()')))
+function rankProgress14(){
+ let r=rankRequirements14();if(!r.plan)return para('圣地·全部考核已完成');
+ let need=r.plan.cash,have=G.stoneWallet14[0],missing=Math.max(0,need-have);
+ return card('<b>下一阶考核 · '+grades[r.n]+'</b>'+para('在世主峰、辅佐与弟子人数已自动核实，提交时再次检查，不需要手动核对。')+
+ r.list.filter(x=>!x.cost).map(x=>para((x.have>=x.need?'✓ ':'待达成 · ')+x.name+' '+x.have+' / '+x.need)+(x.have<x.need&&x.go&&x.go!=='closePanel()'?btn(x.go.startsWith('regions')?'查看该驻地':'前往处理',x.go):'')).join('')+
+ para((missing?'待达成 · ':'✓ ')+'晋升费用：'+need+' 枚初品灵石（宗门现有 '+have+' 枚'+(missing?'，尚缺 '+missing+' 枚':'')+'）')+
+ para('仅在最终提交晋升成功时自动扣除；不提前支付、不扣个人灵石、不自动拆分高阶灵石。')+
+ (r.ready?btn('提交晋升 · 扣除 '+need+' 初品灵石','rankUp()',true):para('全部考核达成后即可一键提交晋升。')))
 }
-function rankProgress14(){let r=rankRequirements14();if(!r.plan)return para('圣地·全部考核已完成');let p=r.people;return card('<b>下一阶考核 · '+grades[r.n]+'</b>'+para('三界同宗在世修士按实际修为核对，一名主修与其他辅佐分别计数；仍须完成当前驻地的真实战绩及持阶经营年数。')+para('当前主修：'+(p.prime?names(p.prime.i)+' · '+rankStage14(step11(p.prime))+' · '+planes[p.prime.world||0]:'暂无合格修士')+' · 辅佐合格 '+p.supports.length+' 人')+group(btn('核对修士实名名单','rankPeople14()',true))+r.list.map(x=>para((x.have>=x.need?'✓ ':'待达成 · ')+x.name+' '+x.have+' / '+x.need)+(x.have<x.need?btn(x.go.startsWith('regions')?'查看该驻地':'前往处理',x.go):'')).join('')+(r.ready?btn('晋升'+grades[r.n],'rankUp()',true):para('全部考核达成才允许升阶。')))}
-function rankUp(){let r=rankRequirements14(),n=r.n;if(!r.ready)return note('升阶条件尚未满足');if(!pay(r.plan.cash,0))return;G.grade=n;G.rankSince14=G.year;G.rankWins14=[0,0,0];wakeGate(n);log('宗门晋升'+grades[n]);sect();note('晋升成功；新阶经营考核开始')}
+function rankUp(){
+ // Re-evaluate the same real conditions and exact treasury at the instant of submission.
+ let r=rankRequirements14(),n=r.n;if(!r.ready){
+  let missing=r.list.filter(x=>x.have<x.need).map(x=>x.name+' '+x.have+'/'+x.need);
+  sect();return note(missing.length?'尚未满足：'+missing.join('；'):'当前没有可提交的晋升')
+ }
+ if(!takeSubStone14({grade:0,qty:r.plan.cash})){sect();return note('宗门初品灵石不足，未扣费')}
+ G.grade=n;G.rankSince14=G.year;G.rankWins14=[0,0,0];wakeGate(n);log('宗门晋升'+grades[n]+' · 宗门支付 '+r.plan.cash+' 初品灵石');sect();note('晋升成功 · 已自动扣除 '+r.plan.cash+' 初品灵石')
+}
 function staff(j){panel('任命'+posts[j],para('已有职位的修士将与现任交换。')+'<div class=grid>'+G.people.map(h=>btn(names(h.i)+' · '+stage(h),'appoint('+j+','+h.i+')',G.staff[j]==h.i)).join('')+'</div>')}
 function appoint(j,i){let k=G.staff.indexOf(i);if(k>=0)G.staff[k]=G.staff[j];G.staff[j]=i;sect()}
 function assign(j){let p=G.novices[j];panel(names(6+j),para('师父每人最多三名徒弟；须同界健康且境界较高。师父境界越高，弟子每轮学得越多。传授时师父也能获得修为和功绩。')+'<div class=grid>'+G.people.filter(h=>mentor14(G.people[6+j],h.i)?.i===h.i).map(h=>btn(names(h.i)+' · 每轮 +'+(3+h.lv+(h.i%3==p.gift?2:0)),'setJob('+j+','+h.i+',1)',p.teacher==h.i)).join('')+'</div>'+group(jobs.map((n,k)=>btn(n,'setJob('+j+','+k+',0)',p.job==k)).join(''))+para('每份产出为 1 卷或 1 草；灵石只能从灵脉采集。每晋升一次多一份。')+btn('回弟子堂','sect(1)'))}
@@ -849,9 +852,10 @@ function loadLegacy(){try{G=JSON.parse(localStorage.getItem('yungen_ascend_3'))}
 function upgrade(){resetFronts();for(let t of G.towns)t.boss=t.wins>=3;for(let p of Object.values(G.pets))p.trust??=1;if(G.pet>=0)G.bonds[0]=G.pet;G.queue=[];G.people.forEach((h,j)=>{h.line=null;h.x=40+54*(j%6);h.y=130+80*(j%3);h.delay=h.anim=0;h.path=[];h.hp=hpmax(h);ready(h);for(let e of h.gear||[])if(e)e.set??=G.zone});for(let e of G.bag)e.set??=G.zone;log('上版修士已整队，宗门进度已接续')}
 function sendAll(){if(G.next14!=null){if(!active())enter14();return}if(G.newPlane!=null)return;
 if(G.travel!=null){if(!active())travel(G.travel);F=G.fronts[0];return}
+if(rankPatrolTravel25())return;
 for(let f of G.fronts.slice(0,capacity())){F=f;dispatch()}
 F=G.fronts[0]}
-function order(){if(!plane()&&G.autoField16&&G.order16==null&&!G.orders.length&&((town().draws??town().wins)%3===0)&&G.time>=(G.nextPick16||0)){
+function order(){F.rankHunt25=null;let rankTarget=rankPatrolLocal25();if(!rankTarget&&!plane()&&G.autoField16&&G.order16==null&&!G.orders.length&&((town().draws??town().wins)%3===0)&&G.time>=(G.nextPick16||0)){
 let z=spots16().filter(p=>p.ready&&!G.fronts.some(g=>g.team.length&&g.site16===p.id))[roll(spots16().filter(p=>p.ready&&!G.fronts.some(g=>g.team.length&&g.site16===p.id)).length)]
 if(z){G.order16=z.id;G.nextPick16=G.time+18}}
 F.site16=null;F.race16=null;
@@ -861,7 +865,7 @@ else if(G.over.target!=null&&!G.fronts.some(f=>f.kind==4&&f.team.length)){F.kind
 else if(!plane()&&G.order16!=null&&spots16()[G.order16]?.ready){F.site16=G.order16;G.order16=null}
 else if(G.orders.length&&!G.fronts.some(v=>v.kind==1&&v.team.length&&v!=F)){F.kind=1;F.path=G.orders.shift()}
 F.type=F.kind==4?(F.goal==9||G.over.owners[F.goal]==4?2:1):F.kind==1?G.depth%3:F.kind==2?1:F.kind==3?2:(town().draws=(town().draws??town().wins)+1, (town().draws-1)%3)
-if(!plane()&&F.kind===1){F.site16=0;if(G.order16===0)G.order16=null}if(F.site16>0)F.type=0;F.forceBoss=false;if(F.site16==null&&!F.kind&&G.huntPair>0){F.forceBoss=true;F.type=2;G.huntPair--}F.depth=G.depth;F.castAt=-99;F.kind&&log(squad()+' · '+opponent())}
+if(!plane()&&F.kind===1){F.site16=0;if(G.order16===0)G.order16=null}if(F.site16>0)F.type=0;F.forceBoss=false;if(rankTarget&&!F.kind&&F.site16==null&&F.team.every(i=>rankPatrolHealthy25(G.people[i],rankTarget))){F.rankHunt25=rankTarget;F.type=rankTarget.type;F.forceBoss=rankTarget.boss;log('宗门晋升 · '+rankTarget.name+' · 优先'+(rankTarget.boss?rankTarget.bossName:'合格巡猎'))}if(F.site16==null&&!F.kind&&G.huntPair>0){F.forceBoss=true;F.type=2;G.huntPair--}F.depth=G.depth;F.castAt=-99;F.kind&&log(squad()+' · '+opponent())}
 function opponent(){if(!F.kind&&F.type==2)return bossName(F);if(F.kind==4)return F.goal==9?"仙界 · "+(G.over.sky+1)+"重天":"攻占 "+lands9[F.goal];return F.kind==1?['灵泉窟','幻影廊','镇境兽'][F.type]+' · '+(F.depth+1)+'层':F.kind==2?((houses[G.over.state.indexOf(-1)]||'血煞宗')+'来袭'):F.kind==3?'妖兽攻村':wild()[F.type]}
 function threat(){if(F.kind==4)return F.goal==9?2.3+G.over.sky*.45:F.goal==2?1.85:1.35;return [1,(1+Math.min(10,F.depth)*.085)*[.95,1.18,1.46][F.path],1.45,1.15][F.kind]}
 function enemyForce(){return F.kind==1?1+.17*F.path:F.kind>1?1.24:1}
@@ -1109,6 +1113,7 @@ function supply(j){if(!facilities(j))return -1;let m=missing(j);return m==null?j
 function patrolNeeds22(h){
  if(!G.auto||(h.world||0)!==plane()||h.life?.policy===1||h.life?.locked||!canTakeTask14(h)||h.hp<hpmax(h)*.65||cap11(h)<wildBounds20()[0]||G.travel!=null||G.next14!=null)return false;
  let potential=G.people.filter(u=>!u.fallen&&(u.world||0)===plane()&&u.life?.policy!==1&&!u.life?.locked&&!u.bindPending13&&!veinGuardBusy14(u)&&!puppetBusy14(u)&&u.line==null&&cap11(u)>=wildBounds20()[0]).length;if(potential<3)return false;
+ let q=rankPatrolLocal25();if(q&&rankPatrolHealthy25(h,q)&&G.time-(h.lastPatrol22??-999)>12){let count=G.queue.filter(i=>i!==h.i&&rankPatrolHealthy25(G.people[i],q)).length+G.people.filter(u=>u!==h&&u.mode==='归位'&&rankPatrolHealthy25(u,q)).length;if(count<3)return true}
  let active=G.fronts.slice(0,capacity()).filter(f=>f.team.length).length,needed=Math.max(0,Math.min(3,(capacity()-active)*3));if(!needed)return false;
  let waiting=G.queue.filter(i=>i!==h.i&&G.people[i]?.mode==='候队'&&canTakeTask14(G.people[i])).length+G.people.filter(u=>u!==h&&u.mode==='归位'&&canTakeTask14(u)).length;
  // Keep one team moving. After a fight disciples get time for normal cultivation / work.
@@ -1122,7 +1127,7 @@ let want=h.bio.trade
 if(!u.locked&&u.runs%2){let opts=trades.map((_,i)=>i).filter(i=>facilities(i)&&missing(i)==null);opts.sort((a,b)=>G.made[a]-G.made[b]||G.stock[a]-G.stock[b]);want=opts[roll(Math.min(3,opts.length))]??want}
 if(!u.locked&&u.runs%3==2){let pending=orderItems().filter((j,k)=>G.stock[j]<quota(k));if(pending.length)want=pending[roll(pending.length)]}if(u.runs===1&&h.bio.trade<=2&&!u.locked)want=h.bio.trade;if(!u.locked&&G.rule&&u.runs%3===1)want=G.rule;let j=supply(want);if(j<0){j=trades.findIndex((_,i)=>facilities(i)&&missing(i)==null)}
 if(j<0)return visit(h,0);h.task=j;route(h,'赴工',road(h,...door(j+8,h)))}
-function startWork(h){let j=h.task;if(!facilities(j)||missing(j)!=null)return lifeStart(h)
+function startWork(h){if(patrolWorld23(h)===plane()&&rankPatrolDestination25()){h.mode='闲逛';h.timer=.75;return}let j=h.task;if(!facilities(j)||missing(j)!=null)return lifeStart(h)
 needs[j].forEach(i=>G.stock[i]--);h.mode='做工';h.dir=1;h.timer=h.shift=5.6-(h.life.joy>=85?.5:0)-(temper(h)==0?1:0)-Math.min(1,h.life.xp[j]*.08);h.anim=0}
 function output(h){let j=h.task,u=h.life,n=qty[j]+(peak17(h)==1?Math.ceil(G.peaks17[1]/2):0)+(h.blood==5?1:0)+Math.min(3,Math.floor(u.xp[j]/4))+(has(h,17)?1:0)+Math.min(3,Math.max(0,G.lv[j+8]-1))
 if(has(h,({0:12,1:1,5:4,9:19,10:18,12:13,20:23})[j]))n*=2
@@ -1425,12 +1430,12 @@ let h=G.people[i];if(!h.departed)return;personalAccount24(h);delete h.bindPendin
 if(v&&G.over.shard<3)return note('仙晶不足，可交付行会订单')
 unlinkMate14(h,'转世重修');
 if(v)G.over.shard-=3
-let old=names(i),past=h.bio,b=makeBio(past.trade)
+let old=names(i),oldPeer=personalKey24(h),past=h.bio,b=makeBio(past.trade)
 if(v){b={...past,color:b.color,hat:b.hat,hair:b.hair};h.lv=Math.max(0,h.lv-2)}else{b.luck=[...new Set([past.luck[0],...b.luck])].slice(0,5);h.lv=0;h.feat=roll(6)}
 b.age=18;h.bio=b;h.rounds++;delete h.parents14;delete h.ancestors14;h.seed14=false;delete h.riftRecovery14;h.pins14={};h.marks14={};h.fallen=h.departed=false;h.sub=h.xp=h.extraYears=0;h.warned=null;h.world=h.lv>=9?2:h.lv>=5?1:0;h.borrow=false;h.mount=h.lv>=3?-3:h.lv>=1?-1:null
 if(i>=6){let p=G.novices[i-6];p.bio=b;if(!h.sigil?.bound)h.model=p.id=roll(12);syncHeroes()}else h.alias=b.name
 resetSoul(h);h.mp=maxi15(h);h.sp=mind15(h);auto14(h,true);h.hp=hpmax(h);h.x=180;h.y=290;h.timer=.3;h.mode='闲逛';h.life.energy=h.life.food=100
-if(!v){h.life.friends={};for(let u of G.people)delete u.life.friends[i]}
+h.life.friends={};delete h.affinityNext23;delete h.affinityBookAt23;delete h.marketGreet24;delete h.marketGreetLast24;for(let u of G.people){delete u.life.friends[i];if(u.marketGreetLast24?.peer===oldPeer)delete u.marketGreetLast24}
 h.lineage.push(old+(v?' 夺舍重修':' 转世为 '+b.name));log(h.lineage.at(-1));save();profile(i)}
 function descend(i){let h=G.people[i];panel('血脉传承',card('<b>'+names(i)+' · '+clans[h.blood]+'</b>'+para('花费 120 灵石迎入一位后人，必定继承本族血脉及一项天命。若已有道侣，后人从双亲各继承一项天命，血脉随机随一方。每世一人。')+group(btn('返回','fateBook('+i+')')+btn('迎入后人','heir('+i+')',true))))}
 function heir(i){let h=G.people[i],mate=spouse14(h);if(!socialReady14(h)||remaining(h)<=20||mate&&((mate.world||0)!==(h.world||0)||remaining(mate)<=20||(mate.i!=null?!socialReady14(mate):mate.rest>0)))return note('双方需健康且余寿二十年以上');if(h.fallen||h.childAt===h.rounds||mate&&mate.childAt===lifeGen14(mate))return note('此世已传承');if(occupiedNovices14()>=limitPeople())return note('需提升宗门等级');if(!pay(120,0))return
@@ -1440,7 +1445,7 @@ log(bio.name+' 承袭'+clans[u.blood]+'血脉入宗');save();profile(u.i)}
 
 function squadHP(f){return f.team.reduce((n,i)=>n+G.people[i].hp,0)/Math.max(1,f.team.reduce((n,i)=>n+hpmax(G.people[i]),0))}
 function warRoom(){
-panel('出征调度',group(btn('巡山','difficulty(0)',!G.challengeLevel)+btn('天骄挑战','difficulty(1)',G.challengeLevel==1))+
+panel('出征调度',card('<b>'+rankPatrolText25()+'</b>'+btn('晋升驻地与优先设置','regions()',true))+group(btn('巡山','difficulty(0)',!G.challengeLevel)+btn('天骄挑战','difficulty(1)',G.challengeLevel==1))+
 para('普通修士只能攻击同境及以下妖兽。天骄仅可在同一大境界内多跨一个小境界，挑战模式优先寻找此类猎物。野外同时保留低、中、高阶妖兽与两只妖王，队伍按中位境界选择合阶目标。无人破境则全队撤离。同境妖兽更强，请结队出战。')+
 group(btn(G.auto?'暂停出征':'恢复出征','G.auto=!G.auto;warRoom()')+btn(G.autopull?'自动撤退 22%':'仅手动撤退','G.autopull=!G.autopull;warRoom()',G.autopull))+
 G.fronts.slice(0,capacity()).map(f=>card('<b>'+titles[f.id]+'队 · '+f.phase+'</b>　'+(f.team.length?f.team.map(names).join('、'):'等待三人集结')+(f.phase=='交战'?track(squadHP(f),1)+para('阵法 '+forms20[f.form20||0].name+' · 敌方 '+level11(f.enemyRank)+(f.tier?' · 天骄越境':'')+(f.help!=null?'　支援 '+titles[f.help]:'') )+group(btn('定位','watch('+f.id+')')+btn('求援','assist('+f.id+')')+btn('撤退','retreat('+f.id+')')):''))).join('')+
@@ -1718,7 +1723,7 @@ let used=[...G.herds,...G.fronts.filter(f=>f.team.length&&f.cx!=null).map(f=>({x
 let p
 for(let tries=0;tries<40;tries++){p={x:-85+roll(530),y:438+roll(plane()?343:238)+(!plane()?((G.area14||0)%3)*50:0)};if(used.every(g=>dist(g,p)>Math.max(112,177-tries*2)))break}
 return p}
-function hatch(type,rank=null){let p=randomSite(),a=Math.random()*P*2,group={...p,a,rank:rank==null?beastRank(type):fit(rank,...wildBounds20()),form:type===2?roll(3):0,type,id:++G.wildId,born:G.time,tx:p.x,ty:p.y,next:G.time+2}
+function hatch(type,rank=null,form=null){let p=randomSite(),a=Math.random()*P*2,group={...p,a,rank:rank==null?beastRank(type):fit(rank,...wildBounds20()),form:type===2?(form??(G.herds.some(g=>g.type===2&&g.form===0)?roll(3):0)):0,type,id:++G.wildId,born:G.time,tx:p.x,ty:p.y,next:G.time+2}
 group.mob=Array.from({length:type===2?1:3},(_,n)=>{let r=type===2?0:26;return {x:p.x+r*cos(a+n*2.094),y:p.y+r*sin(a+n*2.094),type,hp:1,max:1,cd:1.25+n*.52,hurt:0,attack:0,turn:n}})
 G.herds.push(group);return group}
 function resetWild(){
@@ -1752,7 +1757,8 @@ if(!p)return
 G.mark=G.mark===p.id?null:p.id;if(G.mark)G.auto=true
 note(G.mark?'下一支巡山队追猎'+(p.type===2?bossName({id:p.form||0}):wild()[p.type]):'取消追猎');draw()}
 function takeHerd(f){
- let p=!f.kind&&!f.forceBoss&&G.herds.find(v=>v.id===G.mark&&canHunt20(f,v.rank))
+ let q=f.rankHunt25, p=q?G.herds.filter(v=>v.type===q.type&&v.rank===q.floor&&canHunt20(f,v.rank)&&(!q.boss||v.form===0)).sort((a,b)=>a.rank-b.rank||a.born-b.born)[0]:!f.kind&&!f.forceBoss&&G.herds.find(v=>v.id===G.mark&&canHunt20(f,v.rank));
+ if(q&&!p)p=hatch(q.type,q.floor,q.boss?0:null)
  // Marked prey is retained for a later capable team; an inappropriate team chooses legal prey.
  if(!p)p=G.herds.filter(v=>v.type===f.type&&canHunt20(f,v.rank)).sort((a,b)=>huntScore(f,a)-huntScore(f,b)||a.born-b.born)[0];
  // Generate a legal local target if all visible groups of the required kind are too high.
@@ -1918,7 +1924,7 @@ function toggleDay(i){let s=G.people[i].sigil;s.auto=!s.auto;save();shrine(i)}
 function warm(i){let s=G.people[i].sigil;if(s.heat>=100)return note('灵性已满');if(!pay(0,3))return;s.heat=Math.min(100,s.heat+20);save();shrine(i)}
 const gateNeed={diplomacy:2},gates=['本命温养 · 古宝 · 灵兽榜 · 基础拍卖 · 宗门大比','灵宝以上淬炼 · 古宝竞拍','锁定词条 · 外交','通天灵宝认主','十连淬炼','玄天至宝认主']
 function gateStrip(){return group(btn(grades[G.grade]+' · 晋升','sect()',true)+btn('解锁路线','unlocks()'))+para(G.grade<5?'下阶 · '+gates[G.grade+1]:'圣地 · 全部开放')+group(btn('万宝录','collection()')+btn('灵兽榜','petRank()'))}
-function unlocks(n=-1){G.newUnlock=false;panel('宗门 · 解锁预告',group(btn('宗门晋升','sect()',true)+btn('驻地行旅','regions()')+btn('万宝录','collection()'))+gates.map((s,k)=>{let q=rankPlan14(k);return card('<b class="'+(G.grade>=k?'glint g3':'')+'">'+(G.grade>=k?'◆ 已开':'◇ 待开')+'　'+grades[k]+(n==k?'　← 所需':'')+'</b>'+para(s)+(q&&k>G.grade?para('三界同宗实名核对：主峰 '+rankStage14(q.prime)+'，辅佐 '+q.supportCount+' 名'+rankStage14(q.support)+'及以上 · 在世弟子 '+q.live+' / 新增 '+q.novices)+para('经营满 '+q.dwell+' 年 · '+q.zoneName+' 巡猎 '+q.wins+' 胜 / 首领 '+q.bosses+' 胜 · 声望 '+q.fame+' · 初品灵石 '+q.cash)+(k===5&&!plane()?para('须首次偷渡打通人界灵脉'):''):''))}).join(''))}
+function unlocks(n=-1){G.newUnlock=false;panel('宗门 · 解锁预告',group(btn('宗门晋升','sect()',true)+btn('驻地行旅','regions()')+btn('万宝录','collection()'))+gates.map((s,k)=>{let q=rankPlan14(k);return card('<b class="'+(G.grade>=k?'glint g3':'')+'">'+(G.grade>=k?'◆ 已开':'◇ 待开')+'　'+grades[k]+(n==k?'　← 所需':'')+'</b>'+para(s)+(q&&k>G.grade?para('自动核实三界在世修士：主峰 '+rankStage14(q.prime)+'，辅佐 '+q.supportCount+' 名'+rankStage14(q.support)+'及以上 · 在世弟子 '+q.live+' / 新增 '+q.novices)+para('经营满 '+q.dwell+' 年 · '+q.zoneName+' 巡猎 '+q.wins+' 胜 / 首领 '+q.bosses+' 胜 · 声望 '+q.fame+' · 初品灵石 '+q.cash)+(k===5&&!plane()?para('须首次偷渡打通人界灵脉'):''):''))}).join(''))}
 function wakeGate(n){unlock14(3);G.maxGrade12=sect12();G.newUnlock=true;wonder(null,grades[n]+' · '+gates[n],5,9,'宗门解锁',gates[n]);save()}
 
 const relicTitles=['古宝','通天灵宝','玄天至宝'],minSect=[0,3,5]
@@ -3782,7 +3788,7 @@ function stepBack(){
  try{window[a.key](...a.args);document.querySelector('section').scrollTop=a.scroll;lastPanelRoute14=a.id}finally{panelRenderRoute14=old;restoring=false;previousLabel()}
 }
 function screens(){
- let views='deepMenu19 summits17 spirit17 bugs17 history16 wild16 ledger16 ask16 duel16 bag16 party16 place16 yield16 compare15 cacheMenu15 bestiary15 rank15 outsider15 paper15 log15 school14 node14 provinces14 peers14 match14 hall14 balance13 bindAsk13 design13 sutra13 hunt12 foundationPlan unlocks collection shrine petRank review profile peopleMenu ordersMenu family historyPage destiny flyBook mountMenu hub atlasMenu diplomacy plot resources regions sky stagesGuide work vault inspectItem prizeDetail policyPanel recruit industry ledger showTrade pickWorker orderBoard fateBook askEnd descend ties choosePair fortune auction marketClaimsMenu22 marketHistory22 marketSell22 manual chooseStudent runeMenu warRoom fieldMenu formationMenu ruinMenu siegeMenu sect staff assign selectHero huntPet checkRisk risk memorial post newLot lot removeLot renameSect seeLinks tourney openPanel selectStudent sectShop14 shopAncient14 veinMenu14 contributionMenu22 realmPeers14 realmPeerBio14 realmContacts23 patrolOverview23 saveManager14 importSaveMenu14 guide22 veinGuardMenu14 puppetMenu14 sourceBook14 formStudyMenu20 dewGuide14 fishingMenu lineage14 personalMenu24 personalEstates24 personalRoster24 rankPeople14 auctionAffinityMenu24 marketAttendees24 marketEnrollMenu24 marketPersonalMenu24 marketPrivateChoose24 marketPrivate24 marketLocalPrivateChoose24 marketLocalPrivate24 marketLocalGreetMenu24'.split(' ')
+ let views='deepMenu19 summits17 spirit17 bugs17 history16 wild16 ledger16 ask16 duel16 bag16 party16 place16 yield16 compare15 cacheMenu15 bestiary15 rank15 outsider15 paper15 log15 school14 node14 provinces14 peers14 match14 hall14 balance13 bindAsk13 design13 sutra13 hunt12 foundationPlan unlocks collection shrine petRank review profile peopleMenu ordersMenu family historyPage destiny flyBook mountMenu hub atlasMenu diplomacy plot resources regions sky stagesGuide work vault inspectItem prizeDetail policyPanel recruit industry ledger showTrade pickWorker orderBoard fateBook askEnd descend ties choosePair fortune auction marketClaimsMenu22 marketHistory22 marketSell22 manual chooseStudent runeMenu warRoom fieldMenu formationMenu ruinMenu siegeMenu sect staff assign selectHero huntPet checkRisk risk memorial post newLot lot removeLot renameSect seeLinks tourney openPanel selectStudent sectShop14 shopAncient14 veinMenu14 contributionMenu22 realmPeers14 realmPeerBio14 realmContacts23 patrolOverview23 saveManager14 importSaveMenu14 guide22 veinGuardMenu14 puppetMenu14 sourceBook14 formStudyMenu20 dewGuide14 fishingMenu lineage14 personalMenu24 personalEstates24 personalRoster24 auctionAffinityMenu24 marketAttendees24 marketEnrollMenu24 marketPersonalMenu24 marketPrivateChoose24 marketPrivate24 marketLocalPrivateChoose24 marketLocalPrivate24 marketLocalGreetMenu24'.split(' ')
  for(let key of new Set(views)){
   let fn=window[key];if(typeof fn!='function')continue
   window[key]=function(...args){
@@ -4759,13 +4765,25 @@ function marketNpcPool24(seat){let p=Math.floor(seat/36),idx=seat%36;if(p===0)re
 function marketSession24(){return market22().sessions24?.[plane()]||null}
 function marketNewSession24(round){
  let m=market22();m.sessions24??={};let base=plane()*36+(plane()?0:(G.area14||0))*6;
- let refs=[];for(let seat=base;seat<base+6;seat++){let n=marketNpcPool24(seat).sort((a,b)=>step11(b)-step11(a))[0];if(n)refs.push({seat,id:n.id,gen:lifeGen14(n),name:n.name})}
+ let participants=G.people.filter(marketLocalReady24).slice(0,8),near=n=>Math.min(...participants.map(h=>Math.abs(h.lv-n.lv)));
+ let refs=[];for(let seat=base;seat<base+6;seat++){let pool=marketNpcPool24(seat),n=pool.sort((a,b)=>(seat-base)%2===0&&participants.length?near(a)-near(b)||step11(b)-step11(a):step11(b)-step11(a))[0];if(n)refs.push({seat,id:n.id,gen:lifeGen14(n),name:n.name})}
  let local=G.people.filter(marketLocalReady24).slice(0,8).map(h=>({key:personalKey24(h),name:names(h.i)}));
  let s={round,world:plane(),start:G.year,end:G.year+5,npcs:refs,local};m.sessions24[plane()]=s;return s;
 }
-function marketEnsureSession24(){let m=market22(),s=marketSession24(),r=Math.floor(G.year/10);if(s&&s.round===r)return s;let next=marketNewSession24(r),lots=m.lots.filter(a=>a.world===plane()&&a.status==='open'&&a.seller!=='player');if(lots.length){next.end=Math.max(...lots.map(a=>a.end));next.start=next.end-5}else next.end=Math.min(next.end,r*10+5);return next}
+function marketSocialGuest24(s){
+ if(!s||G.year>=s.end)return;
+ let locals=s.local.map(r=>marketHero24(r.key)).filter(marketLocalReady24);
+ if(!locals.length)return;
+ let refs=[...s.npcs,...(s.guests24||[])],valid=r=>{let n=G.npcs15[r.id];return n&&lifeGen14(n)===r.gen&&marketNpcReady24(n)?n:null};
+ if(refs.some(r=>{let n=valid(r);return n&&locals.some(h=>Math.abs(h.lv-n.lv)<=2)}))return;
+ // A social guest cannot place bids or handle the representative's wallet. Existing
+ // seller/bidder identities and escrow remain unmodified.
+ let pool=G.npcs15.filter(n=>marketNpcReady24(n)&&!refs.some(r=>r.id===n.id&&r.gen===lifeGen14(n))&&locals.some(h=>Math.abs(h.lv-n.lv)<=2)).sort((a,b)=>Math.min(...locals.map(h=>Math.abs(h.lv-a.lv)))-Math.min(...locals.map(h=>Math.abs(h.lv-b.lv)))||a.id-b.id);
+ let n=pool[0];if(!n)return;s.guests24=(s.guests24||[]).filter(r=>valid(r));if(s.guests24.length>=2)return;s.guests24.push({id:n.id,gen:lifeGen14(n),name:n.name});
+}
+function marketEnsureSession24(){let m=market22(),s=marketSession24(),r=Math.floor(G.year/10);if(s&&s.round===r){marketSocialGuest24(s);return s;}let next=marketNewSession24(r),lots=m.lots.filter(a=>a.world===plane()&&a.status==='open'&&a.seller!=='player');if(lots.length){next.end=Math.max(...lots.map(a=>a.end));next.start=next.end-5}else next.end=Math.min(next.end,r*10+5);marketSocialGuest24(next);return next}
 function marketNpcSeat24(seat){let s=marketSession24();if(!s||G.year>=s.end)return null;let r=s.npcs.find(v=>v.seat===seat),n=r&&G.npcs15[r.id];return n&&lifeGen14(n)===r.gen&&marketNpcReady24(n)?r:null}
-function marketAttends24(n){let s=marketSession24();return !!s&&G.year<s.end&&marketNpcReady24(n)&&s.npcs.some(r=>r.id===n.id&&r.gen===lifeGen14(n))}
+function marketAttends24(n){let s=marketSession24();return !!s&&G.year<s.end&&marketNpcReady24(n)&&[...s.npcs,...(s.guests24||[])].some(r=>r.id===n.id&&r.gen===lifeGen14(n))}
 function marketLocalAttends24(h){let s=marketSession24();return !!s&&G.year<s.end&&marketLocalReady24(h)&&s.local.some(r=>r.key===personalKey24(h))}
 function marketActorRef24(key){if(key==='player')return null;if(marketPersonal24(key)){let h=marketHero24(key);return h?{key,name:names(h.i),gen:lifeGen14(h)}:null}return marketNpcSeat24(key)}
 function marketPersonalReceive24(key,e){let items=personalItems24(key);if(!items.some(x=>x.id===e.id))items.push(e)}
@@ -4777,8 +4795,16 @@ function marketNpcCraft24(seat){
  let h=G.npcs15[r.id],q=Math.min([2,4,6][plane()],Math.max(0,[2,2,4,4,4,5,5,5,5,6,6,6][h.lv]||0),roll(3)+plane()*2);
  n.goods.ore-=5;n.goods.core-=2;let e=createItem(roll(10),q);e.maker=h.name;e.source18=h.sect+' · 外宗工坊';n.gear.push(e);marketLog22('外宗炼器',null,{seller:seat,name:e.name});
 }
-function marketSessionCard24(){let s=marketSession24();return card('<b>'+planes[plane()]+' · 万宝拍卖会</b>'+para(s?'第 '+(s.round+1)+' 场 · '+s.start+' 至 '+s.end+' 年 · 实名出席席位 '+(s.npcs.length+s.local.length)+' 人':'尚无场次')+group(btn('参加者 / 结交','marketAttendees24()',true)+btn('弟子个人拍卖','marketPersonalMenu24()',true)))}
-function marketAttendees24(){marketTick22();let s=marketSession24();panel('拍卖会 · 出席名册',marketSessionCard24()+group(btn('返回拍卖','auction()'))+para('出席为当前世代实名；在世健康同界者可本人或传讯委托交易，历练、生产不被打断；闭关、渡劫、重伤、坐化或换界者暂停。外宗代表实际使用所属门派驻地钱包。')+(s&&G.year<s.end?s.npcs.map(r=>{let n=G.npcs15[r.id];return card('<b>'+r.name+'</b>'+para(marketNpcName22(r.seat)+'代表 · '+(marketNpcSeat24(r.seat)&&n?stage(n):'已离席'))+(marketAttends24(n)?(typeof auctionAffinityPanel24==='function'?auctionAffinityPanel24(n):'')+btn('私下交易','marketPrivateChoose24('+[r.seat,r.id,r.gen].join(',')+')',true):''))}).join('')+s.local.map(r=>{let h=marketHero24(r.key);return card('<b>'+r.name+' · 本宗</b>'+para(h&&marketLocalAttends24(h)?stage(h)+' · '+marketLocalMode24(h):'已离席')+(h?btn('个人储物袋 / 竞价','marketPersonalMenu24('+[h.i,lifeGen14(h)].join(',')+')')+(marketLocalAttends24(h)?btn('同门私下交易','marketLocalPrivateChoose24('+[h.i,lifeGen14(h)].join(',')+')')+btn('同门结交','marketLocalGreetMenu24('+[h.i,lifeGen14(h)].join(',')+')'):''):'') )}).join('')+group(btn('报名其他健康弟子','marketEnrollMenu24()')):para('本场已经结束，请返回宗门等待下一场。')))}
+function marketSessionCard24(){let s=marketSession24();return card('<b>'+planes[plane()]+' · 万宝拍卖会</b>'+para(s?'第 '+(s.round+1)+' 场 · '+s.start+' 至 '+s.end+' 年 · 实名出席席位 '+(s.npcs.length+s.local.length+(s.guests24||[]).length)+' 人':'尚无场次')+group(btn('参加者 / 结交','marketAttendees24()',true)+btn('弟子个人拍卖','marketPersonalMenu24()',true)))}
+function marketGreetingStatus24(s){
+ if(!s||G.year>=s.end)return '';
+ let locals=s.local.map(r=>marketHero24(r.key)).filter(marketLocalAttends24),peers=[...s.npcs,...(s.guests24||[])].map(r=>G.npcs15[r.id]).filter(marketAttends24);
+ if(!locals.length)return para('暂无本宗健康同界出席者，可报名其他弟子；闭关、渡劫或疗伤结束后再参加。');
+ if(!peers.length)return para('本场外宗修士均已离席，暂无可结交的外宗真人。');
+ if(!peers.some(n=>locals.some(h=>Math.abs(h.lv-n.lv)<=2)))return para('本场尚无境界相近的外宗修士；目前只可礼貌相识，不能深交。');
+ return para('本场有境界相近的外宗修士，选中真人再确认结交即可提升好感。');
+}
+function marketAttendees24(){marketTick22();let s=marketSession24();panel('拍卖会 · 出席名册',marketSessionCard24()+group(btn('返回拍卖','auction()'))+marketGreetingStatus24(s)+para('出席为当前世代实名；在世健康同界者可本人或传讯委托交易，历练、生产不被打断；闭关、渡劫、重伤、坐化或换界者暂停。外宗代表实际使用所属门派驻地钱包。')+(s&&G.year<s.end?s.npcs.map(r=>{let n=G.npcs15[r.id];return card('<b>'+r.name+'</b>'+para(marketNpcName22(r.seat)+'代表 · '+(marketNpcSeat24(r.seat)&&n?stage(n):'已离席'))+(marketAttends24(n)?(typeof auctionAffinityPanel24==='function'?auctionAffinityPanel24(n):'')+btn('私下交易','marketPrivateChoose24('+[r.seat,r.id,r.gen].join(',')+')',true):''))}).join('')+(s.guests24||[]).map(r=>{let n=G.npcs15[r.id];return card('<b>'+r.name+' · 交流宾客</b>'+para(marketAttends24(n)?stage(n)+' · 仅社交，不占原竞价席位':'已离席')+(marketAttends24(n)?auctionAffinityPanel24(n):''))}).join('')+s.local.map(r=>{let h=marketHero24(r.key);return card('<b>'+r.name+' · 本宗</b>'+para(h&&marketLocalAttends24(h)?stage(h)+' · '+marketLocalMode24(h):'已离席')+(h?btn('个人储物袋 / 竞价','marketPersonalMenu24('+[h.i,lifeGen14(h)].join(',')+')')+(marketLocalAttends24(h)?btn('同门私下交易','marketLocalPrivateChoose24('+[h.i,lifeGen14(h)].join(',')+')')+btn('同门结交','marketLocalGreetMenu24('+[h.i,lifeGen14(h)].join(',')+')'):''):'') )}).join('')+group(btn('报名其他健康弟子','marketEnrollMenu24()')):para('本场已经结束，请返回宗门等待下一场。')))}
 function marketEnrollMenu24(){let s=marketSession24();panel('拍卖会 · 弟子报名',para('仅本界健康在世且未参会的弟子可以参加，忙碌者可传讯委托；本场共8席。')+G.people.filter(h=>marketLocalReady24(h)&&!marketLocalAttends24(h)).map(h=>card(names(h.i)+btn('报名','marketEnroll24('+[h.i,lifeGen14(h)].join(',')+')',true))).join('')+btn('返回名册','marketAttendees24()'))}
 function marketEnroll24(i,gen){let h=G.people[i],s=marketSession24();if(!s||G.year>=s.end||!h||lifeGen14(h)!==gen||!marketLocalReady24(h)||marketLocalAttends24(h)||s.local.filter(r=>marketHero24(r.key)?.world===plane()).length>=8)return note('报名条件不足或名额已满');s.local.push({key:personalKey24(h),name:names(i)});save(true);marketAttendees24()}
 function marketPersonalMenu24(i=-1,gen=0){
@@ -4852,10 +4878,26 @@ function marketLocalDeal24(i,ig,j,jg,id){
  items.splice(at,1);marketAccountCredit24(v.seller,0,price);marketPersonalReceive24(v.buyer,e);m.privateCooldown24[pair]=G.year+5;
  marketLog22('同门私下交易',null,{seller:v.seller,buyer:v.buyer,grade:0,qty:price,name:e.name});save(true);marketLocalPrivate24(i,ig,j,jg);note('同门私下交易成交');
 }
-function marketLocalGreetMenu24(j,jg){let n=G.people[j];if(!n||lifeGen14(n)!==jg||!marketLocalAttends24(n))return note('该弟子已离席');panel('拍卖会 · 同门结交',para('同界在场、境界相近的同门互相论道，提高真实双方友好度；每对五年一次。')+marketSession24().local.map(r=>{let h=marketHero24(r.key);return h&&marketLocalDealReady24(h.i,lifeGen14(h),j,jg)?card(names(h.i)+para('双方情谊 '+(h.life.friends[j]||0)+' / '+(n.life.friends[h.i]||0))+btn('论道结交','marketLocalGreet24('+[h.i,lifeGen14(h),j,jg].join(',')+')')):''}).join('')+btn('返回名册','marketAttendees24()'))}
+function marketLocalGreetBlock24(h,n,ig,jg){
+ if(!h||!n||h===n||lifeGen14(h)!==ig||lifeGen14(n)!==jg||h.fallen||n.fallen)return '身份已变或此世已终结';
+ if((h.world||0)!==plane()||(n.world||0)!==plane())return '双方须同处本界';
+ if(!marketLocalAttends24(h)||!marketLocalAttends24(n))return '双方须健康且已经出席本场';
+ let pair=[personalKey24(h),personalKey24(n)].sort().join('|'),until=market22().greetCooldown24?.[pair]||0;
+ if(G.year<until)return '本对会场结交冷却：第 '+until+' 年';
+ if(marketGreetLeft24(h)<=0||marketGreetLeft24(n)<=0)return '一方本场结交次数已用完（每名弟子2次）';
+ let cap=marketGreetCap24(h,n);if((h.life.friends[n.i]||0)>=cap&&(n.life.friends[h.i]||0)>=cap)return cap===15?'境界悬殊，只能相识至15好感':'双方情谊已满';
+ return '';
+}
+function marketLocalGreetMenu24(j,jg){
+ let n=G.people[j];if(!n||lifeGen14(n)!==jg||!marketLocalAttends24(n))return note('该弟子已离席或身份已改变');
+ panel('拍卖会 · '+names(j)+'同门结交',para('双方合法出席后，结交必定提高情谊，只增好感、不扣真实资源；境界悬殊仅可相识至15好感。每对五年一次，每名弟子本场最多2次。')+marketSession24().local.map(r=>{let h=marketHero24(r.key);if(!h||h===n)return '';let ig=lifeGen14(h),block=marketLocalGreetBlock24(h,n,ig,jg),a=h.life.friends[j]||0,b=n.life.friends[h.i]||0,gain=marketGreetGain24(h,n);return card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para('双方情谊 '+a+'/100 · '+b+'/100 · 本场剩余 '+marketGreetLeft24(h)+' / '+marketGreetLeft24(n)+' 次')+para(h.marketGreetLast24?.peer===personalKey24(n)?h.marketGreetLast24.text:'')+(block?para('暂不可结交：'+block):btn('确认论道 · 好感 +'+(marketGreetIncrease24(h,n,a)-a)+' / +'+(marketGreetIncrease24(n,h,b)-b),'marketLocalGreet24('+[h.i,ig,j,jg].join(',')+')',true))) }).join('')+btn('返回名册','marketAttendees24()'))
+}
 function marketLocalGreet24(i,ig,j,jg){
- let v=marketLocalDealReady24(i,ig,j,jg);if(!v)return note('双方须当前在场');let m=market22();m.greetCooldown24??={};let pair=[v.buyer,v.seller].sort().join('|');if(G.year<(m.greetCooldown24[pair]||0))return note('双方论道冷却中');
- m.greetCooldown24[pair]=G.year+5;v.h.life.friends[j]=Math.min(100,(v.h.life.friends[j]||0)+4);v.n.life.friends[i]=Math.min(100,(v.n.life.friends[i]||0)+4);save(true);marketLocalGreetMenu24(j,jg);note('同门论道 · 双方情谊提升')
+ let h=G.people[i],n=G.people[j],block=marketLocalGreetBlock24(h,n,ig,jg);if(block)return note(block);
+ let m=market22();m.greetCooldown24??={};let pair=[personalKey24(h),personalKey24(n)].sort().join('|'),a=h.life.friends[j]||0,b=n.life.friends[i]||0,gain=marketGreetGain24(h,n);
+ m.greetCooldown24[pair]=G.year+5;marketGreetUse24(h);marketGreetUse24(n);h.life.friends[j]=marketGreetIncrease24(h,n,a,gain);n.life.friends[i]=marketGreetIncrease24(n,h,b,gain);
+ let msg='同门结交成功 · '+names(i)+' '+a+'→'+h.life.friends[j]+' / '+names(j)+' '+b+'→'+n.life.friends[i];
+ h.marketGreetLast24={peer:personalKey24(n),text:msg};n.marketGreetLast24={peer:personalKey24(h),text:msg};chapter(h,msg);chapter(n,msg);save(true);marketLocalGreetMenu24(j,jg);note(msg)
 }
 // Personal, generation-scoped acquaintances in all three worlds.
 // Progress and cooldowns are per disciple across all contacts, not per menu/visit. No new stones are created.
@@ -4877,10 +4919,33 @@ function realmAffinityBlock23(h,n,context='visit'){
  if(context==='auction'&&(typeof marketLocalAttends24==='function'&&!marketLocalAttends24(h)))return '本宗弟子尚未报名或已离席';
  if(h.deep19||h.rolling||injured(h)||h.hp<=0||n.rest>0||n.study19!=null)return '双方须健康且非闭关，待出关或疗伤后再访';
  if(riftActive14||spar15||modal==='cup')return '须先结束当前斗法页面';
+ let r=realmAffinityRecord23(h,n);
+ if(context==='auction'){
+  if(realmAffinity23(h,n)>=marketGreetCap24(h,n))return Math.abs(h.lv-n.lv)>2?'境界悬殊，仅可礼貌相识至15好感；缩小境界差后再深交':'好感已满';
+  if(G.year<(r?.auctionNext24||0))return '本人与其的会场结交冷却：第 '+r.auctionNext24+' 年';
+  if(marketGreetLeft24(h)<=0)return '本场结交次数已用完（每名弟子2次）';
+  return '';
+ }
  if(Math.abs(h.lv-n.lv)>2)return '境界相差过大，暂无机缘';
- let r=realmAffinityRecord23(h,n),until=Math.max(h.affinityNext23||0,r?.next||0);
+ let until=Math.max(h.affinityNext23||0,r?.next||0);
  if(G.year<until)return '下次寻访：第 '+until+' 年';
  return '';
+}
+// Auction courtesies do not spend ordinary seeking cooldown or award cultivation/books.
+function marketGreetState24(h){
+ let s=typeof marketSession24==='function'?marketSession24():null,round=s?.round??Math.floor(G.year/10),gen=lifeGen14(h),world=plane(),r=h.marketGreet24;
+ return r&&r.round===round&&r.gen===gen&&r.world===world?r:{round,gen,world,used:0};
+}
+function marketGreetLeft24(h){return Math.max(0,2-(marketGreetState24(h).used||0))}
+function marketGreetUse24(h){let r=marketGreetState24(h);r.used=(r.used||0)+1;h.marketGreet24=r}
+function marketGreetGain24(h,n){return [10,8,5][Math.abs(h.lv-n.lv)]??3}
+function marketGreetCap24(h,n){return Math.abs(h.lv-n.lv)>2?15:100}
+function marketGreetIncrease24(h,n,score,amount=marketGreetGain24(h,n)){return Math.max(score,Math.min(marketGreetCap24(h,n),score+amount))}
+function auctionAffinitySuccess24(h,n,kind='会场结交',amount=marketGreetGain24(h,n)){
+ let r=realmAffinityRecord23(h,n,true),before=realmAffinity23(h,n);
+ r.score=marketGreetIncrease24(h,n,before,amount);r.auctionNext24=G.year+10;r.visits=(r.visits||0)+1;marketGreetUse24(h);
+ let msg=kind+'成功 · '+names(h.i)+' 与 '+n.name+' · 好感 +'+(r.score-before)+'（'+before+' → '+r.score+'/100）';
+ r.last='第'+G.year+'年 · '+msg;chapter(h,msg);chron15(n,msg);return msg;
 }
 function affinityBusy24(h){return !socialReady14(h)||!free19(h)||h.bindPending13||h.mode==='做工'||h.path?.length}
 function realmAffinityChance23(h,n){let d=Math.abs(h.lv-n.lv),score=realmAffinity23(h,n);return Math.min(95,[75,48,18][d]+Math.floor(score/4)+(h.bio.grade>=3?5:0))}
@@ -4888,6 +4953,10 @@ function realmAffinityVisit23(i,id,gen,gift=false,automatic=false,heroGen=undefi
  let h=G.people[i],n=G.npcs15[id];
  if(!n||lifeGen14(n)!==gen||!h||(heroGen!=null&&lifeGen14(h)!==heroGen))return automatic?false:note('缘分已变，请重新查看生平');
  let block=realmAffinityBlock23(h,n,context);if(block)return automatic?false:note(block);
+ if(context==='auction'){
+  if(gift)return note('会场只需当面或传讯结交，无需馈赠');
+  let msg=auctionAffinitySuccess24(h,n);save(true);if(!automatic){auctionAffinityMenu24(id,gen);note(msg)}return true;
+ }
  let cost=3+h.lv;
  if(gift&&(!realmAffinity23(h,n)||G.scroll<cost||realmAffinity23(h,n)>=100))return note('须已相识且好感未满，并备足典籍');
  let r=realmAffinityRecord23(h,n,true),before=realmAffinity23(h,n),gap=Math.abs(h.lv-n.lv);
@@ -4930,6 +4999,7 @@ function realmAffinityTick23(){
  if(!pool.length)return;let [h,n]=pool[roll(pool.length)];realmAffinityVisit23(h.i,n.id,lifeGen14(n),false,true,lifeGen14(h));
 }
 function realmAffinityPanel23(n,context='visit'){
+ if(context==='auction')return auctionGreetRows24(n);
  let same=G.people.filter(h=>!h.fallen&&((h.world||0)===(n.world||0)||realmAffinity23(h,n)>0));
  return card('<b>机缘结交 · 好感度</b>'+para('0 陌生 · 15 相识 · 40 知己 · 70 莫逆 · 90 生死之交。每名弟子5年寻访一次，同一人10年一次；相差两个大境界只能结交；相差不超过一个大境界且空闲才可论道增修为，70好感有机会获授合阶功法。健康忙碌者可通过传讯建立情谊，不打断工作、历练或扣战斗资源。')+(!same.length?para('尚无弟子亲临此界。'):'')+
  same.map(h=>{let score=realmAffinity23(h,n),r=realmAffinityRecord23(h,n),block=realmAffinityBlock23(h,n,context),args=[h.i,n.id,lifeGen14(n)],hg=lifeGen14(h),suffix=context==='auction'?",\'auction\'":'',cmd='realmAffinityVisit23('+args+',false,false,'+hg+suffix+')';
@@ -4953,19 +5023,26 @@ function realmContacts23(i){
  panel(names(i)+' · 结交录',para('同一人跨界飞升仍保留情谊；坐化、转世或继任后不继承前世好感。')+(rows.length?rows.map(n=>{let score=realmAffinity23(h,n);return card('<b>'+n.name+' · '+n.sect+'</b>'+para(planes[n.world]+' · '+stage(n)+' · '+realmAffinityLabel23(score)+' '+score+'/100')+track(score,100)+para(realmAffinityRecord23(h,n).last)+btn('生平 / 寻访',(n.id<288?'outsider15(':'realmPeerBio14(')+n.id+')'))}).join(''):para('尚无三界知交，可前往本界寻访，也可能于山野奇遇结识。'))+group(btn('人界六州','provinces14()')+btn('本界外宗','realmPeers14('+(h.world||0)+')')+btn('弟子详情','profile('+i+',3)')))
 }
 
+function auctionGreetRows24(n){
+ let rows=G.people.filter(h=>!h.fallen&&((h.world||0)===(n.world||0)||realmAffinity23(h,n)>0));
+ return card('<b>本场结交 · 每名弟子2次</b>'+para('合法会面必定增加好感，同一对修士十年一次。境界相差超过两个大境界仅可礼貌相识（好感上限15），其余可正常结交，但只增情谊，不赠修为或功法。与寻访共用好感记录，普通寻访概率及冷却独立。')+(!rows.length?para('本宗尚无本界在世弟子。'):'')+rows.map(h=>{
+  let score=realmAffinity23(h,n),r=realmAffinityRecord23(h,n),block=realmAffinityBlock23(h,n,'auction'),gain=marketGreetIncrease24(h,n,score)-score,args=[h.i,n.id,lifeGen14(n)];
+  return '<div class=row><b>'+names(h.i)+' · '+stage(h)+'</b><small>'+realmAffinityLabel23(score)+' '+score+'/100</small></div>'+track(score,100)+(r?.last?para(r.last):'')+para('本场剩余 '+marketGreetLeft24(h)+' 次 · '+(affinityBusy24(h)?'传讯委托':'本人参与'))+(block?para('暂不可结交：'+block):btn('确认结交 · 好感 +'+gain,'realmAffinityVisit23('+args+',false,false,'+lifeGen14(h)+",'auction')",true))
+ }).join(''))
+}
+
 // Auction uses the same generation, world and cooldown record, never a separate farm.
 function auctionAffinityPanel24(n){
  if(!n||G.npcs15[n.id]!==n||typeof marketAttends24!=='function'||!marketAttends24(n))return '';
- return btn('结交 · 最高好感 '+realmAffinityMax23(n),'auctionAffinityMenu24('+n.id+','+lifeGen14(n)+')',true)
+ return btn('结交 / 选弟子 · 最高好感 '+realmAffinityMax23(n),'auctionAffinityMenu24('+n.id+','+lifeGen14(n)+')',true)
 }
 function auctionAffinityMenu24(id,gen){
  let n=G.npcs15[id];if(!n||lifeGen14(n)!==gen||typeof marketAttends24!=='function'||!marketAttends24(n))return note('对方已离开本场拍卖会');
- panel('拍卖会结交 · '+n.name,card('<b>'+n.sect+' · '+stage(n)+'</b>'+para('本场修士传讯相识；好感与普通寻访共享，不因反复开场重置。'))+realmAffinityPanel23(n,'auction')+btn('返回拍卖','auction()'))
+ panel('拍卖会结交 · '+n.name,card('<b>'+n.sect+' · '+stage(n)+'</b>'+para('本场修士传讯相识；确认结交必定提升好感，不因重新打开会场重置。'))+realmAffinityPanel23(n,'auction')+group(btn('返回出席名册','marketAttendees24()')+btn('返回拍卖','auction()')))
 }
 function auctionAffinityTrade24(h,n){
  if(!h||!n||realmAffinityBlock23(h,n,'auction'))return false;
- let r=realmAffinityRecord23(h,n,true),old=realmAffinity23(h,n);if(old>=100)return false;
- r.score=Math.min(100,old+3);r.last='第'+G.year+'年 · 公平交易 · 好感 +'+(r.score-old);r.visits=(r.visits||0)+1;r.next=G.year+10;h.affinityNext23=G.year+5;chapter(h,n.name+' · '+r.last);chron15(n,names(h.i)+' · 公平交易');return true;
+ auctionAffinitySuccess24(h,n,'公平交易',3);return true;
 }
 // Every disciple patrols their own actual world. Background patrols use the same
 // combat, gear and reward functions as the displayed front, with regional state
@@ -5003,16 +5080,16 @@ function remoteIdle23(h,dt){
  return true
 }
 function prepareRemote23(p,state){
- let d=G.pages[p],team=G.people.filter(h=>patrolEligible23(h,p)&&G.time-(h.lastPatrol22??-999)>=20).sort((a,b)=>(a.lastPatrol22??-999)-(b.lastPatrol22??-999)||step11(a)-step11(b)).slice(0,3);
+ let d=G.pages[p],q=rankPatrolPlan25(p,d),pool=G.people.filter(h=>patrolEligible23(h,p)&&G.time-(h.lastPatrol22??-999)>=20),priority=q?pool.filter(h=>rankPatrolHealthy25(h,q)):[];if(q&&priority.length>=3&&d.zone!==q.z&&G.time>=(rankPatrolState25(p).holdUntil||0)){d.zone=q.z;log(planes[p]+' · 晋升优先迁往'+q.name)}let rankTarget=q&&d.zone===q.z&&priority.length>=3?q:null,team=(rankTarget?priority:pool).sort((a,b)=>(a.lastPatrol22??-999)-(b.lastPatrol22??-999)||step11(a)-step11(b)).slice(0,3);
  if(team.length!==3)return;
  // Prefer three combatants that can actually attack; never raise prey to a
  // realm which only the strongest team member can hit.
  let min=[0,12,25][p],max=[G.link14?14:12,26,35][p],ranks=team.map(step11).sort((a,b)=>a-b),goal=Math.min(max,Math.max(min,ranks[1]));
  let legal=team.map(cap11).sort((a,b)=>a-b);goal=Math.min(goal,legal[0]);if(goal<min)return;
- let type=(state.turn||0)%3;state.turn=(state.turn||0)+1;goal=Math.max(min,goal-(type===2?1:type===1?2:3));let f=patrolFront23(p);f.team=team.map(h=>h.i);f.type=type;f.enemyRank=goal;f.enemyLv=Math.floor(goal/3);f.wantForm20=knownForm20(G.form)?G.form:0;f.phase='出村';f.started=G.time;state.front=f;
+ let type=rankTarget?rankTarget.type:(state.turn||0)%3;if(!rankTarget)state.turn=(state.turn||0)+1;goal=rankTarget?rankTarget.floor:Math.max(min,goal-(type===2?1:type===1?2:3));let f=patrolFront23(p);f.team=team.map(h=>h.i);f.type=type;f.rankHunt25=rankTarget;f.formWild=rankTarget?.boss?0:undefined;f.enemyRank=goal;f.enemyLv=Math.floor(goal/3);f.wantForm20=knownForm20(G.form)?G.form:0;f.phase='出村';f.started=G.time;state.front=f;
  for(let h of team){h.remotePatrol23=p;h.line=-1;h.mode=planes[p]+'巡猎';h.path=[];h.pending=null;h.slot=f.team.indexOf(h.i);h.strike=0;h.burn15=0;h.rescue=false;G.queue=G.queue.filter(i=>i!==h.i)}
  scopedPatrol23(p,()=>{try{for(let h of team)h.line=0;spawn()}finally{for(let h of team){h.line=-1;h.mode=planes[p]+'巡猎'}}});
- state.last='第 '+G.year+' 年 · '+team.map(h=>names(h.i)).join('、')+' 遭遇 '+charts[p][3][(d.zone||0)*3+type]+' · '+level11(goal);
+ state.last='第 '+G.year+' 年 · '+team.map(h=>names(h.i)).join('、')+' 遭遇 '+charts[p][3][(d.zone||0)*3+type]+' · '+level11(goal)+(rankTarget?' · 晋升优先':'');
  save(true)
 }
 function runRemote23(p,state,dt){
@@ -5048,7 +5125,7 @@ function promoteRemote23(p){
  for(let [j,m] of target.mob.entries()){m.homeX??=m.x;m.homeY??=m.y;m.x??=225;m.y??=450}
  s.front=null;s.next=G.time+12;F=G.fronts[0]
 }
-function patrolOverview23(){let states=patrolStates23();panel('三界独立历练',para('弟子只在自身飞升所属界域三人结队。其他界域继续真实交战，按当地境界、材料、妖王和功法掉落结算。切换视角不重置战斗；全宗暂停出征只暂停派新队。')+group(btn(G.auto?'暂停新出征':'恢复出征','G.auto=!G.auto;save();patrolOverview23()',G.auto)+btn('刷新战况','patrolOverview23()'))+planes.map((name,p)=>{let here=p===plane(),s=states[p],d=here?G:G.pages[p],fronts=here?G.fronts.filter(f=>f.team.length):s.front?[s.front]:[],people=G.people.filter(h=>!h.fallen&&patrolWorld23(h)===p);return card('<b>'+name+' · '+(here?'当前地图':p>G.open?'未开放':'独立历练')+'</b>'+para('在世弟子 '+people.length+' · '+(d?.towns||[]).map((t,j)=>charts[p][0][j]+' '+(t.wins||0)+'胜').join(' / '))+(fronts.length?fronts.map(f=>para(f.team.map(names).join('、')+' · '+level11(f.enemyRank||0)+' · '+(f.type===2?'妖王':f.type===1?'精英':'野怪')+' · '+f.phase)+para('队伍气血 '+Math.round(squadHP(f)*100)+'%')).join(''):para('等待三名合阶、健康且未被安排其他事务的弟子'))+para(s.last||'暂无独立战报')+(!here&&p<=G.open?btn('查看此界地图','shiftTo('+p+')',true):''))}).join('')+btn('返回出征调度','warRoom()'))}
+function patrolOverview23(){let states=patrolStates23();panel('三界独立历练',para('弟子只在自身飞升所属界域三人结队。其他界域继续真实交战，按当地境界、材料、妖王和功法掉落结算。切换视角不重置战斗；全宗暂停出征只暂停派新队。')+group(btn(G.auto?'暂停新出征':'恢复出征','G.auto=!G.auto;save();patrolOverview23()',G.auto)+btn('刷新战况','patrolOverview23()'))+planes.map((name,p)=>{let here=p===plane(),s=states[p],d=here?G:G.pages[p],fronts=here?G.fronts.filter(f=>f.team.length):s.front?[s.front]:[],people=G.people.filter(h=>!h.fallen&&patrolWorld23(h)===p);return card('<b>'+name+' · '+(here?'当前地图':p>G.open?'未开放':'独立历练')+'</b>'+para('在世弟子 '+people.length+' · '+(d?.towns||[]).map((t,j)=>charts[p][0][j]+' '+(t.wins||0)+'胜').join(' / '))+(p<=G.open?para(rankPatrolText25(p)):'')+(fronts.length?fronts.map(f=>para(f.team.map(names).join('、')+' · '+level11(f.enemyRank||0)+' · '+(f.type===2?'妖王':f.type===1?'精英':'野怪')+' · '+f.phase)+para('队伍气血 '+Math.round(squadHP(f)*100)+'%')).join(''):para('等待三名合阶、健康且未被安排其他事务的弟子'))+para(s.last||'暂无独立战报')+(!here&&p<=G.open?btn('查看此界地图','shiftTo('+p+')',true):''))}).join('')+btn('返回出征调度','warRoom()'))}
 
 function restorePatrol23(){
  let states=patrolStates23(),activeIds=new Set();
@@ -5058,6 +5135,57 @@ function restorePatrol23(){
  }
  for(let h of G.people)if(remotePatrolBusy23(h)&&!activeIds.has(h.i)){delete h.remotePatrol23;if(h.line===-1){h.line=null;h.path=[];h.mode=h.fallen?h.mode:'本界休整'}}
  if(states[plane()].front)promoteRemote23(plane());
+}
+
+// Promotion patrol scheduler. Town wins still come only from the normal
+// victory/loot path; the planner merely selects a real reachable encounter.
+function rankPatrolState25(p=plane()){
+ G.rankPatrol25??={};return G.rankPatrol25[p]??={enabled:true,holdUntil:0,retryAt:0,key:''}
+}
+function rankPatrolEnabled25(p=plane()){return rankPatrolState25(p).enabled!==false}
+function rankPatrolToggle25(){let s=rankPatrolState25();s.enabled=!rankPatrolEnabled25();if(s.enabled)s.holdUntil=0;save(true);regions()}
+function rankPatrolPlan25(p=plane(),d=p===plane()?G:G.pages?.[p]){
+ if(!d||!rankPatrolEnabled25(p)||!G.auto)return null;
+ let q=rankPlan14((d.grade||0)+1,p),towns=d.towns;if(!q||!towns?.[q.zone])return null;
+ let t=towns[q.zone],needWins=Math.max(0,q.wins-(d.rankWins14?.[0]??t.wins??0)),needBoss=Math.max(0,q.bosses-(d.rankWins14?.[1]??rankBossWins14(t)));
+ if(!needWins&&!needBoss)return null;
+ let z=q.zone,prereq=false;
+ // A later region needs real wins and one resident boss at each previous region.
+ for(let j=0;j<q.zone;j++)if((towns[j]?.wins||0)<3||!rankBossWins14(towns[j])){z=j;prereq=true;needWins=Math.max(0,3-(towns[j]?.wins||0));needBoss=Math.max(0,1-rankBossWins14(towns[j]));break}
+ let state=rankPatrolState25(p),key=[d.grade,z,prereq?1:0].join(':');
+ if(state.key!==key){state.key=key;state.retryAt=0}
+ let floor=Math.max([0,12,25][p],prereq?0:q.support),ceiling=[G.link14?14:12,26,35][p];
+ if(floor>ceiling)return null;
+ let inflight=p===plane()?G.fronts.some(f=>f.team.length&&f.rankHunt25?.key===key&&f.type===2):false;
+ let boss=needBoss>0&&!inflight&&G.time>=(state.retryAt||0);
+ return {p,z,floor,needBoss,needWins,prereq,key,boss,type:boss?2:0,name:charts[p][0][z],bossName:charts[p][3][z*3+2]}
+}
+function rankPatrolQualified25(h,q){
+ return !!q&&!!h&&!h.fallen&&patrolWorld23(h)===q.p&&!h.life?.locked&&h.life?.policy!==1&&!h.bindPending13&&!puppetBusy14(h)&&!veinGuardBusy14(h)&&step11(h)>=q.floor&&remaining(h)>0
+}
+function rankPatrolHealthy25(h,q){return rankPatrolQualified25(h,q)&&canTakeTask14(h)&&h.hp>=hpmax(h)*.72}
+function rankManual25(){return !!G.mark||G.huntPair>0||!!G.alarm&&!G.alarm.engaged||G.over.target!=null||G.order16!=null||G.orders?.length>0}
+function rankPatrolLocal25(){let q=rankPatrolPlan25();return q&&G.zone===q.z&&!rankManual25()?q:null}
+function rankPatrolDestination25(){
+ if(patrolContext23!==null||G.travel!=null||G.next14!=null||G.newPlane!=null)return null;
+ let q=rankPatrolPlan25();if(!q||G.zone===q.z||rankManual25()||G.time<(rankPatrolState25().holdUntil||0)||G.people.filter(h=>rankPatrolQualified25(h,q)).length<3)return null;
+ // Never interrupt a specifically assigned production task.
+ if(G.people.some(h=>patrolWorld23(h)===plane()&&!h.fallen&&(h.life?.locked||h.life?.policy===1)&&['赴工','做工'].includes(h.mode)))return null;
+ return unlocked(q.z)?q:null
+}
+function rankPatrolTravel25(){
+ let q=rankPatrolDestination25();if(!q)return false;
+ // Stop adding new expeditions and new workshop orders; let paid production and
+ // active fights finish before moving, so materials are never silently consumed.
+ if(active()||G.people.some(h=>patrolWorld23(h)===plane()&&!h.fallen&&h.mode==='做工'))return true;
+ log('宗门晋升 · 优先前往'+q.name+'完成'+(q.prereq?'驻地解锁':'晋升考核'));travel(q.z);return true
+}
+function rankPatrolOutcome25(f,win){let q=f.rankHunt25;if(!q||f.type!==2)return;let s=rankPatrolState25(q.p);if(!win)s.retryAt=Math.max(s.retryAt||0,G.time+36);else s.retryAt=0}
+function rankPatrolText25(p=plane()){
+ let s=rankPatrolState25(p),q=rankPatrolPlan25(p);if(!rankPatrolEnabled25(p))return '晋升优先已关闭，正常巡猎';
+ if(!q)return G.auto?'当前晋升战绩无缺口，正常巡猎':'已暂停出征';
+ let n=G.people.filter(h=>rankPatrolQualified25(h,q)).length,ready=G.people.filter(h=>rankPatrolHealthy25(h,q)).length;
+ return q.name+' · '+(q.prereq?'解锁前置':'晋升考核')+' · 缺'+q.needWins+'场巡猎 / '+q.needBoss+'场首领 · '+rankStage14(q.floor)+'以上 · 合阶弟子 '+n+' 人，当前健康空闲 '+ready+' 人'+(n<3?'；等待三名本界合阶弟子，仍进行平时历练':q.needBoss&&G.time<(s.retryAt||0)?'；首领败退冷却，先巡猎':'')+(p===plane()&&G.zone!==q.z&&G.time<(s.holdUntil||0)?'；掌门手动留驻，暂不迁移':'')
 }
 // 私产：以入门弟子序号和轮回世代分账。只允许从持有者钱包划转，不凭空增加灵石。
 function personalKey24(h){return h&&Number.isInteger(h.i)?'disciple:'+h.i+':'+lifeGen14(h):null}
