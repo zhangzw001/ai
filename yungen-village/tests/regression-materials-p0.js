@@ -56,9 +56,9 @@ for (const m of cat) {
 }
 
 // 7. Confirm every single piece material is dropped in riftZones14 AND counts14 matches
-assert.match(script, /裂界石.*14%/, '图鉴中裂界石掉率说明应与星坠峡一致');
-assert.match(script, /空痕砂.*22%/, '图鉴中空痕砂掉率说明应与星坠峡一致');
-assert.match(script, /妖王髓.*18%/, '图鉴中妖王髓掉率说明应与星坠峡一致');
+assert.match(script, /name:'镇境兽巢'.*drop:0,rate:14/, '图鉴中裂界石掉率说明应与星坠峡一致');
+assert.match(script, /name:'灵泉窟'.*drop:1,rate:22/, '图鉴中空痕砂掉率说明应与星坠峡一致');
+assert.match(script, /name:'幻影廊'.*drop:2,rate:18/, '图鉴中妖王髓掉率说明应与星坠峡一致');
 
 // 8. Verify no dead-end shard14(1) call
 assert.match(script, /shard14\(0\)/, '裂界石旧途径有调用点');

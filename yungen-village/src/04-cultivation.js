@@ -67,8 +67,8 @@ function buyAndGrantDew14(i){let h=G.people[i];if(!needsDew14(h))return note('�
 function node14(){
 let n=G.rein14||0
 panel('空间节点 · '+(G.link14?'已贯通':G.node14?'星坠峡':'寻踪'),'<div class="gate14"><div class="ring14">'+(G.link14?'通':G.node14?'界':'寻')+'</div><b>'+(G.link14?'人界灵脉贯通 · 灵气仍仅为低浓度':G.node14?'裂隙稳固 '+n+' / 3　破界基础率 '+(18+10*n)+'%':'合成定界盘 · 探明坐标')+'</b></div>'+
-(!G.link14?card(pieces14.map((s,k)=>'<div class=row><b>'+s+'　'+G.pieces[k]+' / '+counts14[k]+'</b>'+btn(['秘境通层','山野奇遇','击败妖王'][k],['ruinMenu()','fortune()','fieldMenu()'][k])+'</div>').join('')+(n<3&&G.people.some(qual17)?group(btn(G.node14?'再耗一套 · 破界基础率 +10%':'合成定界盘','fuse14()',enough14())):'')+para('在人界收集，化神后才能合盘探索。首次偷渡成功前，化神初期封顶。须化神领路，单挑战胜化神妖王后再判机缘。战败有七成陨落，破界失败有五成陨落，幸存养伤三十年。')):para('空间节点贯通后，人界灵气略有回升，但仍远低于灵界；化神不再受太初露硬性限制。'))+
-group(btn('三界飞升台','sky()')+btn('成长规则','stagesGuide()'))+group(btn('进入星坠峡 · 独立地图','openRiftMap14()',true))+para('太初露 × '+G.seeds+' · 宗门商店购买，秘境与战斗不再掉落。')+group(btn('前往宗门商店','sectShop14()',true)+btn('灵脉采集','veinMenu14()')+btn('材料获取图鉴','sourceBook14()'))+G.people.filter(h=>!h.fallen&&!h.world).map(h=>card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para(ageText14(h))+group((h.lv===3&&!G.link14&&!h.seed14?btn('赐太初露','seed14('+h.i+')'):'')+(G.node14&&illicit(h)?btn('偷渡评估','risk('+h.i+')',true):'')+btn('详情','profile('+h.i+',1)')))).join(''))}
+(!G.link14?card(pieces14.map((s,k)=>'<div class=row><b>'+s+'　'+G.pieces[k]+' / '+counts14[k]+'</b>'+'</div>').join('')+(n<3&&G.people.some(qual17)?group(btn(G.node14?'再耗一套 · 破界基础率 +10%':'合成定界盘','fuse14()',enough14())):'')+para('在人界收集，化神后才能合盘探索。首次偷渡成功前，化神初期封顶。须化神领路，单挑战胜化神妖王后再判机缘。战败有七成陨落，破界失败有五成陨落，幸存养伤三十年。')):para('空间节点贯通后，人界灵气略有回升，但仍远低于灵界；化神不再受太初露硬性限制。'))+
+group(btn('三界飞升台','sky()')+btn('成长规则','stagesGuide()'))+group(btn('进入星坠峡 · 十二境刷宝','openRiftMap14()',true))+para('十二境后期极限首领，建议同境后期六人组队；胜利反复掉落材料、灵宝以上法器、通天灵宝、玄天至宝及异虫。此外围副本不同于化神偷渡单挑战。')+para('太初露 × '+G.seeds+' · 宗门商店购买，秘境与战斗不再掉落。')+group(btn('前往宗门商店','sectShop14()',true)+btn('灵脉采集','veinMenu14()')+btn('材料获取图鉴','sourceBook14()'))+G.people.filter(h=>!h.fallen&&!h.world).map(h=>card('<b>'+names(h.i)+' · '+stage(h)+'</b>'+para(ageText14(h))+group((h.lv===3&&!G.link14&&!h.seed14?btn('赐太初露','seed14('+h.i+')'):'')+(G.node14&&illicit(h)?btn('偷渡评估','risk('+h.i+')',true):'')+btn('详情','profile('+h.i+',1)')))).join(''))}
 function risk(i){let h=G.people[i];if(!h.world)return brief17(h);
 let p=riskPct14(h)
 panel('裂隙偷渡 · '+names(i),card('<b>'+planes[h.world]+' → '+planes[h.world+1]+'</b>'+para('每次 300 灵石和 30 典籍，至少留一人。')+'<p class=warning>破界基础率 '+p+'%　永久陨落 '+(100-p)+'%</p>'+para('失败无法正常复活，确认让该修士冒险？'))+group(btn('放弃','stepBack()',true)+btn('确认冒死偷渡','cross('+i+',true)')))}
@@ -876,7 +876,7 @@ if(G.active17<0)G.active17=k
 let s='捕获异虫 · '+insects17[k]+' '+n+' 星';log(s);if(n===1)note(s)}
 function bugV17(k){return (G.bugs17[k]||1)+Math.floor(k/5)+1}
 function bugs17(p=plane()){
-panel('异虫榜 · '+Object.keys(G.bugs17).length+' / 30',group(planes.map((s,n)=>btn(s,'bugs17('+n+')',p===n)).join(''))+para('巡野首胜必得，此后巡野 23% · 秘境 52% · 妖王 75%。各界前三仅后两处掉落。重复升星，上限五星。一种共鸣全宗，每队每六秒触发。')+
+panel('异虫榜 · '+Object.keys(G.bugs17).length+' / 30',group(planes.map((s,n)=>btn(s,'bugs17('+n+')',p===n)).join(''))+para('巡野首胜必得，此后巡野 23% · 秘境 52% · 妖王 75%。各界前三仅后两处掉落；空间节点的十二境首领额外提供 65%～90% 异虫掉率，连续三胜保底捕获，按境界归属三界异虫池。重复升星，上限五星。一种共鸣全宗，每队每六秒触发。')+
 insects17.map((s,k)=>{let n=G.bugs17[k],v=bugV17(k);return Math.floor(k/10)===p?card('<div class=row><b style="color:'+['#83e8ca','#adc5ff','#ffd38a'][p]+'">'+(30-k)+'　'+s+'</b>'+(n?btn(k===G.active17?'共鸣中':'共鸣','G.active17='+k+';save();bugs17('+p+')',k===G.active17):'未捕获')+'</div>'+para((n?'★'.repeat(n):'一星')+' · '+['回法 '+(3+v)+'%','破甲 '+(1+v/5).toFixed(1)+' 秒','毒刺 '+(10+v*3)+' 倍境界基数','疗伤 '+(2+v)+'%','凝滞 '+(.3+v*.09).toFixed(2)+' 秒'][k%5])):''}).reverse().join('')+btn('随行灵兽','spirit17()'))}
 function bugTick17(dt){
 let k=G.active17;if(k<0||!alive().length||G.time<(F.next17||0))return
@@ -986,6 +986,7 @@ chapter(h,'出关 · '+msg);log(names(h.i)+' 出关 · '+msg);if(!d.auto)note(na
 h.mode='闲逛';h.timer=.2;h.hp=hpmax(h);h.mp=maxi15(h);h.sp=mind15(h);effect(h,'出关',gold)}
 function progress19(h){
 let d=h.deep19
+if(h.riftRecovery14&&injured(h))return card('<b>秘境重伤 · 闭关疗养</b>'+para('余 '+leftYears(h)+' 年，气血保持 1，闭关期满自动痊愈。关闭面板后时间继续。'));
 return d?card('<b>'+label19(d)+'　余 '+(d.end-G.year)+' 年</b>'+track(G.year-d.start,d.n)+para('第 '+d.start+' 年入关 · 第 '+d.end+' 年出关')):''}
 function senseCard19(h){
 return card('<div class=row><b>神识 '+Math.floor(h.sp)+' / '+mind15(h)+'</b>'+btn('闭关修行','deepMenu19('+h.i+')',true)+'</div>'+para('锤炼 '+(h.sense19||0)+' / 60 · 催宝与神通神识消耗 −'+Math.round(100*(1-strain19(h)))+'% · 催宝倍率 +'+((h.sense19||0)*.2).toFixed(0)+' 个百分点'))}
@@ -996,10 +997,10 @@ let z=h.sense19||0
 panel('洞天闭关 · 第 '+G.year+' 年',group(G.people.filter(v=>!v.fallen).map(v=>btn(names(v.i)+(v.deep19?' · '+(v.deep19.end-G.year)+'年':''),'deepMenu19('+v.i+')',v===h)).join(''))+
 '<div class=gate14><div class=ring14>静</div><b>'+names(i)+' · '+stage(h)+'　余寿 '+remaining(h)+' 年</b>'+para('修为 '+h.xp+' / '+limit(h)+' · 神识 '+mind15(h))+'</div>'+progress19(h)+
 group(btn('自动闭关 · '+(h.auto19===false?'关':'开'),'toggle19('+i+')',h.auto19!==false)+btn('修士录','profile('+i+',1)'))+
-(h.deep19?para('本次闭关不可中断，期间不出征、不生产，寿元照常流逝。关闭面板后时间继续。'):
+(h.riftRecovery14&&injured(h)?para('闭关疗伤期间不出征、不修炼、不生产。'):h.deep19?para('本次闭关不可中断，期间不出征、不生产，寿元照常流逝。关闭面板后时间继续。'):
 card('<b>潜修 · 逐年积累修为</b>'+para('每年基础修为 30 / 36 / 44，另计灵根与功法。圆满后需出关渡劫。')+group([3,10,30].map(n=>btn(n+' 年','isolate19('+i+','+n+')')).join('')))+
 group(btn('择法研习','manual('+i+')',true)+btn('本命法宝','shrine('+i+')')))+
-card('<b>锤炼神识　'+z+' / 60</b>'+track(z,60)+para('每五年神识上限 +10，催宝倍率 +2 个百分点。每 20 点研习少一年，每 15 点铸造少一年。')+para('当前神识消耗降低 '+Math.round(100*(1-strain19(h)))+'%，普攻回复 '+Math.round(12+20*(1-strain19(h)))+'% 神识。')+(!h.deep19&&z<60?btn('锤炼 · 5 年','isolate19('+i+',5)',true):''))+
+card('<b>锤炼神识　'+z+' / 60</b>'+track(z,60)+para('每五年神识上限 +10，催宝倍率 +2 个百分点。每 20 点研习少一年，每 15 点铸造少一年。')+para('当前神识消耗降低 '+Math.round(100*(1-strain19(h)))+'%，普攻回复 '+Math.round(12+20*(1-strain19(h)))+'% 神识。')+(!h.deep19&&!injured(h)&&z<60?btn('锤炼 · 5 年','isolate19('+i+',5)',true):''))+
 para('自动闭关优先修习新法，间隔至少八年，固定出征队免自动闭关。手动安排不受人数限制。入关后不可撤销。'))}
 function draw19(h){
 let d=h.deep19,t=G.time,x=h.x,y=h.y,f={book:'#ffe196',forge:'#ff9963',sense:'#bbadff',qi:'#86ffdf'}[d.kind]

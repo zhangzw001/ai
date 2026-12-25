@@ -26,4 +26,7 @@ function make(seed=1,saved=null){
  function wait(seconds,dt=.025){let before=run('G.time');let n=Math.floor(seconds/dt);run('for(let __i=0;__i<'+n+';__i++){if(riftActive14){stepRift14('+dt+')}else if(!modal&&!paused&&!edit&&!spar15){tick('+dt+')}else if(spar15&&!modal){stepSpar15('+dt+')}__advanceWall('+dt*1000+')}');tickCalls+=n;return run('G.time')-before}
  return {run,status,options,click,wait,events,store,nodes,get tickCalls(){return tickCalls}};
 }
-module.exports={make,parseButtons};
+function prepareRiftParty(g,lv=0){
+ g.run(`G.veinAuto14=false;G.veinGuardTarget14=0;G.veinGuards14=[];G.veinGuardManual14=[];G.queue=[];G.focus=[];G.people.forEach(h=>{h.lv=${lv};h.sub=2;h.world=${lv<5?0:lv<9?1:2};h.xp=0;h.line=null;h.rolling=null;h.restUntil=0;delete h.deep19;delete h.riftRecovery14;h.mode='闲逛';h.path=[];h.hp=hpmax(h)});G.riftMap14&& (G.riftMap14.team=[])`);
+}
+module.exports={make,parseButtons,prepareRiftParty};

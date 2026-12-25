@@ -17,6 +17,6 @@ assert.match(s,/h\.bio\.age\+\+;if\(puppetBusy14\(h\)\)\{advancePuppet14\(\);con
 assert.match(s,/if\(r\.readyAt\[r\.zone\]>G\.time\)return note/);
 assert.match(s,/r\.readyAt\[r\.zone\]=G\.time\+riftCooldown14\[r\.zone\]/);
 assert.match(s,/if\(!team\.some\(h=>h\.lv>=z\.baseLv\)\)/);
-assert.match(s,/if\(hp\[j\]<=0\).*?h\.restUntil=/s);
+assert.match(s,/if\(hp\[j\]<=1\).*?h\.restUntil=/s);
 assert.match(s,/function riftEligible14\(h\).*?h\.line==null/s);
 console.log('PASS 400组找零模型、年度傀儡工期防连点、星坠峡冷却/境界/养伤规则');

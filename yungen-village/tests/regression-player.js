@@ -1,4 +1,4 @@
-const assert=require('assert'),{make}=require('./helpers/player-harness');
+const assert=require('assert'),{make,prepareRiftParty}=require('./helpers/player-harness');
 function hub(g,cmd){if(g.run('modal'))g.click('closePanel()');g.click('hub()');g.click(cmd)}
 function close(g){if(g.run('riftActive14'))g.click('resumeRift14()');if(g.run('modal'))g.click('closePanel()')}
 for(const seed of [42,73,2026]){
@@ -22,16 +22,16 @@ let temp=make(42);temp.run("let old=G.veinGuards14[0];G.veinGuards14=[0];G.veinG
 assert(temp.status().guards[0]!==0,'自动顶岗天骄得到低资质接替');
 assert.equal(temp.run("geniusTier14({grade:4,bone:70,mind:70,elements:[0]})"),0,'旧档低潜力不误标天骄');
 // Opening rift now requires multiple rounds. Lower realms stay blocked; stronger teams can clear lower maps.
-let g=make(42);hub(g,'node14()');g.click('openRiftMap14()');
+let g=make(42);prepareRiftParty(g);hub(g,'node14()');g.click('openRiftMap14()');
 let st=JSON.parse(g.run('JSON.stringify(riftEnemyStats14(riftState14().team.map(i=>G.people[i]),0))'));
 assert.equal(g.run('riftEnemyStats14([],0).enemyHp'),st.enemyHp,'妖兽血量不随队伍战力增长');
-assert(st.rounds>=3&&st.rounds<=10,'开局战斗不是一击秒杀');
-g.click('riftChallenge14()');g.wait(24);let prev=g.status().rift.log.at(-1);assert(/(?:鏖战 | · )[3-9] 回合/.test(prev),prev);
+assert(st.rounds>=5&&st.rounds<=16,'开局战斗不是一击秒杀');
+g.click('riftChallenge14()');g.wait(24);let prev=g.status().rift.log.at(-1);assert(/(?:鏖战 | · )(?:[5-9]|1[0-6]) 回合/.test(prev),prev);
 g.click('riftChallenge14()');assert.match(g.nodes.get('note').textContent,/尚未刷新/);
 g.click('riftSetZone14(1)');g.click('riftChallenge14()');assert.match(g.nodes.get('note').textContent,/同境界/);close(g);
 hub(g,'sect()');assert(!g.options().some(x=>x.cmd==='rankUp()'),'不达晋升条件不显示可点击按钮');close(g);
 // Controlled late-game fixture: click the actual ready-for-dew action, not a new simulated economic rule.
-g.run("G.people[0].lv=3;G.people[0].sub=2;G.people[0].xp=limit(G.people[0]);G.cash=1000;syncStoneWallet14();G.people[0].line=null;G.people[0].mode='闲逛';delete G.people[0].deep19");
+g=make(42);g.run("G.people[0].lv=3;G.people[0].sub=2;G.people[0].xp=limit(G.people[0]);G.cash=1000;syncStoneWallet14();G.people[0].line=null;G.people[0].mode='闲逛';delete G.people[0].deep19");
 assert.match(g.run('attention()[0]'),/太初露/);
 hub(g,'dewGuide14(0)');g.click('buyAndGrantDew14(0)');
 assert(g.run('G.people[0].seed14&&trialReady(G.people[0])'));

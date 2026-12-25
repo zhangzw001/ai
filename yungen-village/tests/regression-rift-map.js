@@ -1,5 +1,5 @@
-const assert=require('assert'),{make}=require('./helpers/player-harness');
-function open(g){g.click('hub()');g.click('openRiftMap14()')}
+const assert=require('assert'),{make,prepareRiftParty}=require('./helpers/player-harness');
+function open(g){prepareRiftParty(g);g.click('hub()');g.click('node14()');g.click('openRiftMap14()')}
 function clickCanvas(g,x,y,scale){g.nodes.get('riftMapArt').getBoundingClientRect=()=>({left:14,top:90,width:900*scale,height:650*scale});g.run('riftCanvasTap14({clientX:'+ (14+x*scale)+',clientY:'+(90+y*scale)+'})')}
 for(let scale of [1,.5,.36]){
  let g=make(42);open(g);assert(g.run('riftActive14'));

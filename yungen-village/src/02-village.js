@@ -94,7 +94,7 @@ function tick(dt){
 let old=G.time;economy(dt);G.time+=dt;daily();worldTick(dt);roam(dt);walk16(dt)
 if(Math.floor(old/14)!=Math.floor(G.time/14))G.herb+=G.lv[5]+G.qi[1];if(Math.floor(old)!=Math.floor(G.time)){reconcileGuards14();autoMineTick14()}
 for(let h of G.people){
-if(h.fallen)continue;breathe15(h,dt);if(h.deep19||puppetBusy14(h))continue;if(h.rolling){h.anim=Math.max(0,h.rolling.end-G.time);if(G.time>=h.rolling.end)resolveStorm(h);continue}if(h.restUntil){if(!injured(h))healStorm(h);continue}if(veinGuardBusy14(h))continue;h.anim=Math.max(0,h.anim-dt)
+if(h.fallen)continue;breathe15(h,dt);if(h.deep19||puppetBusy14(h))continue;if(h.rolling){h.anim=Math.max(0,h.rolling.end-G.time);if(G.time>=h.rolling.end)resolveStorm(h);continue}if(h.restUntil){if(!injured(h))healStorm(h);else if(h.riftRecovery14)h.hp=1;continue}if(veinGuardBusy14(h))continue;h.anim=Math.max(0,h.anim-dt)
 if(h.delay>0){h.delay-=dt;continue}
 if(h.path.length){let [x,y]=h.path[0],dx=x-h.x,dy=y-h.y,l=Math.hypot(dx,dy),v=dt*(G.opts.wings&&wingsOf(h)>=0?1.12:1)*(h.feat==5?1.25:1)*(h.mount==-3?2.75:h.mount!=null?1.65:1)*(h.mode=="出村"&&h.y>=350||h.mode=="返村"&&h.y>350?59+15*(h.line??h.lastLine??0):82)
 if(blink(h,x,y)||l<=v){h.x=x;h.y=y;h.path.shift();if(!h.path.length)arrive(h)}
@@ -141,7 +141,7 @@ c.restore();if(m.rift)return;bar(m.x,m.y-(boss?69:31),m.hp/m.max,'#ff7350',boss?
 if(F.stun>0)label('定',m.x,m.y-17,10,gold)
 }
 function arenaBg(which,y,h=205){if(!fieldImage.naturalWidth){box(0,y,360,h,'#305249');return}let H=fieldImage.height/3;c.drawImage(fieldImage,0,which*H+6,fieldImage.width,H-12,0,y,360,h);let tg=c.createLinearGradient(0,y,0,y+26);tg.addColorStop(0,'#122e2b99');tg.addColorStop(1,'#122e2b00');c.fillStyle=tg;c.fillRect(0,y,360,26);let bg=c.createLinearGradient(0,y+h-28,0,y+h);bg.addColorStop(0,'#122e2b00');bg.addColorStop(1,'#122e2bcc');c.fillStyle=bg;c.fillRect(0,y+h-28,360,28)}
-function fighter(h){if(h.deep19)return draw19(h);follow17(h);if(h.rolling)heavens(h);if(injured(h)){c.save();c.translate(h.x,h.y);c.scale(1,.4);stroke(0,0,16,G.time,G.time+5,'#9ce8c8',2);c.restore();doll(h.i,h.x,h.y,0,0,G.time%1,1.1);label('养伤 '+leftYears(h)+'年',h.x,h.y-41,10,'#ffbaa2');return}
+function fighter(h){if(h.deep19)return draw19(h);follow17(h);if(h.rolling)heavens(h);if(injured(h)){c.save();c.translate(h.x,h.y);c.scale(1,.4);stroke(0,0,16,G.time,G.time+5,'#9ce8c8',2);c.restore();doll(h.i,h.x,h.y,0,0,G.time%1,1.1);label((h.riftRecovery14?'闭关疗伤 ':'养伤 ')+leftYears(h)+'年',h.x,h.y-41,10,'#ffbaa2');return}
 if(h.mode=="做工"){workSprite(h.i,h.task,h.x,h.y,1.15,G.time);if(zoom>.65)label(trades[h.task],h.x,h.y-41,9,gold);bar(h.x,h.y+4,1-h.timer/h.shift,"#7bfec2");return}
 if(h.mode=="交谈")label("♥",h.x+12,h.y-32,12,"#ff97bd",null)
 
@@ -471,14 +471,14 @@ if(F.type==2){G.ruins++;G.choice.push(G.zone);G.depth=0;G.insight+=12}
 log('秘境探明 '+(F.depth+1)+' 层，参悟 +'+(4+F.path*3))
 }else{G.alarm=null;G.alarmAt=G.time+85;G.defended++;G.gate=Math.min(100,G.gate+8);G.insight+=6;G.fame+=10;G.runes[F.kind-2]++;log('守卫成功 · 获得符箓与六点参悟')}}
 function fieldMenu(){
-let s=group(btn('妖兽数值','bestiary15()')+btn('切磋 · 六州','provinces14()',true)+btn('称号','hall14()'))+group(btn('双王引妖','lure()',true)+btn('三界','sky()'))+group(btn('秘境','ruinMenu()',true)+btn('大比','tourney()')+btn('守村','siegeMenu()')+btn('符箓','runeMenu()')+btn('编队','formationMenu()'))
+let s=group(btn('妖兽数值','bestiary15()')+btn('切磋 · 六州','provinces14()',true)+btn('称号','hall14()'))+group(btn('双王引妖','lure()',true)+btn('三界','sky()'))+group(btn('大比','tourney()')+btn('守村','siegeMenu()')+btn('符箓','runeMenu()')+btn('编队','formationMenu()'))
 s+=para('每三人自动组成一队，部队陆续归村补给。点队名定位，点妖兽可施符。双王相遇会互相护体并合击。')+group(btn(G.auto?'暂停新出征':'恢复出征','toggleAuto()')+btn('收徒','recruit()')+btn('功法传承','manual(0)'))
 for(let f of G.fronts.slice(0,capacity())){F=f;s+=card('<div class=row><b>'+squad()+' · '+(f.team.length?opponent():f.phase)+'</b>'+btn('观战','watch('+f.id+')',!!f.team.length)+'</div><div class=heroLine>'+f.team.map(i=>avatar(faces[i],'mini')+names(i)).join('')+'</div>'+para(f.phase+'　'+(f.team.length?'队伍气血 '+alive().reduce((s,h)=>s+h.hp,0):'修炼补给后自动出发'))+(f.phase=='交战'?group(btn('用符','runeMenu('+f.id+')')+btn('回春 3 草','restoreTeam('+f.id+')')):''))}
 F=G.fronts[0];s+=para('总胜场 '+G.wins+' · 守村 '+G.defended+' · 秘境通关 '+G.ruins);panel('出征 · '+G.fronts.filter(f=>f.team.length).length+' 队在外',s)}
 function restoreTeam(i){F=G.fronts[i];heal();F=G.fronts[0]}
 function toggleAuto(){G.auto=!G.auto;fieldMenu()}
 function formationMenu(){panel('编队与阵型',group(btn('返回出征','fieldMenu()'))+formation())}
-function ruinMenu(){openRiftMap14()}
+function ruinMenu(){node14()}
 function plan(i){if(i<0){G.orders=[];if(G.order16===0)G.order16=null;ruinMenu();return}if(G.orders.length>=3)return note('已预约三次');G.orders.push(i);G.auto=true;save();ruinMenu();note('已预约，返回地图后自动执行')}
 function siegeMenu(){let a=G.alarm
 panel('护山大阵',card('<b>山门耐久 '+G.gate+'/100 · 抵御 '+G.defended+' 次</b>'+track(G.gate,100)+para(a?types[a.kind]+(a.engaged?'正在交战':'将在 '+Math.ceil(a.left)+' 秒后破门'):'距下次来袭约 '+Math.ceil(G.alarmAt-G.time)+' 秒')+para('敌宗与兽潮交替出现，优先派下一队拦截。失守损失灵石和耐久，山门越坚固，守军减伤越高。'))+group(btn('修复 30 · 20灵石','fixGate()')+btn('查看战况','fieldMenu()'))+(!a?group(btn('挑战血煞宗','invite(2)')+btn('引来兽潮','invite(3)')):group(btn('恢复自动迎敌','G.auto=true;closePanel()'))))}
