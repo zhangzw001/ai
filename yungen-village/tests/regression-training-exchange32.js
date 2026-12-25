@@ -1,0 +1,13 @@
+const assert=require('assert'),{make}=require('./helpers/player-harness');
+const g=make(26),json=x=>JSON.parse(g.run('JSON.stringify('+x+')'));
+g.run('G.open=2;G.link14=true;G.auto=false;G.veinAuto14=false;G.veinGuardTarget14=0;G.veinGuards14=[];G.veinGuardManual14=[];clearFronts();G.stoneWallet14=[1000,100,100,60];G.cash=G.stoneWallet14.reduce((a,n,j)=>a+n*stoneValues14[j],0);land(2);G.batch=[birth()];recruit()');
+g.click('hire(0)');assert.equal(g.run('G.people.at(-1).world'),0);assert.equal(g.run('G.people.at(-1).lv'),0);
+g.run('var aa32=G.people[0],bb32=G.people[1],cc32=G.people[2],dd32=G.people[3];for(let h of [aa32,bb32,cc32,dd32]){h.world=2;h.fallen=false;h.line=null;h.path=[];h.rolling=null;h.deep19=null;h.restUntil=0;h.mode="闲逛";h.hp=hpmax(h)}aa32.lv=1;aa32.xp=10;bb32.lv=5;bb32.xp=20;cc32.lv=8;dd32.lv=1;dd32.mode="做工";dd32.task=0;var oldId=aa32.i;reconcileTraining32()');
+assert.equal(g.run('aa32.world'),0);assert.equal(g.run('aa32.xp'),10);assert.equal(g.run('bb32.world'),1);assert.equal(g.run('bb32.xp'),20);assert.equal(g.run('cc32.world'),2);assert.equal(g.run('dd32.world'),2,'already paid work completes before relocation');
+g.run('dd32.mode="闲逛";dd32.restUntil=G.time+100;reconcileTraining32()');assert.equal(g.run('dd32.world'),2);
+g.run('dd32.restUntil=0;reconcileTraining32()');assert.equal(g.run('dd32.world'),0);
+assert(g.run('patrolWorld23(G.people.at(-1))===0&&cap11(G.people.at(-1))>=0'));
+g.run('veinMenu14()');const bal=json('G.stoneWallet14'),cash=g.run('G.cash');g.click('marketChange22(1,50)');bal[1]-=50;bal[0]+=500;assert.deepEqual(json('G.stoneWallet14'),bal);assert.equal(g.run('G.cash'),cash);
+g.click('marketChange22(3,50)');bal[3]-=50;bal[2]+=500;assert.deepEqual(json('G.stoneWallet14'),bal);assert.equal(g.run('G.cash'),cash);
+g.click('marketChange22(3,10)');assert.deepEqual(json('G.stoneWallet14'),bal,'last top-grade stone retained, no partial hidden conversion');
+console.log('PASS high-realm intake starts human training, legacy illegal assignment moves only after busy/injury ends, real realm/stats preserved, manual 10/50 denomination changes exactly conserve value');

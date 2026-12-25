@@ -9,7 +9,7 @@ function marketNpcName22(id){let p=Math.floor(id/36),idx=id%36;return p?charts[p
 function marketNpcLv22(id){let p=Math.floor(id/36),idx=id%36;return p?[0,5+idx%3,9+idx%3][p]:Math.max(0,...(G.npcs15||[]).slice(idx*8,idx*8+8).map(h=>h.lv||0))}
 function marketCredit22(grade,qty){syncStoneWallet14();G.stoneWallet14[grade]+=qty;G.cash=G.stoneWallet14.reduce((n,q,i)=>n+q*stoneValues14[i],0)}
 function marketCost22(qty){return qty?takeSubStone14({grade:0,qty}):true}
-function marketChange22(grade){if(!Number.isInteger(grade)||grade<1||grade>3)return;syncStoneWallet14();if(grade===3&&G.stoneWallet14[3]<=1)return note('保留最后一枚极品灵石用于化神机缘');if(!takeSubStone14({grade,qty:1}))return note('该品阶不足');marketCredit22(grade-1,10);save(true);veinMenu14()}
+function marketChange22(grade,qty=1){if(!Number.isInteger(grade)||grade<1||grade>3||![1,10,50].includes(qty))return;syncStoneWallet14();if(grade===3&&G.stoneWallet14[3]-qty<1)return note('需保留最后一枚极品灵石用于化神机缘');if(!takeSubStone14({grade,qty}))return note('该品阶不足，未扣费');marketCredit22(grade-1,10*qty);save(true);veinMenu14();note('已拆分 '+qty+' 枚'+stoneNames14[grade]+' → '+10*qty+' 枚'+stoneNames14[grade-1])}
 function marketMine22(){
  let m=market22();if(G.year<m.lastMine+5)return;
  let periods=Math.min(20,Math.floor((G.year-m.lastMine)/5));m.lastMine=G.year;

@@ -100,3 +100,18 @@ function fundingTarget29(){fundingGoal29();return fundingCache29.target}
 function lifeReserve29(){let living=G.people.filter(h=>!h.fallen).length;return Math.max(20,Math.min(260,20+Math.max(0,living-6)*15))}
 function autoStoneAllowed29(qty,reserve=0){return G.stoneWallet14[0]>=qty+Math.max(reserve,fundingGoal29())}
 function fundingHint29(){let t=fundingTarget29();return t?'自动经营正优先留存 '+t.fee+' 枚初品灵石 · '+planes[t.p]+' '+(t.kind==='rank'?grades[t.n]+'晋升':'首次破界')+'。提交时才实际扣除，手动消费仍由掌门决定。':'宗门晋升达到其他条件后，自动经营会优先留足所需初品灵石。'}
+
+// Older saves could recruit a low-realm novice directly into the current immortal map,
+// where no same-level legal wild creature exists. Return ONLY illegally low-bound
+// disciples to the corresponding affiliated lower-world training grounds after paid
+// tasks and recovery finish; preserve real stage, life, possessions and spouse.
+function reconcileTraining32(){
+ for(let h of G.people){
+  let p=h.world||0,target=h.lv>=8?2:h.lv>=4?1:0;
+  if(p<=target||!canTakeTask14(h)||remotePatrolBusy23(h)||G.pendingRift17?.i===h.i||G.riftMap14?.battle?.ids?.includes(h.i))continue;
+  h.world=target;h.path=[];h.pending=null;h.delay=0;h.timer=.2;h.mode=target===plane()?'闲逛':'本界休整';
+  G.queue=G.queue.filter(i=>i!==h.i);G.focus=G.focus.filter(i=>i!==h.i);
+  h.hp=Math.min(h.hp,hpmax(h));h.mp=Math.min(h.mp??maxi15(h),maxi15(h));h.sp=Math.min(h.sp??mind15(h),mind15(h));
+  chapter(h,'境界未达上界历练门槛，调至'+planes[target]+'外峰修习，修为及血脉不变');log(names(h.i)+' · 归'+planes[target]+'合阶历练');save();
+ }
+}
