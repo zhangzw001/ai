@@ -1,5 +1,4 @@
-# 最新发布版：凡间有仙门 V49
+# 发布版本记录
 
-[打开独立发布源码目录](releases/v49-fanjian/README.md)
-
-与 2026-12-26 提交 TapTap 审核的 H5 版本 994846 对应。原模块化开发目录、测试及构建脚本保留，避免覆盖历史开发分支；运行最新版本请打开 `releases/v49-fanjian/index.html`。
+- [V50 修复候选版](releases/v50-fanjian/README.md)：两平台宗门待办固定入口、去重提醒；已完成浏览器回归，尚未替换审核包。
+- [V49 TapTap 审核版](releases/v49-fanjian/README.md)：对应 H5 包 994846，原发布文件保留。
