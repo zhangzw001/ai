@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#482116">
+  <meta name="description" content="一根可以无限拉长的面条猫，九十碗有点离谱的拉面。吃掉鱼干，绕开睡猫，钻进面碗！">
+  <title>猫猫拉面馆</title>
+  <link rel="icon" href="art/cat.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="paw" viewBox="0 0 40 40"><g fill="#f88972" stroke="#642819" stroke-width="2.4" stroke-linejoin="round">
+      <ellipse cx="7" cy="17" rx="4" ry="5.6" transform="rotate(-24 7 17)"/><ellipse cx="15" cy="10" rx="4.1" ry="5.8" transform="rotate(-9 15 10)"/>
+      <ellipse cx="25" cy="10" rx="4.1" ry="5.8" transform="rotate(9 25 10)"/><ellipse cx="33" cy="17" rx="4" ry="5.6" transform="rotate(24 33 17)"/>
+      <path d="M20 18C15 18 15 21 10 25C4 31 9 38 16 35Q20 33 24 35C31 38 36 31 30 25C25 21 25 18 20 18Z"/>
+    </g></symbol>
+    <symbol id="grid" viewBox="0 0 32 32"><g fill="currentColor">
+      <rect x="2" y="2" width="12" height="12" rx="3"/><rect x="18" y="2" width="12" height="12" rx="3"/>
+      <rect x="2" y="18" width="12" height="12" rx="3"/><rect x="18" y="18" width="12" height="12" rx="3"/>
+    </g></symbol>
+    <symbol id="sound" viewBox="0 0 40 40"><g stroke="#532718" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 15H11L21 6V34L11 25H4Z" fill="#ec8e39"/><path d="M27 13Q34 20 27 27M32 8Q43 20 32 32" fill="none"/>
+    </g></symbol>
+    <symbol id="mute" viewBox="0 0 40 40"><g stroke="#532718" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 15H11L21 6V34L11 25H4Z" fill="#d8a377"/><path d="M28 16L36 24M36 16L28 24"/>
+    </g></symbol>
+    <symbol id="again" viewBox="0 0 40 40"><g stroke="#642d1b" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M9 10Q18 1 29 8A15 15 0 1 1 5 24L11 23A9.5 9.5 0 1 0 14 14L19 18L4 19L4 4Z" fill="#ee8051"/>
+    </g></symbol>
+    <symbol id="back" viewBox="0 0 40 40"><path d="M3 18L18 5V13Q40 12 35 34Q32 22 18 23V30Z" stroke="#50261b" fill="#86c9be" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="bulb" viewBox="0 0 40 40"><g stroke="#5e2a13" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M15 29C15 24 8 23 8 15A12 12 0 0 1 32 15C32 23 25 24 25 29Z" fill="#fff293"/>
+      <path d="M12 15Q12 10 17 8" fill="none" stroke="white"/><path d="M20 29V20M17 17L20 20L23 17" fill="none"/>
+      <path d="M15 29H25V33Q20 41 15 33Z" fill="#92c0c6"/><path d="M3 10L1 8M4 20L1 21M36 10L38 8M36 20L39 21"/>
+    </g></symbol>
+    <symbol id="flip" viewBox="0 0 40 40"><g stroke="#55291a" stroke-width="2.1" stroke-linejoin="round" fill="#90d9c7">
+      <path d="M4 16V10H24V4L36 13L24 22V16Z"/><path d="M36 24V30H16V36L4 27L16 18V24Z"/>
+    </g></symbol>
+    <symbol id="closeGlyph" viewBox="0 0 32 32"><path d="M7 7L25 25M25 7L7 25" fill="none" stroke="currentColor" stroke-width="5.2" stroke-linecap="round"/></symbol>
+    <symbol id="check" viewBox="0 0 32 32"><path d="M4 16L12 24L28 7" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+  <main id="scene">
+    <div class="wall" aria-hidden="true"></div>
+    <div id="atmosphere" aria-hidden="true"></div>
+    <img class="logo" id="logo" draggable="false" src="art/sign.webp" alt="猫猫拉面馆">
+    <button class="key round" id="skins" aria-label="换猫咪" title="换猫咪"><svg><use href="#paw"/></svg></button>
+    <button class="key round" id="music" aria-label="关闭声音" title="关闭声音"><svg><use id="soundMark" href="#sound"/></svg></button>
+    <button id="rushEntry" class="key honey" title="60 秒抢单" aria-label="60 秒抢单"><i class="sprite treat watch"></i><span>抢单</span></button>
+    <section id="play" aria-label="游戏区">
+      <div id="tray">
+        <div id="bar">
+          <button id="levels" aria-label="选关" title="选关和每日加餐"><svg><use href="#grid"/></svg><span id="stage">第 1 关</span></button>
+          <div id="kitchenScore" hidden>
+            <b id="clock">60</b><span id="runningTotal">0 分</span>
+          </div>
+          <div id="score">
+            <div class="counter" id="fishMeter" aria-label="鱼干"><i class="sprite fish"></i><b id="fish">0</b><small id="needFish">/ 3</small></div>
+            <button class="counter" id="starMeter" title="铺满案板，收集金爪星" aria-label="金爪星玩法"><i class="sprite star"></i><b id="fill">1</b><small id="total">/ 15</small></button>
+          </div>
+        </div>
+        <div id="well">
+          <canvas id="board" tabindex="0" role="application" aria-label="拖动猫头，也可以点相邻格子或按方向键移动。"></canvas>
+        </div>
+      </div>
+      <button id="instruction" title="玩法说明"><span class="question">?</span><span id="tip" aria-live="polite">拖动猫头，吃光小鱼干再钻进碗里</span></button>
+      <div class="actions">
+        <button class="key" id="reset" title="重来 (R)"><svg><use href="#again"/></svg>重来</button>
+        <button class="key" id="undo" title="撤销 (Z)"><svg><use href="#back"/></svg>撤销</button>
+        <button class="key" id="swap" title="头尾互换 (X)" hidden><svg><use href="#flip"/></svg>换头</button>
+        <button class="key honey" id="hint" title="提示 (H)"><svg><use href="#bulb"/></svg>提示</button>
+      </div>
+    </section>
+  </main>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="paper">
+      <button class="key round close" id="close" aria-label="关闭"><svg><use href="#closeGlyph"/></svg></button>
+      <h2 id="modalTitle"></h2>
+      <div id="dialogBody"></div>
+    </div>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <script src="recipes.js"></script>
+  <script src="expansion.js"></script>
+  <script src="kitchen.js"></script>
+  <script src="paint.js"></script>
+  <script src="game.js"></script>
+  <script src="express.js"></script>
+  <script src="menus.js"></script>
+</body>
+</html>

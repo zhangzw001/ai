@@ -1,0 +1,153 @@
+{
+  "source_site_commit": "fb8d0572ff0b5affcab19a9e9d52696b1030e150",
+  "source_files": [
+    {
+      "file": "source/art/cat.webp",
+      "size": 6780,
+      "sha256": "684d21777f2878779d2e5134c3414950a5d18efd696d5048898d04061e0acbf2"
+    },
+    {
+      "file": "source/art/icons.webp",
+      "size": 399748,
+      "sha256": "4453ad295e78ead52ba64ccfe5ca22d8b7a04d885a715a924383af7ff829981b"
+    },
+    {
+      "file": "source/art/mew.mp3",
+      "size": 21644,
+      "sha256": "d03298ca095573505b9c5360ea8aa3273d3fa0b6c0cf546c2386752a9cdb7205"
+    },
+    {
+      "file": "source/art/noodle.mp3",
+      "size": 1005788,
+      "sha256": "9bc8a5e283ce7729ce3330940204b26bdbd1af10b4be9a935c9069b2261a1a69"
+    },
+    {
+      "file": "source/art/pop.mp3",
+      "size": 4268,
+      "sha256": "00a84c65d3c300172ae88a8f037c8cc418f8ee4ee309744f18c2c3c8e91980b0"
+    },
+    {
+      "file": "source/art/shop.webp",
+      "size": 405796,
+      "sha256": "d21fda30a43894bd4744131e297170e425aa9099057faa6acafd9123de7f85fd"
+    },
+    {
+      "file": "source/art/sign.webp",
+      "size": 474842,
+      "sha256": "fb9c685542da7bbf00d9b3a83d8823508392b6e3e6e1d1154a781db0f992dd96"
+    },
+    {
+      "file": "source/art/slurp.mp3",
+      "size": 15932,
+      "sha256": "20fe5fb0d7fbe4b23cb5b71c21f8c672b96858a3b4c6a6f233cf45a11ff33f2e"
+    },
+    {
+      "file": "source/art/tall.webp",
+      "size": 434724,
+      "sha256": "ce52c1930798873e568555d5cd513c042cc23019e7c38973a508fa264539e43c"
+    },
+    {
+      "file": "source/art/treats.webp",
+      "size": 363102,
+      "sha256": "a779dbd60e085013f2bec3ba34fba1158f0bdad9aa45d87746281608c1d120e6"
+    },
+    {
+      "file": "source/expansion.js",
+      "size": 17793,
+      "sha256": "bc236e0121f0d4a941334a64f6b5064771d08e046fb210a138bfa36b88c371dc"
+    },
+    {
+      "file": "source/express.js",
+      "size": 4926,
+      "sha256": "75c9525cd612257d8588c18b6fcfeefda384c5af60dcf1a7e8d3afee2cedabf5"
+    },
+    {
+      "file": "source/game.js",
+      "size": 18553,
+      "sha256": "804817247e1819324b0b849da6b9f61e8922ca8ca16f423499f428439b6bffb7"
+    },
+    {
+      "file": "source/index.html",
+      "size": 6348,
+      "sha256": "8259ddf9f58d284d53adb6c63d5cf6ed4163f381cafb1ffde1c79ec635d00f58"
+    },
+    {
+      "file": "source/kitchen.js",
+      "size": 8182,
+      "sha256": "8467e57ac37a7c76a28e37fdee01b88e8e76c9a9f899e85cb5092fca35792411"
+    },
+    {
+      "file": "source/menus.js",
+      "size": 11076,
+      "sha256": "b8fad4fbd72764ab53798576ae927131c342a43b760f91104948e2aa977f80a6"
+    },
+    {
+      "file": "source/paint.js",
+      "size": 15168,
+      "sha256": "62e4c1a874d66c78aea1e85856b8ee11097f71c5f9e7e99b2b9df109d1ac9aa5"
+    },
+    {
+      "file": "source/recipes.js",
+      "size": 15686,
+      "sha256": "3bdc34e59e5f57f528a2aa520d7a89989b55262de53d24ebac81e0412c4bc657"
+    },
+    {
+      "file": "source/style.css",
+      "size": 17106,
+      "sha256": "da3e28776c2e77c2f7e3419695a056858ffc58cf15edef6d5e68c2fe52965906"
+    }
+  ],
+  "originals": [
+    {
+      "original_filename": "猫猫拉面馆-离线版.html",
+      "restore_as": "offline.html",
+      "size": 5308858,
+      "sha256": "7b2957a676d868b4fdf6319a6f5a1a9648579955d145bae6d6a32df99abc274b",
+      "parts": [
+        {
+          "file": "originals/offline.html.gz.part00",
+          "size": 1100000,
+          "sha256": "0a3ad6d5606cf0950559f7f73290670200800cb306f2627402aacfb91a74718c"
+        },
+        {
+          "file": "originals/offline.html.gz.part01",
+          "size": 1100000,
+          "sha256": "3e803b547892ab2a2c1ffac288884a75253481a601ae36cf03ad05d8028dcd4c"
+        },
+        {
+          "file": "originals/offline.html.gz.part02",
+          "size": 1100000,
+          "sha256": "4e2037c319e5123d61016aca62e1434110a47ba129caddf9d806cde3645265f3"
+        },
+        {
+          "file": "originals/offline.html.gz.part03",
+          "size": 663265,
+          "sha256": "a5487f2ba1714e76b4fb31cb8063b16454a35ee815422179a25a066a6af61ff7"
+        }
+      ]
+    },
+    {
+      "original_filename": "猫猫拉面馆：长面猫追鱼饼.png",
+      "restore_as": "promo-original.png",
+      "size": 2740349,
+      "sha256": "3d11cc3f874789727f60ef90fdc11e18eea01bd4ed7a995fb2e4cf99b38b9461",
+      "parts": [
+        {
+          "file": "originals/promo-original.png.gz.part00",
+          "size": 1100000,
+          "sha256": "fa451c1b928a419fa670c990401061e4eb078164be6e2e87b8e424d9ef99c25a"
+        },
+        {
+          "file": "originals/promo-original.png.gz.part01",
+          "size": 1100000,
+          "sha256": "09048c29a1599bc402f7d187ccba259918a8c436cc8c053b62b6ec7dd488d20b"
+        },
+        {
+          "file": "originals/promo-original.png.gz.part02",
+          "size": 524136,
+          "sha256": "553c1806ca711f0dec0e6d9e8f1771fc98e05bfe780a023eaaaeccf56463ced9"
+        }
+      ]
+    }
+  ]
+}
