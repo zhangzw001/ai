@@ -1,0 +1,78 @@
+// Node-only game tests: no SDK, no user data, no external requests.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const prelude=fs.readFileSync('test.cjs','utf8').split('vm.runInThisContext(`')[0];
+const setup=prelude.slice(prelude.indexOf('const mem='),prelude.indexOf('for(let file of'));
+vm.runInThisContext('{'+setup.replace(',assert}', '}')+'}');
+const events=[];
+let disk='',writeEnabled=true;
+global.PaperDevice={rewardMode:()=>2,load:()=>disk,save:s=>{if(writeEnabled)disk=s;return writeEnabled},safeQuality:()=>false,reward:(id,spot,n)=>events.push({id,spot,n}),tapEnabled:()=>false};
+for(const file of ['core','paper','design','photo','fold','club','tour','progress','video','game'])vm.runInThisContext(fs.readFileSync('app/src/main/assets/'+file+'.js','utf8'),{filename:file+'.js'});
+function run(s){return vm.runInThisContext(s)}
+function answer(status,event=events.at(-1)){window.paperReward(event.id,status)}
+const saved=()=>JSON.parse(disk);
+run("save=blank();save.sound=false;home();act('pilots');act('bonusPilot:5');act('bonusPilot:5')");
+assert.equal(events.length,1);
+assert.equal(events[0].spot,'pilot');
+answer('cancel');
+assert.equal(run('videoRewards.ticket()'),-1);
+run("act('bonusPilot:5')");
+answer('ok',events[0]);
+assert.equal(run('videoRewards.ticket()'),-1);
+answer('ok');answer('ok');
+assert.equal(run('videoRewards.selected()'),5);
+assert(!saved().owned.includes(5));
+assert.equal(saved().videoPilot,5);
+run("save=JSON.parse(localBridge.load());home();act('pilots');act('useTrial:5')");
+assert.equal(run('videoRewards.selected()'),0);
+run("act('pilots');act('useTrial:5');save.mode=1;newSession()");
+assert.equal(run('videoRewards.selected()'),0);
+assert.equal(run('videoRewards.pilot(3)'),'');
+run("save.mode=0;home();paperShop(3);draft.folds=Origami.preset(3);$('airname').value='星光';tailor(false);act('paint:5')");
+assert.notEqual(run('draft.k'),5);
+run("act('bonusSkin')");answer('fail');
+assert(!saved().galaxy);
+run("act('bonusSkin')");answer('ok');
+assert(saved().galaxy);
+assert.equal(saved().hangar[0].k,5);
+assert(run("planeImage(draft).includes('linearGradient')"));
+assert.equal(run("videoRewards.skin().includes('bonusSkin')"),false);
+run("act('paint:1');act('paint:5');act('bonusSkin')");
+assert.equal(events.length,4);
+assert.equal(run('draft.k'),5);
+run("home();ready();prepare();ready();startHold('blow','test');holdAt-=1250;release('test');act('arm')");
+assert.equal(saved().videoPilot,5);
+assert.equal(run('state'),'aim');
+assert.equal(run('armedLevel'),1);
+writeEnabled=false;
+run("startHold('toss','t1');holdAt-=1150;release('t1')");
+assert.equal(run('state'),'aim');assert.equal(run('videoRewards.ticket()'),5);
+writeEnabled=true;
+run("startHold('toss','t2');holdAt-=1150;release('t2')");
+assert.equal(run('flight.a.i'),5);
+assert.equal(run('state'),'flight');
+assert.equal(saved().videoPilot,-1);
+assert.equal(run('videoRewards.selected()'),0);
+run("act('bonusCoins');act('bonusPilot:3');act('bonusSkin')");
+assert.equal(events.length,4);
+run("while(state==='flight'||state==='land')step(1/60,performance.now())");
+const base=saved().coins,bonus=run('recap.money');
+assert.equal(run('state'),'results');assert(bonus>0);
+for(const outcome of ['timeout','cancel','fail']){
+ run("act('bonusCoins');act('bonusCoins')");
+ answer(outcome);assert.equal(saved().coins,base)
+}
+run("act('bonusCoins');act('bonusCoins')");
+assert.deepEqual(events.map(e=>e.spot),['pilot','pilot','skin','skin','coins','coins','coins','coins']);
+assert.equal(events.at(-1).n,bonus);
+window.paperReward('stale','ok');assert.equal(saved().coins,base);
+answer('ok');answer('ok');
+assert.equal(saved().coins,base+bonus);
+run("replay();while(state==='replay')step(.1,performance.now());act('bonusCoins')");
+assert.equal(saved().coins,base+bonus);
+assert.equal(events.length,8);
+assert.equal(saved().doubleFlight,saved().flights);
+assert(run('ui.innerHTML.includes("本局已翻倍")'));
+run("home();act('pilots');act('bonusPilot:2')");answer('ok');
+assert.equal(saved().videoPilot,2);
+assert.equal(saved().pilot,0);
+console.log('PASS: no ad in flight, stored and consumed trial, unchanged ownership, cosmetics, cancellation, late events, retries, duplicate taps, replay, wallet, storage failure');

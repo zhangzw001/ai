@@ -1,0 +1,21 @@
+纸翼远航 1.0.0 ｜ 竖屏休闲飞行
+
+商店一句话
+把一张纸折成飞机，借着海风挑战最远航程。
+
+游戏介绍
+选一架轻快的海燕，或是擅长滑翔的信天翁。沿着折痕拖动纸角，四步折好机翼。看准指针进入橙色区的瞬间投出飞机！按住屏幕抬高机头，松手滑翔，穿过金环就能补充能量并加速。你能飞过多远的海面？
+本机保留最远的十次飞行，按整米降序，同分先到者在前。清除应用数据会清除记录。无广告、无内购。
+
+发布 H5
+1. 登录 https://developer.taptap.cn/ ，使用自己的开发者主体创建 H5 小游戏。确认名称、权属、资质和目标测试类型。art 内为游戏画面和 1024 方形图标。
+2. 仅本机榜可直接选 PaperFlight-H5.zip。跨玩家榜需在游戏服务 → 游戏排行创建数值榜，降序、永久、保留最高分，单位米。发布榜单，测试期可配置白名单。用浏览器打开 RankBuilder.html，填入该榜的 leaderboardOpenId，下载 PaperFlight-Ranked.zip 作为上传包。不要填管理 ID 或密钥。
+3. 上传所选 H5 压缩包，入口 index.html 在根目录，无需解压上传。按开发者中心当前指引获取自测入口，真机完成折纸、起飞、暂停、落地、重启。若启用总榜，用两个获准测试的账号核对提交和榜单排序。成绩由客户端上报，不建议直接用于有奖活动。提交失败不补传。
+4. 根据后台提示补齐资料、隐私说明与所需资质，核实后提交审核。没有代为创建项目或提交。平台规则和账号权限以后台为准。
+H5 文档 https://developer.taptap.cn/minigameapidoc/dev/engine/h5-adaptation/
+上传 https://developer.taptap.cn/minigameapidoc/dev/engine/cli-guide/package-upload/
+排行 https://developer.taptap.cn/minigameapidoc/dev/tutorial/open-capabilities/leaderboard-tutorial/
+
+安卓试玩
+PaperFlight.apk 是单独的离线本机榜版本。Android 8+，请使用更新的系统 WebView。测试签名，仅供试玩。发布安卓版本需自行长期保管正式密钥，确认包名和平台要求。工程不含私钥。
+构建脚本在 Linux 下使用 Java 21、sdk/ecj.jar (3.33.0)、sdk/android-35/android.jar 和 sdk/android-15/ 下的 Android Build Tools 35.0.0。设置 KEYSTORE 为自己的签名库路径，STOREPASS 为库密码，使用单一且与库密码相同密码的密钥，运行 bash build.sh。游戏源文件为 game/index.html，可直接在浏览器运行。

@@ -1,0 +1,147 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no"><title>纸翼远航</title>
+<style>*{margin:0;touch-action:none;user-select:none;-webkit-user-select:none}body{background:#12536d;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}canvas{display:block;cursor:pointer}</style>
+<canvas width="1170" height="2340" aria-label="纸翼远航"></canvas>
+<script>
+'use strict'
+const leaderboardId="";
+const el=document.querySelector('canvas'), c=el.getContext('2d'),navy='#104564',orange='#f66339',white='#fffefa',gold='#ffc343',teal='#007c87',sin=Math.sin,cos=Math.cos
+function resize(){let s=Math.min(innerWidth/390,innerHeight/780);el.style.width=390*s+'px';el.style.height=780*s+'px'}
+onresize=resize;resize();c.scale(3,3)
+let mode='home',t=0,btn=[],sound=true,ac,rows=[],stored=true,note='',until=0,step=0,quality=0,model=0,drag=null,travel=0,h=0,v=0,energy=0,speed=0,rings=[],count=0,held=false,rank=0,trail=[],last=0,age=0,launch=0,flash=0
+try{rows=JSON.parse(localStorage.getItem('wings1')||'[]');sound=localStorage.getItem('music')!='off'}catch(e){stored=false}
+function save(){try{localStorage.setItem('wings1',JSON.stringify(rows));localStorage.setItem('music',sound?'on':'off')}catch(e){stored=false}}
+function ping(f=550,d=.16){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();let a=ac.createOscillator(),g=ac.createGain();a.frequency.value=f;g.gain.setValueAtTime(.09,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);a.connect(g);g.connect(ac.destination);a.start();a.stop(ac.currentTime+d)}catch(e){}}
+function msg(s){note=s;until=t+1.7}
+function go(m){drag=null;held=false;mode=m;until=0;age=0}
+function box(x,y,w,l,r,b){c.fillStyle=b;c.beginPath();r=Math.min(w/2,l/2,r);c.moveTo(x+r,y);for(let [a,d,e,f] of [[x+w,y,x+w,y+l],[x+w,y+l,x,y+l],[x,y+l,x,y],[x,y,x+w,y]])c.arcTo(a,d,e,f,r);c.fill()}
+function dot(x,y,r,b,ry=r){c.fillStyle=b;c.beginPath();c.ellipse(x,y,r,ry,0,0,7);c.fill()}
+function path(p,b,w=0){c.beginPath();c.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1]);if(w){c.strokeStyle=b;c.lineWidth=w;c.stroke()}else{c.fillStyle=b;c.fill()}}
+function txt(s,x,y,z,b=navy,a='center',weight=700){c.fillStyle=b;c.font=weight+' '+z+'px "Noto Sans CJK SC", sans-serif';c.textAlign=a;c.textBaseline='middle';c.fillText(s,x,y)}
+function grad(y,Y,...p){let g=c.createLinearGradient(0,y,0,Y);p.forEach((a,i)=>g.addColorStop(i/(p.length-1),a));return g}
+function at(x,y,s,a,f){c.save();c.translate(x,y);c.rotate(a);c.scale(s,s);f();c.restore()}
+function button(s,x,y,w,l,f,b=white,z=17){box(x,y+5,w,l,l/2,b==orange?'#bf4728':'#12607b55');box(x,y,w,l,l/2,b);txt(s,x+w/2,y+l/2-1,z,b==white?navy:white);btn.push({x,y,w,l,f})}
+function plane(x,y,s,a){at(x,y,s,a,()=>{
+path([-112,-61,121,0,-49,2],white);path([-49,2,121,0,-57,48],'#80b3ce');path([-57,48,-28,14,121,0],'#386988');path([-28,14,121,0,-88,69],grad(0,67,'#ffffff','#d4eff9'))
+path([-112,-61,-78,-52,-26,-5,-49,2],orange);path([-88,69,-59,58,-9,12,-28,14],orange)
+path([-44,1,121,0,-29,14],'#a5d3e7');path([68,-14,121,0,66,18,79,4],orange)
+dot(2,21,9,orange,5);path([-4,22,7,18,0,24],white)
+})}
+function sky(d){
+box(0,0,390,780,0,grad(0,625,'#43b9ed','#9ee6fa','#fff1c7'))
+dot(303,257,76,'#fffade33');dot(303,257,60,'#fffade55');dot(303,257,46,'#fff7d4')
+for(let i=0;i<9;i++){let x=((i*233+150-t*(3+i%3)-d*.25)%710+710)%710-155,y=80+i*59;at(x,y,.46+i%4*.24,0,()=>{for(let [u,v,r] of [[-52,0,26],[-15,-14,40],[24,-8,30],[58,2,18]])dot(u,v,r,'#ffffffbc');box(-98,0,195,18,9,'#fff');box(-60,25,135,6,3,'#ffffffaa')})}
+for(let i=0;i<5;i++){let x=410-(i*87+t*9+d*.6)%450,y=289+sin(i*7)*88;at(x,y,.72+i%3*.25,-.2,()=>path([-10,-4,0,sin(t*3+i)*2,9,-5],navy,1.7))}
+for(let j=0;j<2;j++){let p=[0,620];for(let x=0;x<=400;x+=4){let u=x+d*(.8+j*.6);p.push(x,550+j*29+sin(u*.032)*18+sin(u*.069)*6+sin(u*.1)*2)}path(p.concat(400,620),j?'#62b7bd':'#90c9d0')}
+box(0,602,390,180,0,grad(602,780,'#59dedc','#129bc1','#13749e'))
+for(let i=0;i<95;i++){let x=450-(i*189.9+d*3+t*7)%510;box(x,604+i*1.9,8+17*(1+sin(i*66+t)),1+i%3,1,'#e1fffda0')}
+at(339-(d*2)%690,609,1,0,()=>{
+path([-87,2,-52,-19,-10,-28,22,-24,69,4],'#205571');path([-68,-10,-34,-29,14,-33,57,-9,5,-18],'#429c83')
+path([-16,-27,-9,-104,9,-104,16,-27],white);for(let y of [-88,-55])path([-11,y,11,y,13,y+15,-13,y+15],orange)
+box(-14,-108,28,6,1,navy);box(-9,-123,18,15,1,navy);box(-5,-120,10,11,1,gold);path([-15,-123,0,-136,15,-123],orange);box(-3,-39,6,12,2,navy)
+})
+at(67-(d*3)%520+sin(t)*5,642+sin(t*2)*2,1,0,()=>{path([-24,0,25,0,16,8,-16,8],navy);path([-18,-4,1,-48,1,-4],white);path([5,-35,22,-4,5,-4],orange)})
+}
+function home(){
+button(sound?'音效 开':'音效 关',278,27,90,36,()=>{sound=!sound;save()},white,14)
+txt('P A P E R    ·    F L I G H T',195,123,14,navy)
+at(195,186,1,-.065,()=>{txt('纸翼远航',0,5,60,navy);txt('纸翼远航',0,-1,60,white)})
+txt('折一架飞机，飞过整片海',195,251,16)
+c.setLineDash([6,7]);c.beginPath();c.moveTo(-10,453);c.bezierCurveTo(190,485,72,343,42,404);c.bezierCurveTo(20,460,126,436,176,395);c.strokeStyle=white;c.lineWidth=3;c.stroke();c.setLineDash([])
+plane(205,367+sin(t*2)*7,1.07,-.33+sin(t)*.035)
+box(111,500,168,35,18,'#ffffffdf');txt('最远  '+((rows[0]&&rows[0].m)||0)+' 米',195,517,16)
+button('开始折纸   ›',85,563,220,61,reset,orange,23)
+button('飞行排行榜',112,650,166,47,()=>go('board'))
+txt('海风航线    /    01',195,743,13,white)
+}
+function reset(){step=0;quality=0;travel=0;go('fold')}
+const names=['海燕','信天翁'],tips=['左上角向内折','右上角向内折','沿中线对折','向下翻出机翼']
+function points(){return [[88,236,195,343],[302,236,195,343],[91,443,299,443],[296,391,218,475]][step]}
+function fold(){
+button('‹ 首页',19,26,82,38,()=>go('home'),white,15)
+txt('折纸工坊',195,104,30)
+for(let i=0;i<2;i++)button(i?'信天翁 · 滑翔':'海燕 · 速度',45+i*154,151,146,41,()=>model=i,i==model?teal:white,15)
+let A=[88,236],B=[302,236],C=[302,521],D=[88,521],M=[195,236],L=[88,343],R=[302,343],O=[195,343],P=[195,521]
+c.shadowColor='#10456440';c.shadowBlur=24;c.shadowOffsetY=14
+path([...(step>=3?P:D),...(step>=3?M:step?L:A),...M,...(step>=2?R:B),...C],white);c.shadowBlur=0;c.shadowOffsetY=0
+if(step&&step<3)path([...L,...M,...O],'#c5e3ee')
+if(step>=2)path([...M,...R,...O],'#a5d5e9')
+if(step==3){path([...M,...P,...C],'#d9eff6');path([...M,...R,...C,219,521],white);path([219,521,302,521,302,500,217,500],orange)}
+let [x,y,X,Y]=points()
+c.setLineDash([6,6]);path([[...L,...M],[...M,...R],[...M,...P],[...M,242,521]][step],teal,2);c.setLineDash([])
+dot(X,Y,21,'#ff784044');dot(X,Y,9,orange);path([x,y,X,Y],orange,3)
+at(X,Y,1,Math.atan2(Y-y,X-x),()=>path([-22,-9,-6,0,-22,9],orange,4))
+let u=drag?drag.x:x,vv=drag?drag.y:y
+if(drag){let k=Math.min(1,Math.hypot(u-x,vv-y)/Math.hypot(X-x,Y-y));path([...[L,M,M,M][step],x+(X-x)*k,y+(Y-y)*k,...[M,R,P,[242,521]][step]],'#9ad1e8df')}
+dot(u,vv,25+sin(t*5)*4,'#ff72444d');dot(u,vv,17,orange);dot(u,vv,8,white)
+for(let i=0;i<4;i++)box(122+38*i,559,32,7,4,i<=step?orange:white)
+box(28,594,334,134,24,'#fffffff2');txt((step+1)+' / 4   '+tips[step],195,629,21);txt('按住白心圆点，拖到箭头终点松手',195,670,15);txt('越接近圆心，起飞速度越快',195,699,13,teal)
+}
+function power(){return .5-.5*cos(age*3.65)}
+function ready(){
+txt(names[model]+'  ·  折纸完成',195,115,28);txt('折叠精准度  '+Math.round(quality*25)+'%',195,165,18)
+plane(198,323+sin(t*2)*6,1,-.24)
+box(25,438,340,137,22,'#fffffff2');txt('指针进入橙色区时，点投掷',195,465,17)
+box(55,501,280,14,7,'#b7e6e5');box(279,501,56,14,7,orange);dot(55+280*power(),508,12,navy);txt('飞行时按住抬头，松手滑翔，穿环补能',195,546,14)
+button('投 掷',85,603,220,63,start,orange,23);button('重新折纸',130,692,130,40,reset,white,15)
+}
+function start(){launch=power();speed=13+launch*7+quality*1.5-model*3;energy=80+launch*20;h=19;v=4+launch*6;rings=[];trail=[];count=travel=0;flash=0;go('fly');ping(850)}
+function update(dt){
+let lift=held&&energy>0
+energy=Math.max(0,energy-(lift?26:1.6)*dt)
+v+=((lift?22:-10+model*2)-v*1.38)*dt;h+=v*dt
+if(h>47){h=47;v=Math.min(0,v)}
+speed=Math.max(8,speed-(.61+Number(lift)*.65)*dt);travel+=speed*dt
+if(!rings.length||rings[rings.length-1].x<travel+65){let i=rings.length;rings.push({x:36+i*41,y:24+11*sin(i*2.36)-i%2*3})}
+for(let r of rings)if(!r.done&&r.x<=travel){r.done=true;if(Math.abs(r.y-h)<5.3){r.hit=true;count++;energy=Math.min(100,energy+Math.max(12,31-count));speed=Math.min(32,speed+2);flash=t+.6;ping(780+count%6*90)}}
+trail.unshift([travel,h]);if(trail.length>65)trail.pop()
+if(h<=0)finish()
+}
+function fly(){
+for(let r of rings){let x=93+(r.x-travel)*5.4,y=602-r.y*10;if(x< -30||x>430||r.hit)continue
+for(let [w,b] of [[12,'#ffad28'],[5,'#fff6a4']]){c.lineWidth=w;c.strokeStyle=b;c.beginPath();c.ellipse(x,y,17,52,0,0,7);c.stroke()}
+}
+for(let [x,y] of trail)dot(93+(x-travel)*5.4,602-y*10,held?3:2,held?'#ffce66':white)
+plane(93,602-h*10,.31,-Math.atan2(v,speed)*.8)
+box(16,22,292,74,19,'#fffffff0');txt(Math.floor(travel)+' 米',32,47,22,navy,'left');txt('穿环 × '+count,282,47,16,teal,'right')
+box(33,70,254,10,5,'#cde3ed');box(33,70,energy*2.54,10,5,energy<22?orange:teal)
+button('Ⅱ',321,28,51,50,()=>go('pause'))
+if(t<flash)txt('穿环加速！',195,117,20,navy)
+box(53,668,284,65,32,held?orange:navy);txt(energy<=0?'能量耗尽 · 滑翔中':held?'抬头中 · 松手滑翔':'按住抬头 · 穿环补能',195,699,18,white)
+}
+function online(){return leaderboardId&&window.tap&&typeof tap.getLeaderboardManager=='function'}
+function cloud(show,m){if(!online())return;try{let manager=tap.getLeaderboardManager(),callback={onSuccess:()=>{},onFailure:()=>msg('联网失败，本机榜仍可用')};if(show)manager.openLeaderboard({leaderboardId,callback});else manager.submitScores({scores:[{leaderboardId,score:m}],callback})}catch(e){msg('排行榜暂不可用')}}
+function finish(){let m=Math.floor(travel);rank=rows.filter(r=>r.m>=m).length+1;rows.push({m,model,count});rows.sort((a,b)=>b.m-a.m);rows=rows.slice(0,10);save();go('end');cloud(false,m);ping(392,.5)}
+function end(){
+box(28,108,334,438,29,'#fffffff2');txt(rank==1?'刷新最远纪录！':'本次飞行',195,162,24)
+txt(Math.floor(travel)+' 米',195,236,46,orange);plane(195,330,.63,-.24)
+txt(names[model]+'    /    穿环 '+count+' 次',195,420,17)
+txt(rank>10?'未进入本机前十':'本机第 '+rank+' 名',195,472,24,teal);txt('最远纪录  '+rows[0].m+' 米',195,512,15)
+button('再飞一次',82,580,226,57,()=>go('ready'),orange,21)
+button('重新折纸',39,665,145,48,reset);button('排行榜',206,665,145,48,()=>go('board'))
+}
+function board(){
+box(19,72,352,540,24,'#fffffff5');txt(stored?'本机飞行榜':'本次会话排名',195,114,26)
+txt('名次       机型          穿环          距离',195,164,15,teal)
+if(!rows.length)txt('还没有成绩，去飞第一趟吧！',195,329,17)
+rows.forEach((r,i)=>{let y=205+i*39;if(i%2==0)box(32,y-17,326,35,9,'#e7f6fa');txt(i+1,60,y,16,i<3?orange:navy);txt(names[r.model],135,y,15);txt(r.count,219,y,16);txt(r.m+' 米',340,y,16,navy,'right')})
+if(online())button('TapTap 总榜',90,630,210,45,()=>cloud(true),teal)
+button('回到首页',90,693,210,50,()=>{travel=0;go('home')},orange)
+}
+function draw(now){let dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;age+=dt;btn=[]
+if(mode=='fly')update(dt)
+sky(travel)
+if(mode=='pause'){fly();btn=[];box(0,0,390,780,0,'#10364faa');button('继续飞行',95,314,200,58,()=>go('fly'),orange);button('返回首页',95,406,200,50,()=>{travel=0;go('home')})}
+else ({home,fold,ready,fly,end,board})[mode]()
+if(t<until){box(35,743,320,32,16,navy);txt(note,195,759,14,white)}
+requestAnimationFrame(draw)}
+function pos(e){let b=el.getBoundingClientRect();return {x:(e.clientX-b.left)*390/b.width,y:(e.clientY-b.top)*780/b.height}}
+el.onpointerdown=e=>{if(!e.isPrimary)return;el.setPointerCapture(e.pointerId);let {x,y}=pos(e)
+for(let b of btn)if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.l){btn=[];b.f();ping();return}
+if(mode=='fold'){let [a,b]=points();if(Math.hypot(x-a,y-b)<48)drag={x,y};else msg('从白心圆点开始拖动')}
+if(mode=='fly')held=true}
+el.onpointermove=e=>{if(e.isPrimary&&drag)drag=pos(e)}
+el.onpointerup=e=>{if(!e.isPrimary)return;held=false;if(drag){let {x,y}=pos(e),[a,b,X,Y]=points(),d=Math.hypot(x-X,y-Y);drag=null;if(d>59)return msg('再靠近箭头终点一点');quality+=1-d/85;step++;ping(440+step*110);if(step==4)go('ready')}}
+el.onpointercancel=()=>{held=false;drag=null}
+document.onvisibilitychange=()=>{if(document.hidden&&mode=='fly')go('pause')}
+requestAnimationFrame(draw)
+</script></html>

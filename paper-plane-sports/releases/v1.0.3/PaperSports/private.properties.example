@@ -1,0 +1,21 @@
+# 复制为 private.properties 并填写。仅本地保管。Windows 路径使用正斜杠。
+TAP_ID=
+TAP_CLIENT_TOKEN=
+DEVELOPER=
+CONTACT=
+# 下列三项可留空，政策以本机构建的网页为准。PRIVACY_URL 仅填写与内置正文一致的公开地址。
+PRIVACY_URL=
+POLICY_VERSION=
+POLICY_DATE=
+# 以下两项仅填写签名库和口令文件的本地路径。
+PAPER_KEY_FILE=
+PAPER_PASS_FILE=
+
+# Only use Dirichlet test placements in development. Keep credentials out of version control.
+ADN_ENABLED=false
+ADN_MEDIA_ID=
+ADN_MEDIA_NAME=
+ADN_MEDIA_KEY=
+ADN_COINS=
+ADN_PILOT=
+ADN_SKIN=

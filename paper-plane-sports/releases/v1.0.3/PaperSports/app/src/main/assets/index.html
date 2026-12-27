@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#116bad">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; media-src blob: data:; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<title>纸飞机运动会</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='12' fill='%231b82b8'/%3E%3Cpath fill='white' d='M4 22L46 5 32 45 22 31 37 13 17 28Z'/%3E%3C/svg%3E">
+</head>
+<body>
+<div id="game">
+<div id="cover"></div><div id="desktop"></div>
+<canvas id="world"></canvas><canvas id="fx"></canvas>
+<main id="ui"></main>
+<div id="overlay" hidden></div>
+<div id="toast" role="status"></div>
+</div>
+<script src="core.js"></script>
+<script src="paper.js"></script>
+<script src="design.js"></script>
+<script src="photo.js"></script>
+<script src="three.js"></script>
+<script src="scenery.js"></script>
+<script src="world.js"></script>
+<script src="fold.js"></script>
+<script src="club.js"></script>
+<script src="tour.js"></script>
+<script src="progress.js"></script>
+<script src="video.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

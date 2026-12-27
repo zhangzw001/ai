@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Rewarded video does not need package enumeration, installation or hardware IDs. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:node="remove"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove"/>
+    <uses-permission android:name="com.asus.msa.SupplementaryDID.ACCESS" tools:node="remove"/>
+    <uses-permission android:name="freemme.permission.msa" tools:node="remove"/>
+    <uses-permission android:name="com.soter.permission.ACCESS_SOTER_KEYSTORE" tools:node="remove"/>
+    <queries tools:node="replace">
+        <package android:name="com.taptap"/>
+        <package android:name="com.taptap.global"/>
+        <package android:name="com.taptap.global.lite"/>
+        <intent><action android:name="com.taptap.sdk.action"/><category android:name="android.intent.category.DEFAULT"/></intent>
+        <intent><action android:name="com.taptap.global.sdk.action"/><category android:name="android.intent.category.DEFAULT"/></intent>
+    </queries>
+</manifest>

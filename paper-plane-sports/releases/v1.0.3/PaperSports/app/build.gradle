@@ -1,0 +1,140 @@
+plugins { id 'com.android.application' }
+
+Properties secret=new Properties()
+File secretFile=rootProject.file('private.properties')
+if(secretFile.isFile())secretFile.withReader('UTF-8'){secret.load(it)}
+def param={ k ->
+    def value=(System.getenv(k) ?: secret.getProperty(k,'')).trim()
+    return (k=='POLICY_VERSION' && !value) ? '2026-12-20.1-adtest' : value
+}
+def storeParams=['TAP_ID','TAP_CLIENT_TOKEN','DEVELOPER','CONTACT','PRIVACY_URL','POLICY_VERSION']
+def adFields=['ADN_MEDIA_ID','ADN_MEDIA_NAME','ADN_MEDIA_KEY','ADN_COINS','ADN_PILOT','ADN_SKIN']
+def adNumber={ key -> param(key).isLong() && param(key).toLong()>0 && param(key).matches('[1-9][0-9]*') }
+def validAdFields=adFields.every { k -> (k=='ADN_MEDIA_NAME'||k=='ADN_MEDIA_KEY') ? !param(k).empty : adNumber(k) }
+def adsRequested=param('ADN_ENABLED')=='true'
+def keyPath=param('PAPER_KEY_FILE')
+def passPath=param('PAPER_PASS_FILE')
+def passFile=passPath?rootProject.file(passPath):null
+def keyFile=keyPath?rootProject.file(keyPath):null
+def keyOK=keyFile?.isFile() && passFile?.isFile()
+def quoted={v -> groovy.json.JsonOutput.toJson(v)}
+
+def escape = { text -> text.replace('&','&amp;').replace('<','&lt;').replace('>','&gt;').replace('"','&quot;').replace("'",'&#39;') }
+def policyDoc = rootProject.file('隐私政策模板.html').getText('UTF-8').replaceFirst('(?s)<!-- DRAFT-START -->.*?<!-- DRAFT-END -->','')
+    .replace('【开发者全称】',escape(param('DEVELOPER')))
+    .replace('【联系邮箱】',escape(param('CONTACT')))
+    .replace('【生效日期】',escape(param('POLICY_DATE') ?: '2026年12月20日'))
+def policyBody = policyDoc.substring(policyDoc.indexOf('<body>')+6,policyDoc.indexOf('</body>')).trim()
+def policyDigest = java.security.MessageDigest.getInstance('SHA-256').digest(policyBody.getBytes('UTF-8')).encodeHex().toString()
+
+android {
+    namespace 'games.paperwind.airsports'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+    defaultConfig {
+        applicationId 'games.paperwind.airsports'
+        minSdk 26
+        targetSdk 35
+        versionCode 5
+        versionName '1.0.3'
+    }
+    buildFeatures { buildConfig true }
+    flavorDimensions 'releaseType'
+    productFlavors {
+        local {
+            dimension 'releaseType'
+            applicationIdSuffix '.rewarddemo'
+            versionNameSuffix '-demo'
+            manifestPlaceholders=[appTitle:'纸飞机·奖励测试']
+        }
+        store {
+            dimension 'releaseType'
+            manifestPlaceholders=[appTitle:'纸飞机运动会']
+            buildConfigField 'boolean','ADN_READY',(adsRequested && validAdFields).toString()
+            adFields.each { k -> buildConfigField 'String',k,quoted(adsRequested && validAdFields ? param(k) : '') }
+            versionCode 5
+            versionName '1.0.3'
+            buildConfigField 'String','POLICY_BODY',quoted(policyBody)
+            buildConfigField 'String','POLICY_DIGEST',quoted(policyDigest)
+            storeParams.each { k -> buildConfigField 'String',k,quoted(param(k)) }
+        }
+    }
+    signingConfigs {
+        paper {
+            if(keyOK){
+                storeFile keyFile
+                storeType 'PKCS12'
+                storePassword passFile.getText('UTF-8').trim()
+                keyAlias 'paperwind'
+                keyPassword passFile.getText('UTF-8').trim()
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+    buildTypes {
+        release {
+            debuggable false
+            minifyEnabled false
+            signingConfig signingConfigs.paper
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+dependencies {
+    storeImplementation files('libs/dirichlet_ad_5.3.5.13.aar')
+    storeImplementation 'com.taptap.sdk:tap-core:4.11.3'
+    storeImplementation 'com.taptap.sdk:tap-login:4.11.3'
+    storeImplementation 'com.taptap.sdk:tap-compliance:4.11.3'
+}
+
+def writePrivacy = tasks.register('writePrivacyPolicy') {
+    doLast {
+        if(!param('DEVELOPER')||!param('CONTACT').matches('[^ @]+@[^ @]+[.][^ @]+'))
+            throw new GradleException('Missing or invalid DEVELOPER and CONTACT')
+        File page = layout.buildDirectory.file("public-policy/index.html").get().asFile
+        page.parentFile.mkdirs()
+        page.setText(policyDoc,'UTF-8')
+        new File(page.parentFile,'wing.png').bytes = project.file('src/main/res/drawable-nodpi/wing.png').bytes
+    }
+}
+
+def guard=tasks.register('checkTapConfiguration') {
+    doLast {
+        if (adsRequested && !validAdFields) throw new GradleException('Fill the private TapADN media fields and all three positive placement IDs.')
+        // The complete policy is bundled. Store listing still needs a separate public URL.
+        def missing=storeParams.findAll{it!='PRIVACY_URL' && !param(it)}
+        if(!missing.empty)throw new GradleException("Missing configuration: "+missing.join(', '))
+        if (!param('CONTACT').matches('[^ @]+@[^ @]+[.][^ @]+'))
+            throw new GradleException('Use a valid public contact.')
+        if(param('PRIVACY_URL')){
+            def policy = new URI(param('PRIVACY_URL'))
+            if(policy.scheme!='https'||!policy.host||policy.userInfo||policy.host=='localhost'||
+               policy.host.endsWith('.invalid')||policy.host=='example.com')
+                throw new GradleException('Use a public HTTPS privacy policy.')
+        }
+    }
+}
+
+def originalKey = tasks.register('checkPaperSigning') {
+    doLast {
+        if (!keyOK) throw new GradleException('Missing PAPER_KEY_FILE or PAPER_PASS_FILE')
+        def keys = java.security.KeyStore.getInstance("PKCS12")
+        keyFile.withInputStream { keys.load(it, passFile.getText('UTF-8').trim().toCharArray()) }
+        def cert = keys.getCertificate('paperwind')
+        def digest = cert ? java.security.MessageDigest.getInstance('SHA-256').digest(cert.encoded).encodeHex().toString() : ''
+        if (!keys.isKeyEntry('paperwind') || digest!='e6f00073252248ea8e7a537c8d62653b332729c02024049b47994363e5596e62')
+            throw new GradleException('Expected the original PaperSports signing identity.')
+    }
+}
+tasks.configureEach{ task ->
+    // Compile and lint without credentials. Validate inputs before producing a deliverable.
+    if (task.name ==~ /(package|assemble|bundle|sign|install|publish|validateSigning)Store(Release|Debug)(Bundle|Apk|UniversalApk|Apks|BundleBaseModule|BundlePackage|BundleForLocalTesting)?/){
+        task.dependsOn(guard,writePrivacy)
+        if(task.name.contains('StoreRelease'))task.dependsOn(originalKey)
+    }
+    if(task.name=='packageLocalRelease'||task.name=='validateSigningLocalRelease') task.dependsOn(originalKey)
+}
