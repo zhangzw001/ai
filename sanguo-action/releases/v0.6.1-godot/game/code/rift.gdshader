@@ -1,0 +1,31 @@
+shader_type canvas_item;
+render_mode unshaded;
+uniform sampler2D field : hint_screen_texture, repeat_disable, filter_linear;
+uniform vec2 focus;
+uniform vec2 resolution;
+uniform vec2 cut;
+uniform float phase;
+uniform vec3 shine;
+uniform float void_strength;
+void fragment(){
+	vec2 delta=SCREEN_UV*resolution-focus;
+	float radius=length(delta*vec2(1.,1.27));
+	float progress=1.-pow(max(0.,1.-phase),2.);
+	float ring=1.-smoothstep(1.,45.,abs(radius-(progress*630.+9.)));
+	float fade=1.-smoothstep(.12,1.,phase);
+	float along=dot(delta,cut);
+	float side=dot(delta,vec2(-cut.y,cut.x));
+	float fractal=side+sin(along*.067)*4.+sin(along*.24)*1.6+cos(along*.106)*2.;
+	float split=void_strength*(1.-smoothstep(24.,130.+abs(along)*.5,abs(side)));
+	vec2 wave=(delta/max(1.,radius))*ring*16.;
+	vec2 tear=sign(fractal)*vec2(13.,-9.)*split;
+	vec2 uv=clamp(SCREEN_UV+(wave+tear)*fade/resolution,vec2(0.),vec2(1.));
+	vec3 ink=texture(field,uv).rgb;
+	ink=mix(ink,vec3(.77,.82,.96)*dot(ink,vec3(.3,.55,.15)),split*fade);
+	float line=abs(fractal)*.5;
+	float core=smoothstep(1.,5.,line);
+	ink=mix(ink,vec3(.016,.012,.042),fade*(1.-core)*void_strength);
+	float glint=1.-smoothstep(0.,1.45,abs(line-3.));
+	ink+=fade*(glint*shine*1.5*void_strength+.31*ring*shine);
+	COLOR=vec4(ink,1.);
+}

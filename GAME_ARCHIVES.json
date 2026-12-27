@@ -1,0 +1,52 @@
+[
+  {
+    "target": "sanguo-action/releases/v0.6.1-godot",
+    "original_filename": "三国传-四道斗法-v0.6.1-Godot4源码与测试.zip",
+    "bytes": 15467626,
+    "sha256": "9ce98832aaee42061c7232f20c4561a263a2fda7b55d4679d8bdecac676a77b1",
+    "parts": [
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0000.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0001.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0002.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0003.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0004.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0005.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0006.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0007.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0008.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0009.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0010.part",
+      "sanguo-action/releases/v0.6.1-godot/original-archive.parts/0011.part"
+    ]
+  },
+  {
+    "target": "sanguo-action/releases/yunwen-godot-demo",
+    "original_filename": "三国传-云纹斗法-Godot4演示工程.zip",
+    "bytes": 28903635,
+    "sha256": "5641cc0c7d9e2d0b05f81e9fa2069a35e31589b58eddebc4b15522cb79790821",
+    "parts": [
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0000.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0001.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0002.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0003.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0004.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0005.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0006.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0007.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0008.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0009.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0010.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0011.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0012.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0013.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0014.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0015.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0016.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0017.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0018.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0019.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0020.part",
+      "sanguo-action/releases/yunwen-godot-demo/original-archive.parts/0021.part"
+    ]
+  }
+]

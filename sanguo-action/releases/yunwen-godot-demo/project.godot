@@ -1,0 +1,33 @@
+config_version=5
+
+[application]
+config/name="三国传 · 云纹斗法"
+run/main_scene="res://Duet.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.015,0.03,0.045,1)
+run/max_fps=60
+
+[display]
+window/size/viewport_width=1600
+window/size/viewport_height=900
+window/size/window_width_override=1920
+window/size/window_height_override=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+window/handheld/orientation=0
+
+[editor]
+movie_writer/mjpeg_quality=0.96
+movie_writer/fps=48
+movie_writer/disable_vsync=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.01,0.02,0.05,1)
+textures/vram_compression/import_etc2_astc=true
+[physics]
+common/physics_ticks_per_second=48
+[input_devices]
+pointing/emulate_mouse_from_touch=true
