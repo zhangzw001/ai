@@ -1,0 +1,3 @@
+releases/*/build/
+__pycache__/
+*.pyc
