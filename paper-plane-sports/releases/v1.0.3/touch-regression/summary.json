@@ -1,0 +1,343 @@
+{
+  "note": "Latest result per viewport and scenario across incremental runs. See raw logs for earlier attempts.",
+  "artifacts": {
+    "PaperSports-v1.0.3-touch.html": "31d67b15098e638f37d32c8d10ea2fac4710d459b56fc3214909102da40686e8",
+    "fold-touch.cjs": "308df1c97400788ffe631d75199cdebc812b513c82445b74129fc5589ef686bc"
+  },
+  "passed": 43,
+  "failed": 0,
+  "tests": [
+    {
+      "width": 393,
+      "name": "layout",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "tap-jitter-undo",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "tap-hint-snap",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "drag-center-snap",
+      "ok": true,
+      "batch": "focus"
+    },
+    {
+      "width": 393,
+      "name": "cancel-retry",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "blank-mistouch",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "preview-mistouch",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "mirror-paired-history",
+      "detail": {
+        "mass": 4.9896,
+        "folds": [
+          [
+            -105,
+            -148.5,
+            0,
+            -43.50000186842315
+          ],
+          [
+            105,
+            -148.5,
+            0,
+            -43.50000186842315
+          ]
+        ]
+      },
+      "ok": true,
+      "batch": "fixes"
+    },
+    {
+      "width": 393,
+      "name": "same-point",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "snap-off",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "line-and-handle",
+      "ok": true,
+      "batch": "edge"
+    },
+    {
+      "width": 393,
+      "name": "cancel-pin-preview",
+      "ok": true,
+      "batch": "fixes"
+    },
+    {
+      "width": 393,
+      "name": "lost-capture",
+      "ok": true,
+      "batch": "fixes"
+    },
+    {
+      "width": 393,
+      "name": "second-finger-active",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "second-finger-idle",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "rotate",
+      "ok": true,
+      "batch": "main"
+    },
+    {
+      "width": 393,
+      "name": "single-branch",
+      "ok": true,
+      "batch": "focus"
+    },
+    {
+      "width": 393,
+      "name": "flight-save",
+      "detail": {
+        "distance": 44.27047082924716,
+        "webgl": true,
+        "flights": 1,
+        "hangar": 1
+      },
+      "ok": true,
+      "batch": "fixes"
+    },
+    {
+      "width": 320,
+      "name": "layout",
+      "ok": true,
+      "batch": "small"
+    },
+    {
+      "width": 320,
+      "name": "tap-jitter-undo",
+      "ok": true,
+      "batch": "small"
+    },
+    {
+      "width": 320,
+      "name": "tap-hint-snap",
+      "ok": true,
+      "batch": "small"
+    },
+    {
+      "width": 320,
+      "name": "drag-center-snap",
+      "ok": true,
+      "batch": "small"
+    },
+    {
+      "width": 320,
+      "name": "cancel-retry",
+      "ok": true,
+      "batch": "small"
+    },
+    {
+      "width": 320,
+      "name": "blank-mistouch",
+      "ok": true,
+      "batch": "small"
+    },
+    {
+      "width": 320,
+      "name": "preview-mistouch",
+      "ok": true,
+      "batch": "small"
+    },
+    {
+      "width": 320,
+      "name": "mirror-paired-history",
+      "detail": {
+        "mass": 4.989600000000001,
+        "folds": [
+          [
+            -105,
+            -148.5,
+            0,
+            -43.5000081122676
+          ],
+          [
+            105,
+            -148.5,
+            0,
+            -43.5000081122676
+          ]
+        ]
+      },
+      "ok": true,
+      "batch": "small"
+    },
+    {
+      "width": 844,
+      "name": "layout",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 844,
+      "name": "tap-jitter-undo",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 844,
+      "name": "tap-hint-snap",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 844,
+      "name": "drag-center-snap",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 844,
+      "name": "cancel-retry",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 844,
+      "name": "blank-mistouch",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 844,
+      "name": "preview-mistouch",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 844,
+      "name": "mirror-paired-history",
+      "detail": {
+        "mass": 4.989599999999995,
+        "folds": [
+          [
+            -105,
+            -148.5,
+            0,
+            -43.499992402262706
+          ],
+          [
+            105,
+            -148.5,
+            0,
+            -43.499992402262706
+          ]
+        ]
+      },
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 768,
+      "name": "layout",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 768,
+      "name": "tap-jitter-undo",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 768,
+      "name": "tap-hint-snap",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 768,
+      "name": "drag-center-snap",
+      "ok": true,
+      "batch": "focus"
+    },
+    {
+      "width": 768,
+      "name": "cancel-retry",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 768,
+      "name": "blank-mistouch",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 768,
+      "name": "preview-mistouch",
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 768,
+      "name": "mirror-paired-history",
+      "detail": {
+        "mass": 4.9896,
+        "folds": [
+          [
+            -105,
+            -148.5,
+            0,
+            -43.50000111649676
+          ],
+          [
+            105,
+            -148.5,
+            0,
+            -43.50000111649676
+          ]
+        ]
+      },
+      "ok": true,
+      "batch": "sizes"
+    },
+    {
+      "width": 393,
+      "name": "quick-cancel",
+      "ok": true,
+      "batch": "edge"
+    }
+  ]
+}

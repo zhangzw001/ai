@@ -13,5 +13,210 @@
       "sanguo-action/releases/shuimo-h5/index.html.parts/0006.part",
       "sanguo-action/releases/shuimo-h5/index.html.parts/0007.part"
     ]
+  },
+  {
+    "path": "yungen-village/releases/v55-fanjian/taptap.zip",
+    "bytes": 7287509,
+    "sha256": "13ac9e292534c7b87d47be697b2412ffe40072401372d5f0437284aba4e3dd40",
+    "parts": [
+      "yungen-village/releases/v55-fanjian/taptap.zip.parts/0000.part",
+      "yungen-village/releases/v55-fanjian/taptap.zip.parts/0001.part",
+      "yungen-village/releases/v55-fanjian/taptap.zip.parts/0002.part",
+      "yungen-village/releases/v55-fanjian/taptap.zip.parts/0003.part",
+      "yungen-village/releases/v55-fanjian/taptap.zip.parts/0004.part",
+      "yungen-village/releases/v55-fanjian/taptap.zip.parts/0005.part"
+    ]
+  },
+  {
+    "path": "yungen-village/releases/v55-fanjian/233/game.js",
+    "bytes": 1403513,
+    "sha256": "b901abb29367478ced43aab031c1877f5afdf2880970a5282ac662fc0683a0dd",
+    "parts": [
+      "yungen-village/releases/v55-fanjian/233/game.js.parts/0000.part"
+    ]
+  },
+  {
+    "path": "yungen-village/releases/v55-fanjian/233.zip",
+    "bytes": 7304087,
+    "sha256": "3a726ae888d8c60fd44d13d6c3587a7428fdc9968fe7e1a2af75af6f6bd7f592",
+    "parts": [
+      "yungen-village/releases/v55-fanjian/233.zip.parts/0000.part",
+      "yungen-village/releases/v55-fanjian/233.zip.parts/0001.part",
+      "yungen-village/releases/v55-fanjian/233.zip.parts/0002.part",
+      "yungen-village/releases/v55-fanjian/233.zip.parts/0003.part",
+      "yungen-village/releases/v55-fanjian/233.zip.parts/0004.part",
+      "yungen-village/releases/v55-fanjian/233.zip.parts/0005.part"
+    ]
+  },
+  {
+    "path": "yungen-village/releases/v55-fanjian/offline.html",
+    "bytes": 10671305,
+    "sha256": "cdaf8f3912f4cf0057079bab955d63116d7b225f7bc055cb021eeb5a835c2db5",
+    "parts": [
+      "yungen-village/releases/v55-fanjian/offline.html.parts/0000.part",
+      "yungen-village/releases/v55-fanjian/offline.html.parts/0001.part",
+      "yungen-village/releases/v55-fanjian/offline.html.parts/0002.part",
+      "yungen-village/releases/v55-fanjian/offline.html.parts/0003.part",
+      "yungen-village/releases/v55-fanjian/offline.html.parts/0004.part",
+      "yungen-village/releases/v55-fanjian/offline.html.parts/0005.part"
+    ]
+  },
+  {
+    "path": "paper-plane-sports/releases/v2.3.0/index.html",
+    "bytes": 16670361,
+    "sha256": "cf73768e6506258ca0af2ce1c8880b2841bfbe50756d9aba6324967194992047",
+    "parts": [
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0000.part",
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0001.part",
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0002.part",
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0003.part",
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0004.part",
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0005.part",
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0006.part",
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0007.part",
+      "paper-plane-sports/releases/v2.3.0/index.html.parts/0008.part"
+    ]
+  },
+  {
+    "path": "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk",
+    "bytes": 33370135,
+    "sha256": "5db20470a629125e40022311234b3e6799fe917153323ad423b739c90217602c",
+    "parts": [
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0000.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0001.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0002.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0003.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0004.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0005.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0006.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0007.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0008.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0009.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0010.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0011.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0012.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0013.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0014.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0015.part",
+      "paper-plane-sports/releases/v1.9.0/PaperSports-1.9.0.apk.parts/0016.part"
+    ]
+  },
+  {
+    "path": "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend",
+    "bytes": 20564878,
+    "sha256": "fa16cdfdbce823c35182b43ba81a472181244d4d79ba618f49000c69dfcb072e",
+    "parts": [
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0000.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0001.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0002.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0003.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0004.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0005.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0006.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0007.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0008.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0009.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0010.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0011.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0012.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0013.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0014.part",
+      "paper-plane-sports/releases/v1.9.0/60-model-fold-animation.blend.parts/0015.part"
+    ]
+  },
+  {
+    "path": "cat-noodle-shop/releases/v1.1.0-night-market/TapTap-H5.zip",
+    "bytes": 3838251,
+    "sha256": "0ca2032240da2207cf31b2108d41783c41ff2627e6c75f27b070dd97de005075",
+    "parts": [
+      "cat-noodle-shop/releases/v1.1.0-night-market/TapTap-H5.zip.parts/0000.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/TapTap-H5.zip.parts/0001.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/TapTap-H5.zip.parts/0002.part"
+    ]
+  },
+  {
+    "path": "cat-noodle-shop/releases/v1.1.0-night-market/offline.html",
+    "bytes": 6769418,
+    "sha256": "d6b8ee6f6b9a427dc2af5bb1be195d5e7e8aabd06f24c3cb99516b093fdb3e35",
+    "parts": [
+      "cat-noodle-shop/releases/v1.1.0-night-market/offline.html.parts/0000.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/offline.html.parts/0001.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/offline.html.parts/0002.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/offline.html.parts/0003.part"
+    ]
+  },
+  {
+    "path": "cat-noodle-shop/releases/v1.1.0-night-market/store/商店资料/nightplay.mp4",
+    "bytes": 6149284,
+    "sha256": "f5fb43a81a23ba1e6056bbd48acb59ea7dab9f9ed3ac5d1db56b0fb4bb402084",
+    "parts": [
+      "cat-noodle-shop/releases/v1.1.0-night-market/store/商店资料/nightplay.mp4.parts/0000.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/store/商店资料/nightplay.mp4.parts/0001.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/store/商店资料/nightplay.mp4.parts/0002.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/store/商店资料/nightplay.mp4.parts/0003.part",
+      "cat-noodle-shop/releases/v1.1.0-night-market/store/商店资料/nightplay.mp4.parts/0004.part"
+    ]
+  },
+  {
+    "path": "jelly-hug-isle/releases/2026-12-28-whale-party/offline.html",
+    "bytes": 4795550,
+    "sha256": "7b1ba970e495b434437cdba779105040d279d64438c755d8b53ea7d48820edc1",
+    "parts": [
+      "jelly-hug-isle/releases/2026-12-28-whale-party/offline.html.parts/0000.part",
+      "jelly-hug-isle/releases/2026-12-28-whale-party/offline.html.parts/0001.part",
+      "jelly-hug-isle/releases/2026-12-28-whale-party/offline.html.parts/0002.part"
+    ]
+  },
+  {
+    "path": "jelly-hug-isle/releases/night-three-star/offline.html",
+    "bytes": 4105329,
+    "sha256": "66e566bcb1a1caa0b9fd462b8f37a23ec624e63993959459e4a6f1f48fa5808c",
+    "parts": [
+      "jelly-hug-isle/releases/night-three-star/offline.html.parts/0000.part",
+      "jelly-hug-isle/releases/night-three-star/offline.html.parts/0001.part",
+      "jelly-hug-isle/releases/night-three-star/offline.html.parts/0002.part"
+    ]
+  },
+  {
+    "path": "sanguo-action/releases/hulao-3d/index.html",
+    "bytes": 3691175,
+    "sha256": "897920dd65215ee2e390d36ad238a7212ee071687ed60990d799809035a757c1",
+    "parts": [
+      "sanguo-action/releases/hulao-3d/index.html.parts/0000.part",
+      "sanguo-action/releases/hulao-3d/index.html.parts/0001.part"
+    ]
+  },
+  {
+    "path": "marble-treasure-3d/releases/v4.0/index.html",
+    "bytes": 8761092,
+    "sha256": "87e73826c0381ac083cca1903fdff76267b5164f5d6558ebeb0bcd459ad640d6",
+    "parts": [
+      "marble-treasure-3d/releases/v4.0/index.html.parts/0000.part",
+      "marble-treasure-3d/releases/v4.0/index.html.parts/0001.part",
+      "marble-treasure-3d/releases/v4.0/index.html.parts/0002.part",
+      "marble-treasure-3d/releases/v4.0/index.html.parts/0003.part",
+      "marble-treasure-3d/releases/v4.0/index.html.parts/0004.part"
+    ]
+  },
+  {
+    "path": "banquet-chaos/releases/v1/index.html",
+    "bytes": 3962351,
+    "sha256": "41547893aab6597acb9ee18af33bf23d0c5b331d85819a1776c770921a536401",
+    "parts": [
+      "banquet-chaos/releases/v1/index.html.parts/0000.part",
+      "banquet-chaos/releases/v1/index.html.parts/0001.part",
+      "banquet-chaos/releases/v1/index.html.parts/0002.part"
+    ]
+  },
+  {
+    "path": "experimental/sword-concept/visual-preview.mp4",
+    "bytes": 4228315,
+    "sha256": "263987e79dc170786f0d89eeafcfbe3865b330ed64a6ff117f7c5f1f8388fb4b",
+    "parts": [
+      "experimental/sword-concept/visual-preview.mp4.parts/0000.part",
+      "experimental/sword-concept/visual-preview.mp4.parts/0001.part",
+      "experimental/sword-concept/visual-preview.mp4.parts/0002.part",
+      "experimental/sword-concept/visual-preview.mp4.parts/0003.part"
+    ]
   }
 ]

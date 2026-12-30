@@ -1,0 +1,12 @@
+{
+  "name": "fan-jian-xian-men",
+  "version": "0.55.0",
+  "private": true,
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.170.0"
+  },
+  "scripts": {
+    "build": "python3 build.py"
+  }
+}

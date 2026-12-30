@@ -1,0 +1,243 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071c25"><title>言出法随 · 万象论道</title>
+<style>
+:root{--ink:#071d26;--gold:#f3dba1;--jade:#74ebd3;--muted:#a4c6c5;--red:#f7a08a}*{box-sizing:border-box}html,body{margin:0;background:#06191f;color:#f5ebcd;min-height:100%;font-family:system-ui,-apple-system,"PingFang SC","Microsoft Yahei",sans-serif}body{display:flex;justify-content:center;overscroll-behavior:none}button,input,select{font:inherit}button{border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:active{transform:scale(.98)}#app{width:min(100%,530px);min-height:100dvh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 45% 18%,#25545e,#092432 60%,#071d27);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);box-shadow:0 0 80px #0008}.top{display:flex;align-items:center;justify-content:space-between;padding:12px 15px 8px;gap:9px}.logo{font-family:"Songti SC","Noto Serif SC",serif;font-size:27px;line-height:1.1;letter-spacing:.08em;color:#fff2c1;font-weight:900;text-shadow:0 0 18px #e9ba62a0}.subtitle{font-size:11px;color:#b6c9b6;letter-spacing:.17em;margin-top:4px}.top button{padding:9px 13px;background:#ffffff0e;color:#fff2cc;border:1px solid #bba96b66;border-radius:9px;font-size:13px;white-space:nowrap}.hud{padding:0 14px 7px}.names{font-size:13px;display:grid;grid-template-columns:1fr 58px 1fr;gap:7px;align-items:center;color:#e3ead4}.names strong{font-size:16px;color:#f4f3db}.names .enemy{text-align:right}.timer{text-align:center;color:#e9cf90;font:900 20px system-ui}.bars{display:grid;grid-template-columns:1fr 58px 1fr;gap:7px;margin-top:4px}.hp{height:15px;border:1px solid #b5d8bb88;background:#132b31;border-radius:3px;overflow:hidden;position:relative}.hp span{height:100%;width:100%;display:block;background:linear-gradient(90deg,#319d8f,#b6e9a5);transition:width .25s}.hp.enemy span{background:linear-gradient(90deg,#a94f53,#f6b591);margin-left:auto}.hp em{position:absolute;font-style:normal;font-size:10px;left:7px;top:0;color:#fff;text-shadow:0 1px 2px #07181b}.hp.enemy em{left:auto;right:7px}.microstat{display:flex;justify-content:space-between;font-size:12px;color:#b7d8c9;margin-top:5px}.microstat b{color:#f7d58b}.arena{position:relative;height:clamp(246px,58vw,326px);margin:0 10px;border:1px solid #bba96b88;border-radius:14px;overflow:hidden;background:#16424a;box-shadow:inset 0 0 35px #0008,0 6px 30px #0003}.arena canvas{display:block;width:100%;height:100%}.arena .tag{position:absolute;left:10px;top:9px;border:1px solid #d9c78075;background:#071d23b3;border-radius:20px;color:#ffe6a5;padding:5px 10px;font-size:12px}.arena .tag2{position:absolute;right:10px;top:10px;color:#b7e6d5;font-size:11px;background:#0b2329bf;padding:6px 8px;border-radius:8px}.spellbanner{position:absolute;bottom:12px;left:8px;right:8px;text-align:center;pointer-events:none;padding:8px 4px;color:#fff5cf;text-shadow:0 2px 2px #001414,0 0 14px #a5ffda;font:800 20px "Songti SC","Noto Serif SC",serif;min-height:38px}.legend{font-size:12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#cae7d7;letter-spacing:.07em;font-family:system-ui;margin-top:3px}.dictline{margin:9px 13px 0;padding:8px 10px;background:#173b3ac9;border:1px solid #c8c98d40;border-radius:10px;font-size:12px;color:#d7e9d5;display:flex;align-items:center;gap:10px}.dictline span{flex:1}.dictline button{color:#e9dfb2;background:#e5d5a419;border:1px solid #d4bd8066;padding:7px 10px;border-radius:6px;font-size:12px}.talk{margin:8px 13px 0;min-height:74px;border:1px solid #8daf9780;border-radius:12px;background:#061d26a0;padding:8px 10px;display:flex;gap:10px;align-items:center}.mic{flex:none;width:57px;height:57px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#b6e8c6,#277e72);border:2px solid #d4f6d1;color:#073333;box-shadow:0 0 0 4px #a4e9be17,0 0 16px #7dffce4a;position:relative}.mic svg{width:27px;height:27px}.mic.listening{animation:pulse 1.6s infinite}.mic:not(.listening){background:#203e43;color:#bee0d1;border-color:#557d75;box-shadow:none}@keyframes pulse{50%{box-shadow:0 0 0 9px #92f4bf19,0 0 18px #74d9b36a}}.speech{min-width:0;flex:1}.statustxt{font-size:12px;color:#a7cfc3}.statusmain{font-size:15px;font-weight:700;margin-top:3px;line-height:1.35;overflow-wrap:anywhere}.settings{display:flex;gap:5px;margin-top:5px}.settings button{font-size:11px;background:#294748;color:#c9e8dc;padding:3px 6px;border-radius:5px}.typing{display:flex;gap:6px;margin:8px 13px 0}.typing input{min-width:0;flex:1;background:#0c2935;border:1px solid #678a8266;color:#f7efd2;padding:11px 10px;border-radius:8px;font-size:16px;outline:none}.typing input:focus{border-color:#d5dca2}.typing button{background:linear-gradient(#ead19c,#c6a669);color:#132e33;border:1px solid #ffe4a5;border-radius:8px;padding:10px 15px;font-weight:900;white-space:nowrap}.feed{margin:7px 13px 0;min-height:55px;max-height:94px;overflow-y:auto;scrollbar-width:thin;border-top:1px solid #a6c0a238;padding-top:4px}.log{font-size:12px;color:#a8c5c2;line-height:1.4;margin:4px 0;overflow-wrap:anywhere}.log.you{color:#c6f3c5}.log.ai{color:#efb9a4}.log.note{color:#e2cf9b}.bottom{display:flex;justify-content:center;gap:7px;padding:9px 13px 14px;color:#a6c1b6;font-size:11px}.bottom button{background:#233f44;color:#d9e8da;border:1px solid #688b8366;border-radius:7px;padding:7px 11px;font-size:12px}.overlay{position:absolute;inset:0;z-index:8;background:#071b25c9;backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px 13px}.overlay[hidden]{display:none}.card{position:relative;width:100%;max-width:480px;max-height:calc(100dvh - 30px);overflow:auto;background:linear-gradient(160deg,#264747,#102e38 62%,#183c41);box-shadow:0 12px 50px #0008;border:1px solid #d5c394a0;border-radius:18px;padding:19px 17px;text-align:center}.card::before{content:"";pointer-events:none;position:absolute;inset:5px;border:1px solid #c8b2783d;border-radius:13px}.card h1{font:900 47px "Songti SC","Noto Serif SC",serif;letter-spacing:.1em;margin:2px 0 2px;color:#ffe5a5;text-shadow:0 0 22px #ffd48955}.card h2{font-size:27px;margin:7px 0}.card .eyebrow{color:#b2d7c6;letter-spacing:.21em;font-size:11px}.card p{font-size:13px;line-height:1.55;color:#c1d6cc;margin:6px 0 12px}.modes{display:grid;grid-template-columns:1fr 1fr;gap:7px;text-align:left}.modes button{background:#091f286e;border:1px solid #b1c0a15c;color:#e7ecd5;border-radius:10px;text-align:left;padding:10px}.modes button.active{background:#345d55;border-color:#f0d99d;box-shadow:0 0 0 1px #facb7877 inset}.modes b{display:block;font-size:15px;color:#f6e9ba}.modes small{display:block;font-size:11px;color:#acccbf;margin-top:4px;line-height:1.4}.difficulty{display:flex;justify-content:center;gap:7px;margin:11px 0}.difficulty button{color:#d1e6d5;background:#193a43;border:1px solid #71978d60;border-radius:7px;padding:7px 13px;font-size:12px}.difficulty button.active{color:#f7df98;border-color:#f1d89a;background:#294c49}.primary{width:100%;padding:12px 10px;border-radius:10px;border:1px solid #ffedb6;background:linear-gradient(120deg,#edd9a0,#c7a764);color:#153737;font-weight:1000;letter-spacing:.08em;font-size:18px;box-shadow:0 4px 0 #806b45;margin:3px 0 7px}.secondary{width:100%;padding:10px 8px;border-radius:8px;background:#1b4349;border:1px solid #8bb8a27a;color:#d7eafb;font-weight:700;font-size:14px;margin:4px 0}.tiny{font-size:11px!important;color:#a8c9c1!important;line-height:1.5!important;margin:6px 0 0!important}.close{position:absolute;right:13px;top:12px;background:#36555a;color:white;width:31px;height:31px;border-radius:50%;font-size:19px}.hints{text-align:left;max-height:55vh;overflow:auto;margin-top:12px}.hintgroup{color:#f0d594;font-size:12px;font-weight:800;margin:9px 0 4px}.hint{display:block;width:100%;padding:9px 8px;margin:4px 0;border:1px solid #87aaa65c;background:#173d43;color:#e2eee0;text-align:left;border-radius:7px;font-size:15px;line-height:1.4}.hint small{color:#93bcb6;font-size:11px;display:block;margin-top:3px}.large_stat{font-size:39px;font-weight:900;color:#f7e0a1}.resultgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:12px 0}.resultgrid div{padding:10px 3px;border:1px solid #b1c5a94d;border-radius:7px;font-size:12px;color:#adcac2}.resultgrid b{display:block;color:#fbe2a7;font-size:23px}.badge{font-size:11px;color:#9de5c5;background:#28645865;border:1px solid #76b79e55;border-radius:12px;padding:3px 9px;margin:3px;display:inline-block}@media(max-height:700px){.top{padding:6px 12px}.logo{font-size:23px}.subtitle{display:none}.arena{height:235px}.feed{max-height:62px;min-height:40px}.bottom{padding-bottom:8px}.card{padding:15px 13px}.card h1{font-size:37px}.card p{margin:5px 0}.modes button{padding:7px}.difficulty{margin:7px 0}}@media(min-width:720px){#app{margin:14px 0;border-radius:19px;min-height:0;border:1px solid #7d988160}}
+</style></head><body><main id="app">
+<header class="top"><div><div class="logo">言 出 法 随</div><div class="subtitle">万象论道 · 知识即法力</div></div><button id="pause">暂停</button><button id="menu">归山</button></header>
+<div class="hud"><div class="names"><div><strong>执卷人</strong> · 你</div><div class="timer" id="clock">90</div><div class="enemy"><strong>玄衣客</strong> · 对手</div></div><div class="bars"><div class="hp"><span id="pHP"></span><em id="pNum">100/100</em></div><div></div><div class="enemy hp"><span id="aHP"></span><em id="aNum">100/100</em></div></div><div class="microstat"><span id="combo">连击 0 · 护盾 0</span><b id="battleMode">未开战</b><span id="enemyState">对手蓄气</span></div></div>
+<section class="arena"><canvas id="world" width="780" height="495" aria-label="国风神话竞技场，执卷人和玄衣客自由对决"></canvas><div class="tag" id="ruleTag">论道台</div><div class="tag2" id="themeTag">无回合 · 自由施法</div><div class="spellbanner"><div id="spellTitle">一念成诀，万象化形</div><div class="legend" id="spellSub">说出诗句，唤醒你的第一道法术</div></div></section>
+<div class="dictline"><span id="ruleText">规则库校验 · 不认识的内容暂不计分</span><button id="help">法术册</button></div>
+<div class="talk"><button class="mic" id="mic" aria-label="开启或关闭麦克风"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="14" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg></button><div class="speech"><div class="statustxt" id="micStatus">点击麦克风开启语音</div><div class="statusmain" id="transcript">“床前明月光，疑是地上霜”</div><div class="settings"><button id="lang">识别：中文</button><button id="tts">对手语音：开</button><button id="interrupt" hidden>打断播报</button></div></div></div>
+<form class="typing" id="spellForm"><input id="spellInput" placeholder="或输入诗句、公式、知识点…" autocomplete="off" aria-label="输入施法内容"><button id="cast" type="submit">施法</button></form>
+<div class="feed" id="feed" aria-live="polite"><div class="log note">可用语音直接说“诗词论道”或“全科大乱斗”。</div></div>
+<footer class="bottom"><button id="again">重赛</button><button id="stats">我的战绩</button><button id="voiceHelp">语音指令</button></footer>
+<div class="overlay" id="overlay"><div class="card" id="card"></div></div>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id);
+const poemsRaw=`李白|静夜思|床前明月光，疑是地上霜|moon|13
+李白|静夜思·思乡|举头望明月，低头思故乡|moon|12
+李白|望庐山瀑布|飞流直下三千尺，疑是银河落九天|water|18
+李白|望庐山瀑布·香炉|日照香炉生紫烟，遥看瀑布挂前川|water|14
+李白|望天门山|天门中断楚江开，碧水东流至此回|water|15
+李白|望天门山·孤帆|两岸青山相对出，孤帆一片日边来|mountain|14
+李白|行路难|长风破浪会有时，直挂云帆济沧海|wind|19
+李白|上李邕|大鹏一日同风起，扶摇直上九万里|bird|23
+李白|将进酒|君不见黄河之水天上来，奔流到海不复回|water|22
+李白|将进酒·自信|天生我材必有用，千金散尽还复来|gold|16
+李白|月下独酌|举杯邀明月，对影成三人|moon|16
+李白|渡荆门送别|山随平野尽，江入大荒流|mountain|15
+王维|使至塞上|大漠孤烟直，长河落日圆|sun|16
+王维|山居秋暝|明月松间照，清泉石上流|moon|16
+王维|山居秋暝·雨|空山新雨后，天气晚来秋|rain|13
+王维|鹿柴|空山不见人，但闻人语响|mountain|11
+王维|竹里馆|深林人不知，明月来相照|moon|13
+王维|鸟鸣涧|人闲桂花落，夜静春山空|flower|12
+王维|相思|红豆生南国，春来发几枝|flower|12
+杜甫|春望|国破山河在，城春草木深|mountain|15
+杜甫|春望·忧思|感时花溅泪，恨别鸟惊心|flower|14
+杜甫|春夜喜雨|好雨知时节，当春乃发生|rain|13
+杜甫|春夜喜雨·随风|随风潜入夜，润物细无声|rain|14
+杜甫|望岳|会当凌绝顶，一览众山小|mountain|19
+杜甫|绝句·黄鹂|两个黄鹂鸣翠柳，一行白鹭上青天|bird|15
+杜甫|绝句·千秋雪|窗含西岭千秋雪，门泊东吴万里船|snow|17
+苏轼|水调歌头|明月几时有，把酒问青天|moon|18
+苏轼|水调歌头·婵娟|但愿人长久，千里共婵娟|moon|17
+苏轼|念奴娇|大江东去，浪淘尽，千古风流人物|water|20
+苏轼|饮湖上初晴后雨|水光潋滟晴方好，山色空蒙雨亦奇|water|17
+苏轼|题西林壁|横看成岭侧成峰，远近高低各不同|mountain|15
+苏轼|惠崇春江晚景|竹外桃花三两枝，春江水暖鸭先知|flower|15
+白居易|赋得古原草送别|野火烧不尽，春风吹又生|fire|17
+白居易|忆江南|日出江花红胜火，春来江水绿如蓝|fire|17
+白居易|暮江吟|一道残阳铺水中，半江瑟瑟半江红|sun|17
+王之涣|登鹳雀楼|白日依山尽，黄河入海流|sun|13
+王之涣|登鹳雀楼·登高|欲穷千里目，更上一层楼|mountain|15
+孟浩然|春晓|春眠不觉晓，处处闻啼鸟|bird|10
+孟浩然|春晓·风雨|夜来风雨声，花落知多少|rain|12
+孟浩然|宿建德江|野旷天低树，江清月近人|moon|15
+张九龄|望月怀远|海上生明月，天涯共此时|moon|16
+刘禹锡|秋词|晴空一鹤排云上，便引诗情到碧霄|bird|19
+刘禹锡|浪淘沙|九曲黄河万里沙，浪淘风簸自天涯|wind|17
+王昌龄|出塞|秦时明月汉时关，万里长征人未还|moon|18
+王昌龄|从军行|黄沙百战穿金甲，不破楼兰终不还|sword|18
+岑参|白雪歌·梨花|忽如一夜春风来，千树万树梨花开|snow|20
+柳宗元|江雪|孤舟蓑笠翁，独钓寒江雪|snow|17
+柳宗元|江雪·飞鸟|千山鸟飞绝，万径人踪灭|snow|16
+贺知章|咏柳|碧玉妆成一树高，万条垂下绿丝绦|flower|14
+贺知章|咏柳·剪刀|不知细叶谁裁出，二月春风似剪刀|wind|16
+王安石|梅花|墙角数枝梅，凌寒独自开|snow|13
+王安石|泊船瓜洲|春风又绿江南岸，明月何时照我还|wind|17
+陆游|游山西村|山重水复疑无路，柳暗花明又一村|mountain|17
+陆游|十一月四日风雨大作|夜阑卧听风吹雨，铁马冰河入梦来|sword|20
+辛弃疾|西江月|明月别枝惊鹊，清风半夜鸣蝉|moon|16
+辛弃疾|青玉案|东风夜放花千树，更吹落、星如雨|flower|20
+李清照|如梦令|知否，知否，应是绿肥红瘦|flower|12
+李清照|夏日绝句|生当作人杰，死亦为鬼雄|sword|17
+杨万里|小池|小荷才露尖尖角，早有蜻蜓立上头|flower|13
+杨万里|晓出净慈寺送林子方|接天莲叶无穷碧，映日荷花别样红|flower|17
+杜牧|山行|停车坐爱枫林晚，霜叶红于二月花|fire|15
+杜牧|清明|清明时节雨纷纷，路上行人欲断魂|rain|13
+韦应物|滁州西涧|春潮带雨晚来急，野渡无人舟自横|water|16
+张继|枫桥夜泊|月落乌啼霜满天，江枫渔火对愁眠|moon|16
+高适|别董大|莫愁前路无知己，天下谁人不识君|gold|16
+陶渊明|饮酒|采菊东篱下，悠然见南山|flower|14`;
+const knowRaw=`数学|勾股定理|a²+b²=c²|a平方加b平方等于c平方~a的平方加b的平方等于c的平方~a^2+b^2=c^2~a方加b方等于c方|math|15
+数学|圆的面积|圆的面积等于πr²|圆的面积等于派乘半径的平方~圆的面积等于圆周率乘半径的平方~s=πr²~s=πr^2~s=pi*r^2|math|14
+数学|圆周长|圆的周长等于2πr|圆周长等于二派r~圆的周长等于2π乘半径~c=2πr~c=2*pi*r|math|13
+数学|三角形内角和|三角形内角和等于180度|三角形的内角和是一百八十度~三角形的内角和等于180度~三角形内角和为一百八十度|math|12
+数学|二次函数求根公式|x=(-b±√(b²-4ac))/(2a)|x等于负b加减根号b平方减4ac除以2a~x等于负b加减根号下b平方减4ac整体除以2a|math|21
+数学|等差数列通项|an=a1+(n-1)d|等差数列通项公式an等于a1加n减1的积乘d~an等于a1加括号n减1乘d|math|15
+数学|乘法公式|(a+b)²=a²+2ab+b²|a加b的平方等于a平方加2ab加b平方|(math)|15
+物理|牛顿第二定律|F=ma|力等于质量乘加速度~f等于ma~f等于m乘a|force|17
+物理|欧姆定律|U=IR|电压等于电流乘电阻~u等于ir~i=u/r~电流等于电压除以电阻|thunder|16
+物理|速度|v=s/t|速度等于路程除以时间~v等于s除以t|wind|12
+物理|密度|ρ=m/V|密度等于质量除以体积~ρ=m/v~密度等于质量比体积|water|13
+物理|压强|p=F/S|压强等于压力除以受力面积~p等于f除以s|force|15
+物理|重力|G=mg|重力等于质量乘重力加速度~g等于m乘g|mountain|15
+物理|动能|Ek=½mv²|动能等于二分之一质量乘速度的平方~ek=1/2mv^2~ek等于二分之一mv平方|force|19
+物理|光的传播|光在同种均匀介质中沿直线传播|光在均匀介质中沿直线传播|sun|13
+化学|水的生成|2H2+O2=2H2O|氢气和氧气反应生成水~氢气和氧气点燃生成水~2h₂+o₂=2h₂o|water|18
+化学|碳燃烧|C+O2=CO2|碳在氧气中充分燃烧生成二氧化碳~碳和氧气充分反应生成二氧化碳|fire|17
+化学|铁与盐酸|Fe+2HCl=FeCl2+H2|铁和稀盐酸反应生成氯化亚铁和氢气|gold|19
+化学|二氧化碳检验|二氧化碳使澄清石灰水变浑浊|二氧化碳能使澄清石灰水变浑浊~二氧化碳通入澄清石灰水变浑浊|snow|15
+化学|酸碱中和|酸和碱反应生成盐和水|酸碱中和生成盐和水~酸与碱反应生成盐和水|water|15
+化学|氧气性质|氧气能支持燃烧|氧气可以支持燃烧~氧气具有助燃性|fire|12
+英语|勇气咒|Never give up|never give up|sword|13
+英语|光之咒|Knowledge is power|knowledge is power|sun|15
+英语|星语|Practice makes perfect|practice makes perfect|gold|14
+英语|路途|Every cloud has a silver lining|every cloud has a silver lining|wind|18
+英语|时间|Time flies|time flies|wind|11
+英语|行动|Actions speak louder than words|actions speak louder than words|thunder|17
+英语|万物|The earth goes around the sun|the earth goes around the sun|sun|15
+历史|秦朝统一|公元前221年秦始皇统一六国|公元前二百二十一年秦始皇统一六国~秦始皇于公元前221年统一六国|sword|17
+历史|丝绸之路|张骞出使西域|张骞通西域~张骞出使西域开辟丝绸之路|wind|14
+历史|郑和下西洋|郑和七下西洋|郑和七次下西洋~郑和下西洋|water|14
+历史|唐朝盛世|唐玄宗时期出现开元盛世|开元盛世发生于唐玄宗时期~开元盛世是唐玄宗时期|gold|16
+历史|造纸术|蔡伦改进造纸术|东汉蔡伦改进造纸术|flower|15
+地理|地球自转|地球自西向东自转|地球自转方向是自西向东~地球自西向东旋转|sun|14
+地理|中国地势|我国地势西高东低呈三级阶梯状分布|中国地势西高东低呈三级阶梯状分布~我国地势西高东低呈三级阶梯分布|mountain|16
+地理|长江|长江发源于唐古拉山脉|长江发源于青藏高原唐古拉山脉|water|14
+地理|地球公转|地球绕太阳公转|地球围绕太阳公转~地球围绕着太阳公转|sun|13
+地理|世界最高峰|珠穆朗玛峰是世界最高峰|世界最高峰是珠穆朗玛峰|mountain|14
+政治|宪法|宪法是国家的根本法|宪法是我国的根本法~中华人民共和国宪法是国家的根本法|gold|15
+政治|依法治国|依法治国是党领导人民治理国家的基本方略|依法治国是治理国家的基本方略|gold|15
+政治|人民代表大会|人民代表大会制度是我国的根本政治制度|我国的根本政治制度是人民代表大会制度|gold|16
+语文|成语|水滴石穿|水滴石穿~滴水穿石|water|11
+语文|成语|画龙点睛|画龙点睛|bird|13
+语文|成语|一鸣惊人|一鸣惊人|thunder|12
+语文|成语|破釜沉舟|破釜沉舟|sword|14`;
+const unicode={'²':'2','³':'3','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₀':'0','＝':'=','＋':'+','－':'-','×':'*','÷':'/','π':'π'};
+function norm(s){return s.normalize('NFKC').toLowerCase().replace(/[²³₂₃₄₅₆₀＝＋－×÷]/g,c=>unicode[c]||c).replace(/[\s，。！？；：、“”‘’《》【】…,.!?;:'"·]/g,'').replace(/\^/g,'').replace(/π/g,'pi').trim()}
+const POEMS=poemsRaw.split('\n').map((l,i)=>{let [author,title,txt,fx,power]=l.split('|');let pieces=txt.split(/[，、]/g);return{id:'p'+i,group:'诗词',author,title,txt,fx,power:+power,aliases:[txt,...pieces.filter(t=>t.length>=5)]}});
+const KNOW=knowRaw.split('\n').map((l,i)=>{let [group,title,txt,a,fx,power]=l.split('|');return{id:'k'+i,group,author:'知识法诀',title,txt,fx:fx==='(math)'?'math':fx,power:+power,aliases:[txt,...a.split('~')]}});
+const ALL=[...POEMS,...KNOW];const MAP=new Map();for(const e of ALL)for(const a of e.aliases)if(!MAP.has(norm(a)))MAP.set(norm(a),{...e,said:a,partial:e.group==='诗词'&&a!==e.txt});
+const THEMES=['月','风','山','水','花','春','江','云','雪','日','秋','夜','雨','火'];
+const MODES={all:{name:'全科大乱斗',desc:'八科知识全都能施法'},free:{name:'诗词自由竞诵',desc:'任何内置古诗句皆可'},flower:{name:'飞花令',desc:'带指定字即可自由出招'},chain:{name:'意象关联',desc:'吟诵关联当前意象的诗'}};
+const FX={moon:['月影剑诀','#c4dcf8','月轮化身'],water:['银河天瀑','#6ad9e8','水神化身'],wind:['扶摇破云','#b4e9cf','风灵化身'],bird:['金鹏展翅','#f9d78b','大鹏化身'],mountain:['万岳镇山','#d7c49e','山神化身'],rain:['春雨润灵','#87d8cd','雨师化身'],flower:['万花成阵','#f5aec6','花灵化身'],fire:['赤焰焚天','#ff9c71','火灵化身'],snow:['冰魄封霜','#dcf2ff','冰灵化身'],sun:['落日长虹','#f9c76c','日曜化身'],gold:['金书护体','#f5df91','金甲化身'],sword:['千锋归一','#cfd9fe','剑仙化身'],math:['天地数阵','#c3bdff','演算法阵'],force:['万钧之力','#ffb287','力士化身'],thunder:['九霄雷霆','#c0a7ff','雷神化身']};
+const guard=new Set(['gold','mountain','rain','flower','snow','moon']);
+let mode='free',difficulty=1,theme='月',themeCasts=0,phase='home',paused=false,modalType='home',run=0,p={hp:100,shield:0,used:new Set(),castAt:0,combo:0,lastGroup:'',lastHit:0,kills:0},a={hp:100,shield:0,used:new Set(),combo:0,lastGroup:'',lastHit:0},elapsed=0,nextAI=0,turnStart=0,lastTick=0,spellTimer=0,events=[],flecks=[],message='',speechEnabled=false,recognition=null,micRunning=false,micStarting=false,busyTTS=false,tts=true,ttsGen=0,recognitionEpoch=0,restartTimer=0,micLang='zh-CN',lastUserSpeech='',lastUserAt=0,aiLastPhrase='',aiLastEnded=0,spellInfo={title:'一念成诀，万象化形',sub:'说出诗句，唤醒你的第一道法术',color:'#f3e1b3'},record={games:0,wins:0,casts:0,best:0};
+try{record=JSON.parse(localStorage.getItem('wordspell-record')||'null')||record;tts=localStorage.getItem('wordspell-tts')!=='0';speechEnabled=localStorage.getItem('wordspell-mic')==='1'&&!!(window.SpeechRecognition||window.webkitSpeechRecognition)}catch{}
+function save(){try{localStorage.setItem('wordspell-record',JSON.stringify(record));localStorage.setItem('wordspell-tts',tts?'1':'0');localStorage.setItem('wordspell-mic',speechEnabled?'1':'0')}catch{}}
+function status(s,t){$('micStatus').textContent=s;if(t!==undefined)$('transcript').textContent=t}
+function log(t,kind='note'){const d=document.createElement('div');d.className='log '+kind;d.textContent=t;$('feed').prepend(d);while($('feed').children.length>18)$('feed').lastChild.remove()}
+function setSpell(title,sub,color){spellInfo={title,sub,color};$('spellTitle').textContent=title;$('spellTitle').style.color=color;$('spellSub').textContent=sub||'';spellTimer=4}
+function getPool(actor){return (mode==='all'?ALL:POEMS).filter(e=>!actor.used.has(e.id)&&((mode==='flower'||mode==='chain')?e.txt.includes(theme):true))}
+function legal(e){return (mode==='all'||e.group==='诗词')&&(!['flower','chain'].includes(mode)||e.said.includes(theme))}
+function match(s){return MAP.get(norm(s.replace(/^(我出招|我吟诵|施法|吟诵|我说)[：:\s]*/,'')))||null}
+function update(){const time=Math.max(0,Math.ceil(90-elapsed));$('clock').textContent=String(time).padStart(2,'0');$('pHP').style.width=p.hp+'%';$('aHP').style.width=a.hp+'%';$('pNum').textContent=p.hp+'/100';$('aNum').textContent=a.hp+'/100';$('combo').innerHTML='连击 <b>'+p.combo+'</b> · 护盾 '+p.shield;$('enemyState').textContent=phase==='fight'?(busyTTS?'对手吟诵中':paused?'已暂停':'对手护盾 '+a.shield):'对手蓄气';$('battleMode').textContent=phase==='home'?'未开战':MODES[mode].name;$('ruleTag').textContent=phase==='home'?'论道台':MODES[mode].name;$('themeTag').textContent=['flower','chain'].includes(mode)?(mode==='flower'?'飞花令':'当前意象')+' · '+theme:'无回合 · 自由施法';$('ruleText').textContent=mode==='all'?'全科自由施法 · 诗词、公式、英语、考点':mode==='flower'?'飞花令：说出含「'+theme+'」的古诗句':mode==='chain'?'意象关联：含「'+theme+'」的诗句可改变下一个意象':'自由竞诵：不重复的古诗句即可施法';$('pause').textContent=paused?'继续':'暂停';$('lang').textContent='识别：'+(micLang==='zh-CN'?'中文':'English');$('tts').textContent='对手语音：'+(tts?'开':'关');$('mic').classList.toggle('listening',micRunning);$('interrupt').hidden=!busyTTS}
+function resetActors(){const actor=()=>({hp:100,shield:0,used:new Set(),castAt:0,combo:0,lastGroup:'',lastHit:-100,kills:0});p=actor();a=actor()}
+function hide(){modalType='';$('overlay').hidden=true}
+function show(body,type){modalType=type;$('card').innerHTML=body;$('overlay').hidden=false}
+function home(){run++;phase='home';paused=false;stopTTS();resetActors();elapsed=0;events=[];flecks=[];setSpell('一念成诀，万象化形','说出诗句，唤醒你的第一道法术','#f3e1b3');show('<div class="eyebrow">万 象 论 道 · H5 试玩</div><h1>言出法随</h1><p>你读过的每一句诗，都会成为你的武器。</p><div class="modes">'+Object.entries(MODES).map(([k,v])=>'<button data-mode="'+k+'" class="'+(mode===k?'active':'')+'"><b>'+v.name+'</b><small>'+v.desc+'</small></button>').join('')+'</div><div class="difficulty">'+['学徒','问道','宗师'].map((v,i)=>'<button data-d="'+i+'" class="'+(i===difficulty?'active':'')+'">'+v+'</button>').join('')+'</div><button class="primary" id="voiceStart">开启语音 · 入局</button><button class="secondary" id="textStart">直接开战（可文字施法）</button><p class="tiny">首次需授予麦克风权限；语音由浏览器识别。内置规则库判定，未接入生成式 AI，随机对手会吟诵出招。可说“开战”或模式名字。</p>','home');$('card').querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;home()});$('card').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{difficulty=+b.dataset.d;home()});$('voiceStart').onclick=()=>{enableMic();start()};$('textStart').onclick=()=>start();update()}
+function start(){run++;stopTTS();phase='fight';paused=false;theme='月';themeCasts=0;resetActors();elapsed=0;nextAI=7.3;events=[];flecks=[];$('feed').innerHTML='';hide();log('论道开始！90 秒自由施法，无需等待对手。','note');setSpell('落子无声 · 言出成法','开口吟诵或输入法诀','#f0d799');status(micRunning?'正在监听 · 自由出招':speechEnabled?'连接语音识别中':'点击麦克风开启语音','试试：床前明月光，疑是地上霜');update()}
+function pause(){if(phase!=='fight')return;paused=!paused;if(paused){stopTTS();setSpell('暂歇灵息','说“继续”或点击继续','#f3e3ae')}else{setSpell('论道继续','自由施法，无回合等待','#c6e9cd')}update()}
+function nextTheme(e){if(!['flower','chain'].includes(mode))return;themeCasts++;if(mode==='chain'){let choices=THEMES.filter(w=>w!==theme&&e.said.includes(w)&&POEMS.filter(q=>q.txt.includes(w)&&!p.used.has(q.id)).length>=2&&POEMS.filter(q=>q.txt.includes(w)&&!a.used.has(q.id)).length>=2);if(choices.length)theme=choices[Math.floor(Math.random()*choices.length)]}if(mode==='flower'&&(themeCasts>=8||getPool(p).length<2||getPool(a).length<2)){let choices=THEMES.filter(w=>w!==theme&&POEMS.filter(q=>q.txt.includes(w)&&!p.used.has(q.id)).length>=3&&POEMS.filter(q=>q.txt.includes(w)&&!a.used.has(q.id)).length>=3);if(choices.length){theme=choices[Math.floor(Math.random()*choices.length)];themeCasts=0;log('飞花令换字：「'+theme+'」','note')}}}
+function damage(target,amount){const used=Math.min(target.shield,amount);target.shield-=used;target.hp=Math.max(0,target.hp-(amount-used));return {hp:amount-used,blocked:used}}
+function perform(e,by){if(phase!=='fight'||paused)return false;const me=by==='you'?p:a,them=by==='you'?a:p;if(me.used.has(e.id))return false;me.used.add(e.id);const streak=elapsed-me.lastHit<=13;me.combo=streak?Math.min(6,me.combo+1):1;const novelty=me.lastGroup&&me.lastGroup!==e.group;me.lastGroup=e.group;me.lastHit=elapsed;let base=e.power*(e.partial?.73:1),amount=Math.max(7,Math.round(base*(1+Math.min(.28,(me.combo-1)*.07)+(novelty?.08:0))*(by==='ai'?[.72,.86,1][difficulty]:1)));if(guard.has(e.fx)){me.shield=Math.min(23,me.shield+Math.round(base*.34));amount=Math.round(amount*.82)}
+const result=damage(them,amount);let [name,color,avatar]=FX[e.fx];let label=by==='you'?'你':'玄衣客';events.push({by,fx:e.fx,name,avatar,color,age:0,damage:result.hp,blocked:result.blocked,phrase:e.said});setSpell(name, label+' · '+e.said,color);log(label+'「'+e.said+'」 · '+name+'  '+(result.hp?'−'+result.hp+' 气血':'抵消')+(result.blocked?'  护盾抵消 '+result.blocked:''),by==='you'?'you':'ai');if(by==='you'){record.casts++;record.best=Math.max(record.best,p.combo);save()}nextTheme(e);update();if(them.hp<=0)finish(by==='you'?'win':'lose');return true}
+function command(s){const n=norm(s);if(['全科大乱斗','全科模式','全科开战'].includes(n)){mode='all';start();return true}if(['诗词论道','诗词自由竞诵','诗词模式','自由斗诗'].includes(n)){mode='free';start();return true}if(['飞花令','飞花令模式'].includes(n)){mode='flower';start();return true}if(['意象关联','意象接龙','诗词接龙'].includes(n)){mode='chain';start();return true}if(['开始','开战','开始游戏','进入游戏','重赛','再来一局','重新开始'].includes(n)){start();return true}if(['关闭面板','关闭法术册'].includes(n)||(['继续','恢复'].includes(n)&&['help','stats','voice'].includes(modalType))){if(phase==='home')home();else{hide();if(paused)pause()}return true}if(['暂停','继续','恢复'].includes(n)){if(phase==='fight'&&((n==='暂停'&&!paused)||(n!=='暂停'&&paused)))pause();return true}if(['归山','返回','返回主页','菜单'].includes(n)){home();return true}if(['关闭对手语音','对手静音','静音'].includes(n)){tts=false;stopTTS();save();update();return true}if(['开启对手语音','恢复对手语音'].includes(n)){tts=true;save();update();return true}if(['英语识别','英语模式','englishmode'].includes(n)){setLang('en-US');return true}if(['中文识别','中文模式','chinesemode'].includes(n)){setLang('zh-CN');return true}if(['法术册','提示','查看法诀'].includes(n)){help();return true}if(['关闭麦克风','停止听写','关闭语音'].includes(n)){disableMic();return true}return false}
+function castText(raw,source='text'){raw=String(raw||'').trim();if(!raw)return false;if(command(raw))return true;if(phase!=='fight'){status('请先选择模式并开战',raw);return false}if(paused){status('当前已暂停，说“继续”恢复',raw);return false}if(modalType){status('先关闭当前面板，再施法',raw);return false}
+let e=match(raw);if(!e){status('规则库未收录或识别不清 · 不扣血',raw);log('待核验：「'+raw+'」 未计入伤害','note');return false}if(!legal(e)){status('本模式要求：'+(['flower','chain'].includes(mode)?'诗句含「'+theme+'」':'古诗词'),raw);return false}if(p.used.has(e.id)){status('这道法诀已用过，换一句吧',raw);return false}if(p.castAt&&performance.now()-p.castAt<650){status('灵息未稳，请稍候再念',raw);return false}p.castAt=performance.now();status(source==='voice'?'语音判定通过 · '+e.title:'规则判定通过 · '+e.title,raw);return perform(e,'you')}
+function finish(result){if(phase!=='fight')return;phase='ended';paused=false;stopTTS();const name=result==='win'?'以文证道':result==='lose'?'惜败玄衣客':'平局论道';record.games++;if(result==='win')record.wins++;save();const curr=run;setSpell(result==='win'?'言出封神':result==='lose'?'来日再战':'旗鼓相当','本局结束 · '+name,'#f5dfa9');setTimeout(()=>{if(run!==curr||phase!=='ended')return;show('<div class="eyebrow">论道已毕</div><h2>'+name+'</h2><div class="large_stat">'+(result==='win'?'胜':result==='lose'?'败':'和')+'</div><p>执卷人 '+p.hp+' 气血 · 玄衣客 '+a.hp+' 气血</p><div class="resultgrid"><div><b>'+p.used.size+'</b>有效法诀</div><div><b>'+p.combo+'</b>当前连击</div><div><b>'+record.best+'</b>历史最佳</div></div><button id="retry" class="primary">再战一局</button><button id="backHome" class="secondary">返回论道台</button><p class="tiny">也可以说“重赛”或“归山”</p>','result');$('retry').onclick=start;$('backHome').onclick=home},800);update()}
+function aiAct(){if(phase!=='fight'||paused)return;let pool=getPool(a);if(!pool.length){nextAI=elapsed+4;return}let e=pool[Math.floor(Math.random()*pool.length)];if(difficulty===2&&a.hp<40)pool.sort((x,y)=>y.power-x.power),e=pool[0];e={...e,said:e.txt,partial:false};nextAI=elapsed+[8.2,6.7,5.0][difficulty]+Math.random()*2.1;if(perform(e,'ai')&&tts&&phase==='fight')speak(e.txt,e.group==='英语'?'en-US':'zh-CN')}
+function tick(t){if(!lastTick)lastTick=t;const dt=Math.min(.06,(t-lastTick)/1000);lastTick=t;
+if(phase==='fight'&&!paused){elapsed+=dt;if(elapsed>=nextAI)aiAct();if(elapsed>=90)finish(p.hp>a.hp?'win':p.hp<a.hp?'lose':'draw')}
+if(spellTimer>0){spellTimer-=dt;if(spellTimer<=0&&phase==='fight'&&!paused)setSpell('论道未止，随时出招','诗词、公式与知识皆为法术','#ebdfbe'),spellTimer=0}
+render(dt);if(Math.floor(elapsed*10)%2===0)update();requestAnimationFrame(tick)}
+function help(){if(modalType==='help')return;if(phase==='fight'&&!paused)pause();const list=(mode==='all'?ALL:POEMS).filter(q=>!['flower','chain'].includes(mode)||q.txt.includes(theme));let groups=[...new Set(list.map(e=>e.group))];show('<button id="closeHelp" class="close">×</button><div class="eyebrow">规则库 · '+ALL.length+' 条法诀</div><h2>万象法术册</h2><p>参考答案。念出或自行输入才能施法，同一法诀每局只能用一次。关闭后恢复对战。</p><div class="hints">'+groups.map(g=>'<div class="hintgroup">'+g+'</div>'+list.filter(e=>e.group===g).map(e=>'<div class="hint">'+e.txt+'<small>'+e.author+' · '+e.title+' · '+FX[e.fx][0]+(p.used.has(e.id)?' · 已用':'')+'</small></div>').join('')).join('')+'</div>','help');$('closeHelp').onclick=()=>{if(phase==='home')home();else{hide();if(paused) pause()}}}
+function statsPanel(){if(phase==='fight'&&!paused)pause();show('<button class="close" id="closeStats">×</button><div class="eyebrow">执卷人的道途</div><h2>论道战绩</h2><div class="resultgrid"><div><b>'+record.games+'</b>场次</div><div><b>'+record.wins+'</b>获胜</div><div><b>'+record.casts+'</b>有效施法</div></div><p>最高连击：'+record.best+'。战绩仅保存在当前浏览器。</p>','stats');$('closeStats').onclick=()=>{if(phase==='home')home();else{hide();if(paused)pause()}}}
+function voicePanel(){if(phase==='fight'&&!paused)pause();show('<button class="close" id="closeVoice">×</button><h2>语音指令</h2><p>开战 / 全科大乱斗 / 诗词论道 / 飞花令 / 意象关联 / 暂停 / 继续 / 重赛 / 归山 / 法术册 / 英语识别 / 中文识别 / 对手静音 / 开启对手语音 / 关闭麦克风。</p><p>选英语识别后，说英语短句；可点击识别语言切回中文。对手播报时会暂时停听，防止把对手诗句当成你的答案，点击“打断播报”可优先抢答。</p><p class="tiny">识别能力取决于浏览器及麦克风权限。游戏本身不上传录音；浏览器的语音服务可能需要联网。无语音能力时仍可文字施法。</p>','voice');$('closeVoice').onclick=()=>{if(phase==='home')home();else{hide();if(paused)pause()}}}
+function restartMic(){clearTimeout(restartTimer);if(!speechEnabled||busyTTS)return;const epoch=recognitionEpoch;restartTimer=setTimeout(()=>{if(speechEnabled&&!busyTTS&&epoch===recognitionEpoch&&!micRunning&&!micStarting)launchMic()},320)}
+function launchMic(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){speechEnabled=false;save();status('当前浏览器不支持语音 · 可文字施法');update();return}if(!speechEnabled||busyTTS||micRunning||micStarting)return;const epoch=++recognitionEpoch;let rec;micStarting=true;try{rec=new R();recognition=rec;rec.lang=micLang;rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=3;rec.onstart=()=>{if(epoch!==recognitionEpoch)return;micStarting=false;micRunning=true;status('正在监听 · 开口即施法');update()};rec.onresult=ev=>{if(epoch!==recognitionEpoch||busyTTS)return;for(let i=ev.resultIndex;i<ev.results.length;i++){let row=ev.results[i];let raw=row[0].transcript.trim();if(!row.isFinal){status('正在听…',raw);continue}let n=norm(raw);if(n===norm(aiLastPhrase)&&performance.now()-aiLastEnded<3500)continue;if(n===lastUserSpeech&&performance.now()-lastUserAt<1600)continue;lastUserSpeech=n;lastUserAt=performance.now();let selected=raw;if(!MAP.has(n))for(let j=1;j<row.length;j++)if(MAP.has(norm(row[j].transcript))){selected=row[j].transcript;break}castText(selected,'voice')}};rec.onerror=ev=>{if(epoch!==recognitionEpoch)return;micStarting=false;micRunning=false;if(['not-allowed','service-not-allowed','audio-capture','network'].includes(ev.error)){speechEnabled=false;save();status(ev.error==='network'?'语音服务网络不可用 · 可文字施法':'麦克风不可用 · 请授权或文字施法');recognitionEpoch++;try{rec.abort()}catch{}}else if(ev.error!=='aborted'){status('未听清 · 正在重新连接');restartMic()}update()};rec.onend=()=>{if(epoch!==recognitionEpoch)return;micStarting=false;micRunning=false;recognition=null;update();restartMic()};rec.start();status('正在请求麦克风…')}catch{micStarting=false;micRunning=false;speechEnabled=false;save();status('语音服务启动失败 · 可文字施法');update()}}
+function enableMic(){speechEnabled=true;save();launchMic()}
+function suspendMic(){clearTimeout(restartTimer);recognitionEpoch++;micStarting=false;micRunning=false;let old=recognition;recognition=null;if(old)try{old.abort()}catch{}update()}
+function disableMic(){speechEnabled=false;suspendMic();save();status('语音已关闭 · 可文字施法');update()}
+function setLang(l){micLang=l;suspendMic();if(speechEnabled)restartMic();update()}
+function stopTTS(){++ttsGen;busyTTS=false;if(window.speechSynthesis)try{window.speechSynthesis.cancel()}catch{};aiLastEnded=performance.now();if(speechEnabled)restartMic();update()}
+function speak(text,lang){if(!tts||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;stopTTS();let gen=++ttsGen;aiLastPhrase=text;busyTTS=true;suspendMic();status('对手正在吟诵 · 可打断播报');let u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=1.07;u.pitch=.85;function end(){if(gen!==ttsGen)return;busyTTS=false;aiLastEnded=performance.now();status(speechEnabled?'对手吟诵完毕 · 正在恢复监听':'对手吟诵完毕 · 可继续施法');if(speechEnabled)restartMic();update()}u.onend=end;u.onerror=end;try{window.speechSynthesis.speak(u);setTimeout(()=>{if(gen===ttsGen&&busyTTS){try{window.speechSynthesis.cancel()}catch{}end()}},6500)}catch{end()}update()}
+$('mic').onclick=()=>speechEnabled?disableMic():enableMic();$('lang').onclick=()=>setLang(micLang==='zh-CN'?'en-US':'zh-CN');$('tts').onclick=()=>{tts=!tts;if(!tts)stopTTS();save();update()};$('interrupt').onclick=()=>{stopTTS();status('已打断播报 · 等待监听')};$('spellForm').onsubmit=e=>{e.preventDefault();let s=$('spellInput').value;$('spellInput').value='';castText(s)};$('pause').onclick=pause;$('menu').onclick=home;$('help').onclick=help;$('again').onclick=start;$('stats').onclick=statsPanel;$('voiceHelp').onclick=voicePanel;
+const CV=$('world'),G=CV.getContext('2d'),W=780,H=495;let artTime=0,background=null;
+function shape(ctx,pts,fill,stroke=null,sw=1.5){ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=sw;ctx.lineJoin='round';ctx.stroke()}}
+function ell(ctx,x,y,rx,ry,fill,stroke=null,w=1){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=w;ctx.stroke()}}
+function stroke(ctx,pts,col,width=1.8,cap='round'){ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=col;ctx.lineWidth=width;ctx.lineJoin='round';ctx.lineCap=cap;ctx.stroke()}
+function glow(ctx,x,y,r,color,strength=.3){const gg=ctx.createRadialGradient(x,y,0,x,y,r);gg.addColorStop(0,color+Math.round(strength*255).toString(16).padStart(2,'0'));gg.addColorStop(1,color+'00');ctx.fillStyle=gg;ctx.fillRect(x-r,y-r,r*2,r*2)}
+function seeded(i){let f=Math.sin(i*127.12+28.45)*43758.5453;return f-Math.floor(f)}
+function hill(ctx,y,amp,col,salt){ctx.beginPath();ctx.moveTo(0,H);ctx.lineTo(0,y);for(let i=0;i<=31;i++){let x=i*26, h=Math.sin(i*.49+salt)*amp*.4+Math.sin(i*.93+salt)*amp*.17+seeded(i+salt*9)*amp*.39;ctx.lineTo(x,y-h)}ctx.lineTo(W,H);ctx.closePath();ctx.fillStyle=col;ctx.fill()}
+function pagoda(ctx,x,y,k){ctx.save();ctx.translate(x,y);ctx.scale(k,k);let ink='#23464a';ctx.fillStyle='#38595a';ctx.fillRect(-13,-67,26,65);for(let i=0;i<3;i++){let yy=-20-i*23,ww=33-i*7;shape(ctx,[[-ww,yy],[-ww+8,yy-5],[-17,yy-9],[0,yy-25],[17,yy-9],[ww-8,yy-5],[ww,yy]],ink);for(let j=-1;j<=1;j++)ctx.fillRect(j*8-2,yy+3,4,11)}stroke(ctx,[[0,-72],[0,-82]],ink,2);ctx.restore()}
+function makeBackground(){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');let sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#102b3c');sky.addColorStop(.38,'#426a6b');sky.addColorStop(.72,'#789b8a');sky.addColorStop(1,'#1e484c');x.fillStyle=sky;x.fillRect(0,0,W,H);
+glow(x,387,74,185,'#f3dec0',.25);ell(x,387,74,54,54,'#eddbc3','#f5ebd2',1.7);ell(x,395,62,13,7,'#cfbea553');ell(x,359,85,12,17,'#cfbea538');
+for(let i=0;i<60;i++){let px=seeded(i*3)*W,py=seeded(i*3+1)*180;ell(x,px,py,seeded(i*3+2)*1.4+.2,.65,'#e6f1dd61')}
+hill(x,226,105,'#638784',4);hill(x,259,132,'#406f6e',18);hill(x,286,98,'#315c60',7);hill(x,319,167,'#25484e',13);
+for(let i=0;i<8;i++){let vx=45+i*110+seeded(i)*20,vy=210+seeded(90+i)*80;pagoda(x,vx,vy,.35+seeded(140+i)*.41)}
+for(let i=0;i<25;i++){let yy=209+i*7,xx=seeded(225+i)*W,len=50+seeded(i+120)*240;let gg=x.createLinearGradient(xx-len,0,xx+len,0);gg.addColorStop(0,'#b5dbc300');gg.addColorStop(.5,'#d4e9d04a');gg.addColorStop(1,'#b5dbc300');ell(x,xx,yy,len,9,gg)}
+shape(x,[[0,330],[780,330],[780,495],[0,495]],'#163b42');
+const floor=x.createLinearGradient(0,330,0,495);floor.addColorStop(0,'#748d8555');floor.addColorStop(1,'#102e38');x.fillStyle=floor;x.fillRect(0,330,W,165);
+for(let i=0;i<12;i++){let vx=i*86-100;stroke(x,[[390+(vx-390)*.22,330],[vx,495]],'#93a29a25',1)}for(let i=0;i<7;i++){let yy=335+i*i*4;stroke(x,[[0,yy],[780,yy]],'#bfcaab24',1)}
+ell(x,390,385,350,88,'#a6e0ca0b','#bccc9d66',2);ell(x,390,385,318,78,null,'#bccc9d42',1.7);ell(x,390,385,236,55,null,'#bccc9d21',1);for(let i=0;i<32;i++){let a=i*Math.PI/16;let px=390+318*Math.cos(a),py=385+78*Math.sin(a);stroke(x,[[px,py],[390+331*Math.cos(a),385+82*Math.sin(a)]],'#cbbd8a80',2)}
+for(let i=0;i<650;i++){let px=seeded(i*3+551)*W,py=seeded(i*3+552)*H;ell(x,px,py,.6,.6,seeded(i*3+553)>.5?'#ffffff12':'#0e24251d')}
+return c}
+function character(x,y,facing,col,enemy,active){const c=G, b=Math.sin(artTime*2.25+(enemy?2:0))*2;let attack=active?Math.sin(Math.min(active.age/.75,1)*Math.PI)*11:0;c.save();c.translate(x+attack*facing,y+b);c.scale(facing,1);
+ell(c,0,7,70,13,'#071f27a0');ell(c,0,7,60,12,null,col+'45',1.8);
+glow(c,0,-93,104,col,.13);let fold=enemy?'#733e50':'#2d7b78', hem=enemy?'#4f2d44':'#1d4e5b', main=enemy?'#c88983':'#a2d4c4', trim=enemy?'#f2bd99':'#f8e8b7';
+const sway=Math.sin(artTime*2.4)*4;
+shape(c,[[-10,-130],[-54,-113],[-76,-82],[-51,-75],[-34,-91],[-37,-45],[-54,-3],[-22,5],[-6,-12],[12,4],[48,0],[29,-43],[30,-90],[48,-79],[63,-101],[29,-128]],hem,'#0d3038',2.2);
+shape(c,[[-9,-130],[-33,-91],[-20,-56],[-35,-14],[-8,-3],[9,-19],[32,-6],[17,-52],[24,-91],[7,-129]],main,'#0c3038',2.3);
+shape(c,[[-35,-83],[-62,-89],[-75,-37+sway],[-48,-42],[-19,-76]],fold,'#102f39',2.4);
+shape(c,[[24,-117],[41,-110],[67,-82],[53,-66],[28,-85],[10,-104]],fold,'#122f3b',2.1);
+shape(c,[[-34,-108],[-8,-119],[3,-103],[-10,-82]],'#f6e6c4','#2e4942',1.2);
+shape(c,[[7,-120],[25,-105],[12,-79],[-7,-89]],'#f7ead6','#2e4942',1.2);
+shape(c,[[-22,-65],[25,-64],[25,-56],[-20,-55]],trim,'#725e50',1.1);
+stroke(c,[[-13,-54],[-18,-20],[ -13,-8]],trim+'a0',2.2);stroke(c,[[14,-55],[21,-22],[31,-10]],trim+'92',2.2);
+shape(c,[[-25,-146],[-42,-132],[-37,-105],[-25,-115],[-8,-121],[3,-112],[13,-127],[27,-113],[34,-143],[15,-166],[-17,-164]],'#132f3a','#0b1b28',2);
+ell(c,-2,-143,23,28,'#f4d9ba','#132a36',1.6);shape(c,[[-25,-145],[-23,-166],[-1,-176],[21,-168],[23,-151],[11,-146],[4,-161],[-1,-146],[-8,-156],[-21,-144]],'#233540','#0a2330',1.7);
+ell(c,2,-175,11,10,'#233540','#132630',1.7);shape(c,[[-7,-178],[0,-189],[14,-178],[4,-173]],trim,'#334749',1.1);
+stroke(c,[[7,-145],[17,-145]],'#324047',1.7);stroke(c,[[-14,-145],[-5,-144]],'#324047',1.7);stroke(c,[[7,-132],[3,-130],[-4,-131]],'#99665d',1.3);
+shape(c,[[23,-85],[36,-86],[39,-76],[26,-73]],'#f0d3b6','#253d45',1.1);
+if(enemy){stroke(c,[[33,-80],[64,-119],[72,-158]],'#c8dfde',4);stroke(c,[[33,-80],[72,-158]],'#fff0bc',1.4);shape(c,[[67,-156],[76,-172],[79,-155]],'#e3e5d7','#f0d1a4',1)}
+else{shape(c,[[28,-94],[58,-103],[52,-66],[25,-62]],'#e7d1a2','#172b32',1.4);stroke(c,[[33,-87],[53,-93]],'#6e7c64',1.4);stroke(c,[[31,-79],[53,-86]],'#6e7c64',1.3);stroke(c,[[33,-71],[51,-78]],'#6e7c64',1.3)}
+c.restore()}
+function ring(x,y,r,color,a=0,opacity=1){G.save();G.translate(x,y);G.rotate(a);G.globalAlpha=opacity;G.strokeStyle=color;G.lineWidth=2;G.beginPath();G.arc(0,0,r,0,7);G.stroke();G.beginPath();G.arc(0,0,r*.76,.1,Math.PI*1.9);G.stroke();for(let i=0;i<8;i++){let q=i*Math.PI/4;stroke(G,[[Math.cos(q)*r*.81,Math.sin(q)*r*.81],[Math.cos(q)*r*1.13,Math.sin(q)*r*1.13]],color,2)}G.restore()}
+function spellDraw(e){let alpha=Math.max(0,1-e.age/1.5),t=Math.min(1,e.age/.8),dir=e.by==='you'?1:-1,sx=e.by==='you'?180:600,ex=e.by==='you'?600:180,sy=253,ey=245,px=sx+(ex-sx)*t,py=sy-Math.sin(t*Math.PI)*74;let col=e.color;G.save();G.globalAlpha=Math.min(1,alpha*1.35);G.shadowColor=col;G.shadowBlur=18;
+glow(G,sx,203,100,col,.2);ring(sx,202,62+e.age*12,col,artTime*.5,alpha*.85);
+let char=({moon:'月',water:'水',wind:'风',bird:'鹏',mountain:'岳',rain:'雨',flower:'花',fire:'炎',snow:'雪',sun:'日',gold:'金',sword:'剑',math:'∑',force:'力',thunder:'雷'})[e.fx];
+G.font='bold 64px "Noto Serif SC", serif';G.textAlign='center';G.textBaseline='middle';G.fillStyle=col+'66';G.fillText(char,sx,168);G.font='bold 15px sans-serif';G.fillStyle=col;G.fillText(e.avatar,sx,104);
+if(e.fx==='bird'){G.save();G.translate(px,py);G.scale(dir,1);let wing=Math.sin(artTime*18)*20;shape(G,[[0,-9],[-37,-15],[-67,-58-wing],[-70,-24],[-48,4],[-13,20],[0,12],[18,24],[45,-1],[58,-40+wing],[27,-22],[10,-13]],col,'#fff8d8',2);shape(G,[[5,-15],[18,-23],[32,-11],[14,-8]],'#fff4bd');G.restore()}
+else if(e.fx==='water'||e.fx==='rain'){G.lineWidth=11;for(let j=0;j<5;j++){G.beginPath();for(let i=0;i<=20;i++){let f=i/20,x=sx+(px-sx)*f,y=sy-Math.sin(f*t*Math.PI)*73+Math.sin(i*.48+e.age*18+j)*8+j*7-15;i?G.lineTo(x,y):G.moveTo(x,y)}G.strokeStyle=j%2?col+'74':'#d6faffbb';G.stroke()}ell(G,px,py,22,34,col+'ad')}
+else if(e.fx==='thunder'){for(let j=0;j<3;j++){let pts=[[sx,sy]];for(let i=1;i<9;i++)pts.push([sx+(px-sx)*i/9,sy+(py-sy)*i/9+(seeded(i+j*9+Math.floor(e.age*25))-.5)*35]);pts.push([px,py]);stroke(G,pts,col,j?3:8);stroke(G,pts,'#f3efff',1.8)}}
+else if(e.fx==='mountain'||e.fx==='force'){shape(G,[[px-dir*65,py+38],[px-dir*36,py-8],[px-dir*21,py+10],[px+4,py-58],[px+dir*29,py-6],[px+dir*55,py+38]],col+'b6','#fff1c4',2)}
+else if(e.fx==='math'){ring(px,py,48,col,e.age*3);G.font='bold 31px serif';G.fillStyle=col;G.fillText('∑  π',px,py);shape(G,[[px,py-37],[px+33,py+20],[px-33,py+20]],null,col,2)}
+else if(e.fx==='flower'||e.fx==='snow'){for(let i=0;i<11;i++){let q=i*2.4+artTime*3,rad=10+i*4;G.save();G.translate(px+Math.cos(q)*rad,py+Math.sin(q)*rad*.65);G.rotate(q);ell(G,0,0,10,4,col+'df');G.restore()}ring(px,py,39,col,artTime,e.age<.8?1:alpha)}
+else if(e.fx==='moon'||e.fx==='sun'||e.fx==='gold'){glow(G,px,py,85,col,.38);ell(G,px,py,33,33,col+'cb','#fff9d9',2);if(e.fx==='moon')ell(G,px+10*dir,py-7,23,23,'#294b5e');else ring(px,py,42,col,artTime*2)}
+else{for(let i=0;i<7;i++){let off=6*i, xx=px-dir*off,yy=py+Math.sin(i*1.8+t*5)*13;shape(G,[[xx+dir*35,yy],[xx-dir*12,yy-9],[xx-dir*45,yy],[xx-dir*12,yy+9]],col+'a9','#fff7dc',1.6)}}
+if(e.age>.65){let tt=(e.age-.65);ring(ex,ey,24+tt*94,col,tt*2,alpha);G.font='900 34px sans-serif';G.fillStyle=e.by==='you'?'#fff2b1':'#ffb8a6';G.strokeStyle='#152933';G.lineWidth=5;G.strokeText(e.damage?'−'+e.damage:'抵消',ex,ey-65-tt*58);G.fillText(e.damage?'−'+e.damage:'抵消',ex,ey-65-tt*58)}
+G.restore()}
+function render(dt){artTime+=dt;if(!background)background=makeBackground();G.drawImage(background,0,0);
+for(let i=0;i<30;i++){let xx=(seeded(i+777)*W+artTime*(4+i%5)*3)%W, yy=140+seeded(i+818)*244+Math.sin(i+artTime*.7)*6;ell(G,xx,yy,1.1+seeded(i)*1.6,.9,'#deefd199')}
+const left=events.find(v=>v.by==='you'&&v.age<.8),right=events.find(v=>v.by==='ai'&&v.age<.8);
+if(p.shield){ell(G,181,302,73,98,'#9af4cf0b','#a5eed888',2);ring(181,302,65,'#a5eed8',artTime*.2,.34)}
+if(a.shield){ell(G,599,302,73,98,'#f8c0a00e','#f8c0a080',2);ring(599,302,65,'#f8c0a0',-artTime*.2,.34)}
+character(181,367,1,'#a5efd2',false,left);character(599,367,-1,'#ebad96',true,right);events.forEach(e=>{spellDraw(e);e.age+=dt});events=events.filter(e=>e.age<1.5);
+G.font='600 16px sans-serif';G.textAlign='center';G.fillStyle='#dbecdb';G.fillText('执卷人',181,402);G.fillStyle='#f1c0ab';G.fillText('玄衣客',599,402);
+if(phase==='home'){G.globalAlpha=.48;ring(390,272,44,'#e2d7a6',artTime*.5);G.globalAlpha=1}
+}
+home();if(speechEnabled)restartMic();requestAnimationFrame(tick);
+</script></body></html>

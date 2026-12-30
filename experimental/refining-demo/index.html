@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5ecd9">
+<meta name="description" content="简易洗练 H5 试玩：锁定词条、洗练对比、遇红停手，免费材料反复体验。">
+<title>咸鱼之王 · 洗练小屋</title>
+<style>
+:root{--ink:#35322d;--muted:#786d5d;--paper:#fffaf0;--cream:#f5ecd9;--line:#ddceb5;--orange:#e86f39;--red:#d54843;--green:#2f7662;--shadow:0 5px 0 #ddceb5;--r:20px;color-scheme:light;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:16px}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);min-height:100svh;background:#dfe7dd;background-image:radial-gradient(ellipse at 15% 5%,#f9e7c9 0,transparent 48%),radial-gradient(ellipse at 100% 95%,#99b5a6 0,transparent 55%)}button,input{font:inherit}button{color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible{outline:3px solid #247b95;outline-offset:3px}button:active:not(:disabled){transform:translateY(2px)}svg{width:1em;height:1em;display:inline-block;flex-shrink:0;vertical-align:middle}button svg{pointer-events:none}.defs{position:absolute;width:0;height:0;overflow:hidden}.game{max-width:1040px;margin:28px auto;background:var(--cream);border:2px solid #b7aa91;border-radius:28px;box-shadow:0 18px 60px #26372d26;overflow:hidden;position:relative}.topbar{padding:20px 24px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid var(--line);background:#fffaf096}.brand{display:flex;align-items:center;gap:12px}.brand-mark{display:grid;place-items:center;width:44px;height:44px;background:#ed8549;border:2px solid #6d422a;border-radius:15px;box-shadow:0 3px 0 #b97247;transform:rotate(-5deg)}.brand-mark svg{width:32px;height:32px;color:#fff5d5}.eyebrow{font-size:.75rem;color:var(--muted);letter-spacing:.13em;margin:0 0 2px}h1{font-size:1.45rem;letter-spacing:.08em;margin:0;font-weight:900}.top-actions{display:flex;gap:9px;align-items:center}.icon-button{width:40px;height:40px;border:1px solid var(--line);background:var(--paper);border-radius:12px;display:grid;place-items:center}.icon-button svg{width:22px;height:22px}.wallet{display:flex;align-items:center;gap:8px;padding:6px 7px 6px 12px;background:#e8e0cc;border-radius:24px;border:1px solid #d3c5aa}.wallet svg{width:24px;height:24px;color:#478875}.wallet span{font-size:.875rem;font-weight:800;font-variant-numeric:tabular-nums}.wallet button{border:0;border-radius:50%;width:29px;height:29px;background:#fffaf0;color:var(--green);font-size:23px;line-height:1}.workspace{display:grid;grid-template-columns:42% 58%;padding:22px;gap:0}.equipment-side{padding-right:22px}.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}.section-title h2{font-size:1rem;margin:0;font-weight:800}.tag{background:#e6dbbd;border:1px solid #d8caac;border-radius:7px;padding:3px 8px;color:#756745;font-size:.75rem;white-space:nowrap}.stage{height:277px;position:relative;border:1px solid #e5caa1;border-radius:20px;background:#f9e4bc;background-image:radial-gradient(ellipse at 50% 48%,#fff4d7 0,transparent 65%);overflow:hidden;display:flex;align-items:center;justify-content:center}.stage::after{content:"";position:absolute;height:33%;width:130%;left:-15%;bottom:-18%;border:2px solid #dcbe92;border-radius:50%;background:#eed1a4}.stage-label{position:absolute;top:14px;left:15px;border:1px solid #d7b97c;border-radius:6px;color:#82663d;background:#fff6dbad;font-size:.75rem;padding:4px 8px;z-index:1}.stage-cloud{position:absolute;width:77px;height:17px;border:1px solid #e3c99a;border-radius:50%;background:#fff7df6e;top:65px;right:20px;transform:rotate(-8deg)}.stage-cloud:after{content:"";position:absolute;width:52px;height:13px;border:1px solid #e3c99a;border-radius:50%;left:-220px;top:91px}.mascot{position:relative;width:205px;height:205px;z-index:1;animation:bob 3.8s ease-in-out infinite;filter:drop-shadow(0 9px 0 #a8723320)}.mascot svg{width:100%;height:100%}.gear-float{position:absolute;bottom:35px;right:21px;width:74px;height:78px;display:grid;place-items:center;border:2px solid #8e4c2a;border-radius:15px;background:linear-gradient(140deg,#fff4b9,#ebae4e);box-shadow:0 4px 0 #be7b42;transform:rotate(9deg);z-index:2}.gear-float svg{width:58px;height:58px;filter:drop-shadow(0 2px 0 #ab6a4744)}.speech{position:absolute;left:15px;bottom:16px;z-index:3;background:#fffaf2;border:1px solid #d8bc91;border-radius:12px 12px 12px 3px;font-size:.8rem;padding:8px 11px;color:#7d6345}.equipment-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}.equipment-button{border:2px solid #dacaae;border-radius:13px;position:relative;background:#f6eedc;padding:9px 4px 7px;transition:background .15s}.equipment-button[aria-selected="true"]{border-color:#d97943;background:#fff5db;box-shadow:0 3px 0 #c88754}.equipment-button svg{width:43px;height:43px;display:block;margin:0 auto 4px}.equipment-button span{font-size:.875rem;font-weight:700}.pending-dot{position:absolute;right:6px;top:6px;width:8px;height:8px;background:var(--red);border-radius:50%;border:1px solid #fff}.equipment-description{padding:16px 2px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px}.equipment-name{font-weight:850;font-size:1.05rem;letter-spacing:.04em}.equipment-name small{display:block;font-size:.75rem;font-weight:400;color:var(--muted);margin-top:5px;letter-spacing:0}.score{text-align:right;font-size:1.25rem;font-weight:900;color:#aa7134;font-variant-numeric:tabular-nums}.score small{display:block;font-size:.75rem;font-weight:400;color:var(--muted);margin-bottom:2px}.workshop-note{font-size:.82rem;color:var(--muted);line-height:1.8;padding:13px 15px;margin-top:12px;background:#e8dfcc7a;border:1px dashed #cdbd9f;border-radius:12px;display:flex;gap:8px}.workshop-note svg{width:20px;height:20px;align-self:center;color:#a27b46}.refine-side{min-width:0;border-left:1px solid var(--line);padding-left:22px}.attributes-card{border-radius:18px;border:1px solid #dcccad;background:var(--paper);padding:16px;box-shadow:0 4px 0 #e0d3b9}.attributes-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:6px}.attributes-heading h2{font-size:1rem;margin:0;font-weight:850}.text-button{border:0;background:none;color:#867255;padding:4px 0;font-size:.8125rem;text-decoration:underline;text-underline-offset:3px}.compare-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 43px;gap:8px;color:#8c7b65;font-size:.75rem;margin:0 0 7px;padding:0 11px}.compare-head span:nth-child(2){text-align:center}.attr-row{min-height:61px;background:#f4eddf;border:1px solid #e6dac5;border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 43px;align-items:center;gap:8px;padding:8px 9px;margin-top:8px;position:relative;transition:border-color .15s,background .15s}.attr-row.is-locked{background:#eee8d7;border-color:#bfb58c}.attr-info{min-width:0;display:flex;flex-direction:column;gap:3px}.attr-name{font-size:.875rem;font-weight:750;white-space:nowrap}.attr-name::before{content:"";width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--tone);margin-right:6px;vertical-align:middle}.attr-value{padding-left:12px;font-size:.875rem;font-weight:800;color:var(--tone);font-variant-numeric:tabular-nums;white-space:nowrap}.attr-new{text-align:center;min-width:0}.attr-new .attr-value{padding:0}.attr-new .attr-name{font-size:.8125rem}.attr-new .attr-name::before{display:none}.empty-candidate{color:#b3a58e;font-size:.875rem;letter-spacing:.03em}.same-candidate{font-size:.75rem;color:#95866f}.lock-button{width:40px;height:40px;padding:0;display:grid;place-items:center;background:#fffaf0;border:1px solid #d5c6aa;border-radius:10px;color:#988976}.lock-button svg{width:19px;height:19px}.lock-button[aria-pressed="true"]{background:#f1d8a1;border-color:#bc974d;color:#785923}.lock-button:disabled{opacity:.5}.is-red{background:#fff1e9;border-color:#eac1ae}.is-red::after{content:"红";position:absolute;right:57px;top:4px;font-size:.625rem;border:1px solid #d9907c;padding:0 2px;border-radius:2px;color:#b85547;pointer-events:none}.lock-hint{display:flex;align-items:center;justify-content:space-between;font-size:.75rem;color:#8a7a62;margin-top:12px;gap:8px}.result-banner{margin-top:12px;padding:11px 12px;border-radius:10px;background:#efe6d1;min-height:48px;display:flex;align-items:center;gap:9px}.result-icon{font-size:1.1rem}.result-message{font-size:.8125rem;line-height:1.65;flex:1}.result-message strong{font-size:.875rem;color:#675134}.result-banner.good{background:#e6eedb}.result-banner.good strong{color:#376a48}.result-banner.legend{background:#fce0cd}.result-banner.legend strong{color:#b54d32}.pity{padding:18px 1px 14px}.pity-label{display:flex;align-items:center;justify-content:space-between;font-size:.8125rem;gap:5px}.pity-label b{color:#aa733b;font-weight:600}.pity-label span{color:#8e7b5d;font-size:.75rem}.meter{height:6px;background:#ddcfb5;border-radius:4px;overflow:hidden;margin-top:9px}.meter-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#ddb46a,#dd743b);width:0;transition:width .3s}.controls{position:relative}.cost-line{display:flex;justify-content:space-between;align-items:center;font-size:.8125rem;margin-bottom:10px;color:#827055}.cost-line b{color:#4c7661}.cost-line svg{width:18px;height:18px}.fast-switch{display:flex;align-items:center;gap:7px;cursor:pointer}.fast-switch input{accent-color:#66896d;width:16px;height:16px;margin:0}.action-row{display:grid;grid-template-columns:1fr 1.35fr;gap:12px}.action-button{height:53px;border-radius:13px;border:2px solid #ceaa70;background:#fae7bf;box-shadow:0 4px 0 #d5bb8a;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:850;font-size:1.02rem;white-space:nowrap}.action-button.primary{background:#ed8c46;color:#4e2f1c;border-color:#bc6533;box-shadow:0 4px 0 #aa602f}.action-button.accept{background:#658c65;border-color:#3e6849;box-shadow:0 4px 0 #335d3e;color:white}.action-button:disabled{opacity:.55;filter:grayscale(.2)}.action-button svg{width:22px;height:22px}.batch-caption{text-align:center;font-size:.75rem;color:#8d7c63;line-height:1.5;margin:11px 0 0;min-height:18px}.statistics{padding:18px 24px;border-top:1px solid #dbccb0;display:grid;grid-template-columns:repeat(3,1fr);background:#e9dfc8a6;position:relative}.stat{text-align:center;border-right:1px solid #d8c8aa}.stat:last-child{border:0}.stat b{font-size:1.08rem;display:block;font-variant-numeric:tabular-nums;color:#74613f}.stat span{font-size:.75rem;color:#968365;display:block;margin-top:4px}.footer{padding:12px 24px;display:flex;align-items:center;justify-content:space-between;font-size:.75rem;color:#99876c;gap:8px;background:#f0e6d0}.footer button{font-size:.75rem}.save-status{display:flex;gap:4px;align-items:center}.save-status svg{width:14px;height:14px}.busy .mascot{animation:forge-shake .12s ease-in-out infinite}.busy .gear-float{animation:forge-glow .6s ease-in-out infinite}.busy .attr-row .empty-candidate{animation:blink .3s ease-in-out infinite}.new-result .attr-new{animation:reveal .4s ease-out both}.new-result .attr-row:nth-child(2) .attr-new{animation-delay:.08s}.new-result .attr-row:nth-child(3) .attr-new{animation-delay:.14s}.new-result .attr-row:nth-child(4) .attr-new{animation-delay:.2s}.toast{position:fixed;left:50%;bottom:max(25px,env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#36392fed;color:#fff9ed;padding:12px 18px;border-radius:13px;z-index:100;max-width:min(90vw,440px);font-size:.875rem;line-height:1.6;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;box-shadow:0 8px 28px #24251c33;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}dialog{border:2px solid #bca789;border-radius:22px;background:#fffaf0;color:var(--ink);padding:0;width:min(450px,calc(100vw - 30px));max-height:85svh;box-shadow:0 20px 90px #211b1366}dialog::backdrop{background:#272b2366;backdrop-filter:blur(3px)}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e4d7bf;position:sticky;top:0;background:#fffaf0;z-index:1}.dialog-head h2{font-size:1.1rem;margin:0}.dialog-body{padding:17px 20px 22px;line-height:1.8;font-size:.875rem}.dialog-body p{margin:0 0 14px}.dialog-body h3{font-size:.95rem;margin:16px 0 8px}.dialog-body ul{padding-left:22px;margin:0 0 14px}.dialog-body li{margin-bottom:5px}.tier-table{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;text-align:center;margin:12px 0}.tier-table div{border:1px solid #e5d7bd;background:#f5eedf;border-radius:9px;padding:8px 2px;font-size:.75rem}.tier-table b{display:block;font-size:.875rem}.fine-print{font-size:.75rem!important;color:#978366}.supply-card{text-align:center;padding:10px 0 16px}.supply-card>svg{width:73px;height:73px;color:#65977c;filter:drop-shadow(0 4px 0 #c3d4b0)}.supply-card strong{display:block;font-size:1.8rem;color:#487859;letter-spacing:.04em}.wide{width:100%}.history-item{padding:12px 0;border-bottom:1px solid #e9dfca}.history-title{display:flex;justify-content:space-between;font-size:.8125rem}.history-title span{color:#918064;font-size:.75rem}.history-attrs{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:.75rem}.history-attrs span{color:var(--tone)}.empty-history{text-align:center;padding:30px 10px;color:#9d8c6f}.modal-actions{display:flex;gap:12px;margin-top:18px}.modal-actions button{flex:1;font-size:.9rem}.burst{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:10}.burst i{position:absolute;width:8px;height:12px;border-radius:2px;left:50%;top:30%;background:var(--c);animation:confetti 1.1s ease-out forwards;transform:rotate(var(--r))}.keyboard-hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#667266;font-size:.75rem;pointer-events:none}.visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}@keyframes forge-shake{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg) translateY(-3px)}}@keyframes forge-glow{50%{filter:brightness(1.35);box-shadow:0 0 28px #ffbf51}}@keyframes blink{50%{opacity:.3}}@keyframes reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@keyframes confetti{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@media(min-width:1100px){.game{margin-top:max(35px,calc((100svh - 735px)/2))}}@media(max-width:700px){body{background:var(--cream)}.game{max-width:480px;margin:0 auto;min-height:100svh;border:0;border-radius:0;box-shadow:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.topbar{padding:13px 16px 12px}.brand{gap:9px}.brand-mark{width:37px;height:37px;border-radius:12px}.brand-mark svg{width:27px;height:27px}.eyebrow{font-size:.65rem;letter-spacing:.08em}h1{font-size:1.15rem}.top-actions{gap:6px}.wallet{gap:4px;padding-left:7px}.wallet svg{width:20px;height:20px}.wallet span{font-size:.8125rem}.wallet button{width:25px;height:25px;font-size:21px}.top-actions>.icon-button{width:33px;height:33px;border-radius:10px}.top-actions>.icon-button svg{width:19px;height:19px}.workspace{display:block;padding:15px 16px 16px}.equipment-side{padding:0}.section-title{display:none}.stage{height:147px;border-radius:16px}.mascot{height:155px;width:155px;margin-top:1px}.stage-label{top:11px;left:12px;font-size:.7rem}.stage-cloud{top:32px;right:25px}.stage-cloud:after{left:-250px;top:60px}.gear-float{right:25px;bottom:29px;width:61px;height:63px;border-radius:12px}.gear-float svg{width:49px;height:49px}.speech{left:12px;bottom:13px;font-size:.7rem;padding:6px 9px;max-width:143px}.equipment-tabs{margin-top:10px;gap:9px}.equipment-button{display:flex;align-items:center;justify-content:center;gap:3px;padding:8px 3px;border-radius:11px}.equipment-button svg{width:28px;height:28px;margin:0}.equipment-button span{font-size:.8125rem}.equipment-description{padding:14px 2px 13px}.equipment-name{font-size:.95rem}.equipment-name small{font-size:.7rem;display:inline;margin-left:6px}.score{font-size:1rem;display:flex;align-items:center;gap:6px}.score small{display:inline;font-size:.7rem;margin:0}.workshop-note{display:none}.refine-side{border:0;padding:0}.attributes-card{padding:12px;border-radius:16px}.attributes-heading{margin-bottom:11px}.attributes-heading h2{font-size:.9375rem}.compare-head{font-size:.7rem;margin-bottom:6px}.attr-row{min-height:54px;padding:6px 8px;margin-top:7px;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 41px}.attr-name{font-size:.8125rem}.attr-value{font-size:.8125rem}.attr-new .attr-name{font-size:.75rem}.lock-button{width:38px;height:38px}.attr-info{gap:1px}.empty-candidate{font-size:.8125rem}.lock-hint{font-size:.7rem;margin-top:10px}.result-banner{min-height:42px;padding:8px 10px;margin-top:10px}.result-message{font-size:.75rem}.result-message strong{font-size:.8125rem}.pity{padding:14px 1px 12px}.pity-label{font-size:.75rem}.pity-label span{font-size:.7rem}.cost-line{font-size:.75rem}.action-button{height:51px;font-size:1rem;border-radius:12px}.batch-caption{font-size:.7rem;margin:10px 0 0}.statistics{padding:13px 16px}.stat b{font-size:.95rem}.stat span{font-size:.7rem}.footer{padding:10px 16px;font-size:.65rem}.footer button{font-size:.7rem}.keyboard-hint{display:none}}
+@media(max-width:360px){.topbar{padding-left:12px;padding-right:12px}.workspace{padding-left:12px;padding-right:12px}.brand-mark{display:none}.wallet span{font-size:.75rem}.stage{height:130px}.mascot{width:143px;height:143px}.gear-float{right:17px;width:51px;height:54px;bottom:26px}.gear-float svg{width:42px;height:42px}.speech{max-width:127px;font-size:.65rem}.equipment-name small{display:none}.attr-row,.compare-head{gap:4px}.attr-row{padding:6px}.attributes-card{padding:10px}.attr-name{font-size:.75rem}.action-row{gap:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+[hidden]{display:none!important}
+@media(max-width:700px){.game{padding-bottom:calc(131px + env(safe-area-inset-bottom))}.controls{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,480px);z-index:20;background:#f5ecd9f5;border-top:1px solid #d7c6a6;padding:11px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px #80694312;backdrop-filter:blur(10px)}.eyebrow,.stage-label,.speech,.equipment-name small,.score small,.compare-head,.lock-hint,.pity-label span,.batch-caption,.stat span,.footer,.footer button{font-size:.75rem}.equipment-button span,.attr-name,.attr-value,.attr-new .attr-name,.empty-candidate,.pity-label,.cost-line{font-size:.875rem}.is-red::after{display:none}.footer{flex-wrap:wrap}.toast{bottom:calc(146px + env(safe-area-inset-bottom))}}
+.equipment-button span{white-space:nowrap}
+@media(max-width:360px){.equipment-button{gap:2px}.equipment-button svg{width:21px;height:25px}.stage{height:122px}.mascot{width:132px;height:132px}}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<symbol id="i-fish" viewBox="0 0 32 32"><path d="M7 11 1 6v20l7-6c4 8 19 6 22-4C24 6 13 4 7 11Z" fill="currentColor" stroke="#704329" stroke-width="1.8" stroke-linejoin="round"/><path d="m15 6 2-4 5 5M13 23l5 5 2-5" fill="#f1c161" stroke="#704329" stroke-width="1.5"/><circle cx="23" cy="14" r="1.6" fill="#704329"/></symbol>
+<symbol id="i-stone" viewBox="0 0 32 32"><path d="m8 4 16 1 5 12-13 12L3 16Z" fill="#a2c6a5" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m8 4 4 12 12-11M3 16h9l4 13M29 17l-17-1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m13 7 3 2-4 5" fill="none" stroke="#e9f7d9" stroke-width="2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor" opacity=".2"/><rect x="5" y="10" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10V7a4 4 0 0 1 7.7-1.5M12 14v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 8.8a2.6 2.6 0 1 1 4.3 2c-1.7 1.2-1.8 1.3-1.8 2.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-hammer" viewBox="0 0 24 24"><path d="m4 20 9-10 3 3-9 10Z" fill="#aa7041" stroke="currentColor" stroke-width="1.5"/><path d="m8 5 5-4 9 8-4 5-5-4-3 1-4-4Z" fill="#ffe0a4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+<symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 5v5h5m4-3v6l4 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="gear-weapon" viewBox="0 0 64 64"><path d="m16 58 31-45" stroke="#55372f" stroke-width="7" stroke-linecap="round"/><path d="m16 57 28-42" stroke="#bb763e" stroke-width="3" stroke-linecap="round"/><path d="m39 23-5-10 7 1L51 3l2 15 6 4-13 10Z" fill="#f4d18b" stroke="#603b31" stroke-width="2.5" stroke-linejoin="round"/><path d="m47 12-5 14 10-7" fill="#d7784a" stroke="#603b31" stroke-width="1.5"/><path d="m31 31 15 9-5 8-3-9-11-2" fill="#b84039" stroke="#603b31" stroke-width="2"/><path d="m13 52 7 5" stroke="#f7d497" stroke-width="2.5"/></symbol>
+<symbol id="gear-helmet" viewBox="0 0 64 64"><path d="M27 17c-2-9 6-12 13-12l-2 13" fill="#b84b3b" stroke="#603b31" stroke-width="2.3"/><path d="M12 35c0-17 8-22 20-22s21 5 21 22l-5 20-12-5h-8l-12 5Z" fill="#e7b970" stroke="#603b31" stroke-width="2.5" stroke-linejoin="round"/><path d="M20 32v13l10-3 14 3V32l-12-5Z" fill="#684737" stroke="#603b31" stroke-width="2"/><path d="m31 15-5 15 6 9 6-9-5-15" fill="#f8d998" stroke="#603b31" stroke-width="2"/><path d="m12 30 11-5M52 30l-11-5" stroke="#fff0bb" stroke-width="2"/></symbol>
+<symbol id="gear-armor" viewBox="0 0 64 64"><path d="m23 9 9 5 9-5 15 11-6 14-7-3 4 24H17l4-24-7 3-6-14Z" fill="#73857b" stroke="#364a45" stroke-width="2.5" stroke-linejoin="round"/><path d="m23 9 9 11L41 9l3 20-12 10-12-10Z" fill="#d9b26c" stroke="#485247" stroke-width="2"/><path d="m27 22 5 3 5-3-5 10Z" fill="#b95743" stroke="#664b33" stroke-width="1.5"/><path d="m21 37 11 6 11-6M20 45l12 5 12-5" fill="none" stroke="#b8c0a4" stroke-width="2"/><path d="m14 17 8 6-5 6-6-4m39-8-8 6 5 6 6-4" fill="#d9b26c" stroke="#485247" stroke-width="2"/></symbol>
+<symbol id="gear-boots" viewBox="0 0 64 64"><path d="m27 8 20 1-4 27 9 9c3 4 2 10-4 10H18c-5 0-6-7-2-10l14-10Z" fill="#b76e4b" stroke="#5d4032" stroke-width="2.5" stroke-linejoin="round"/><path d="m24 8 25 1-1 10-21-2Z" fill="#f1cc88" stroke="#5d4032" stroke-width="2.3"/><path d="m30 21 12 2m-12 5 11 2m-10 5 9 2" stroke="#f4d294" stroke-width="2.5" stroke-linecap="round"/><path d="M15 49h37v6H18c-3 0-4-3-3-6Z" fill="#e3b774" stroke="#5d4032" stroke-width="2"/><path d="m19 40-6-6m7 1-1-8" stroke="#7b8c7b" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+<main class="game" id="game">
+ <header class="topbar">
+  <div class="brand"><div class="brand-mark"><svg aria-hidden="true"><use href="#i-fish"/></svg></div><div><p class="eyebrow">咸鱼之王 · 玩法试玩</p><h1>洗练小屋</h1></div></div>
+  <div class="top-actions"><div class="wallet" aria-label="白玉余额"><svg aria-hidden="true"><use href="#i-stone"/></svg><span id="stones">50,000</span><button id="supply-open" aria-label="免费补充白玉">+</button></div><button class="icon-button" id="help-open" aria-label="玩法与概率说明"><svg aria-hidden="true"><use href="#i-help"/></svg></button></div>
+ </header>
+ <div class="workspace">
+  <section class="equipment-side" aria-label="装备选择">
+   <div class="section-title"><h2>今日也要出极品</h2><span class="tag">休闲试玩</span></div>
+   <div class="stage" aria-hidden="true">
+    <span class="stage-label">阿咸的铁匠铺</span><div class="stage-cloud"></div>
+    <div class="mascot"><svg viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+     <ellipse cx="113" cy="195" rx="65" ry="10" fill="#a96d36" opacity=".12"/>
+     <path d="m55 116-27-24 1 57 27-19" fill="#e69150" stroke="#674230" stroke-width="3" stroke-linejoin="round"/>
+     <path d="m93 66 15-21 13 22m-30 91 22 22 13-23" fill="#d9773c" stroke="#674230" stroke-width="3" stroke-linejoin="round"/>
+     <path d="M50 114c-1-32 26-56 67-53 38 2 63 25 63 56 0 32-32 53-67 49-41-3-64-24-63-52Z" fill="#efaa60" stroke="#674230" stroke-width="3.5"/>
+     <path d="M65 123c12 29 66 45 100 14-16 32-71 34-99 2" fill="#f7cd86"/>
+     <path d="M151 98v15m-22-15v15" fill="none" stroke="#674230" stroke-width="4.5" stroke-linecap="round"/>
+     <path d="m122 94 14 1m9 0 14-2m-24 31q8 6 15-1" fill="none" stroke="#674230" stroke-width="3" stroke-linecap="round"/>
+     <ellipse cx="122" cy="120" rx="7" ry="4" fill="#dd7854" opacity=".7"/><ellipse cx="161" cy="119" rx="6" ry="4" fill="#dd7854" opacity=".7"/>
+     <path d="M78 71 77 44l22 12 18-25 16 25 23-12-7 29Z" fill="#f5ce72" stroke="#674230" stroke-width="3" stroke-linejoin="round"/>
+     <path d="m81 67 65 1" stroke="#c38a3f" stroke-width="3"/><path d="m113 51 5-7 5 7-5 7Z" fill="#bd5c43" stroke="#674230" stroke-width="1.8"/>
+     <path d="m89 133 8 30 34 3 12-29-17 5-15-5-9 3Z" fill="#6e8b79" stroke="#52604b" stroke-width="2.5"/>
+     <path d="m107 150 18 1-1 10-16-1Z" fill="#8fa28b" stroke="#52604b" stroke-width="1.5"/>
+     <path d="M84 111q-19-1-21 11 9 10 27 3" fill="#ed9a50" stroke="#674230" stroke-width="3"/>
+     <path d="m63 116-14 24" stroke="#674230" stroke-width="8" stroke-linecap="round"/><path d="m63 116-14 24" stroke="#bb7c45" stroke-width="4" stroke-linecap="round"/>
+     <path d="m50 104 12-9 18 13-12 12Z" fill="#82958b" stroke="#485b51" stroke-width="3" stroke-linejoin="round"/><path d="m54 105 12-4 11 7-11 6Z" fill="#aab7a2"/>
+     <path d="m95 163-5 13 13 3 7-12m15 0 6 10 13-2-6-14" fill="#bf7644" stroke="#674230" stroke-width="3" stroke-linejoin="round"/>
+    </svg></div>
+    <div class="gear-float"><svg><use id="hero-gear" href="#gear-weapon"/></svg></div>
+    <div class="speech" id="speech">再敲一下，说不定就红了。</div>
+   </div>
+   <div class="equipment-tabs" id="equipment-tabs" role="tablist" aria-label="选择洗练装备"></div>
+   <div class="equipment-description"><div class="equipment-name"><span id="equipment-name">破浪长戟</span><small>四条属性 · 自由洗练</small></div><div class="score"><small>词条评分</small><span id="equipment-score">0</span></div></div>
+   <div class="workshop-note"><svg aria-hidden="true"><use href="#i-lock"/></svg><span>满意的先锁住，剩下的放心洗。<br>新属性需要你确认后才会替换。</span></div>
+  </section>
+  <section class="refine-side" aria-label="装备洗练">
+   <div class="attributes-card">
+    <div class="attributes-heading"><h2>装备属性</h2><button class="text-button" id="history-open">洗练记录</button></div>
+    <div class="compare-head" aria-hidden="true"><span>当前属性</span><span id="candidate-heading">洗练结果</span><span>锁定</span></div>
+    <div id="attribute-list"></div>
+    <div class="lock-hint"><span id="lock-summary">已锁定 0 / 3 条</span><span id="lock-instruction">点击小锁，保留心仪属性</span></div>
+    <div class="result-banner" id="result-banner"><span class="result-icon" id="result-icon" aria-hidden="true">☕</span><div class="result-message" id="result-message" role="status">先洗一次，试试今天的手气。</div></div>
+   </div>
+   <div class="pity"><div class="pity-label"><b id="pity-label">极品保底</b><span id="pity-count">还差 30 次必出红色词条</span></div><div class="meter" role="progressbar" aria-label="当前装备红色词条保底进度" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="pity-meter"><div class="meter-fill" id="pity-fill"></div></div></div>
+   <div class="controls">
+    <div class="cost-line"><span>单次消耗 <b><svg aria-hidden="true"><use href="#i-stone"/></svg> <span id="cost">20</span> 白玉</b></span><label class="fast-switch"><input type="checkbox" id="fast-mode">快速洗练</label></div>
+    <div class="action-row" id="roll-actions"><button class="action-button" id="batch-button">连洗 10 次</button><button class="action-button primary" id="roll-button"><svg aria-hidden="true"><use href="#i-hammer"/></svg><span>洗练一次</span></button></div>
+    <div class="action-row" id="result-actions" hidden><button class="action-button" id="discard-button">保留原属性</button><button class="action-button accept" id="accept-button"><svg aria-hidden="true"><use href="#i-check"/></svg>替换新属性</button></div>
+    <p class="batch-caption" id="batch-caption">连洗遇红即停 · 否则展示本轮评分最高结果</p>
+   </div>
+  </section>
+ </div>
+ <section class="statistics" aria-label="洗练统计"><div class="stat"><b id="stats-rolls">0</b><span>累计洗练</span></div><div class="stat"><b id="stats-reds">0</b><span>洗出红色词条</span></div><div class="stat"><b id="stats-spent">0</b><span>白玉消耗</span></div></section>
+ <footer class="footer"><span class="save-status" id="save-status"><svg aria-hidden="true"><use href="#i-check"/></svg>进度自动保存在此浏览器</span><button class="text-button" id="reset-open">重新开始</button></footer>
+ <div class="burst" id="burst" aria-hidden="true"></div>
+</main>
+<div class="keyboard-hint">小小铁匠铺，今天也要满载而归。</div>
+<div class="toast" role="status" id="toast"></div>
+<dialog id="help-dialog"><div class="dialog-head"><h2>洗练小贴士</h2><button class="icon-button" data-close aria-label="关闭说明"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>挑一件装备，把满意的属性锁住，再洗出新的组合。<b>新结果只有点击「替换新属性」后才会生效。</b></p><ul><li>每件装备有 4 条属性，最多锁 3 条。锁定越多，白玉消耗越高。</li><li>单次消耗随锁定数量为 20 / 50 / 100 / 200 白玉。</li><li>连洗最多 10 次，遇到新红色词条即停；未出红时，展示这轮评分最高的结果，不自动替换。</li><li>材料不足时连洗会提前结束，仅扣除实际洗练次数的消耗。</li><li>每件装备独立保底：连续 29 次未洗出新红条，第 30 次至少出 1 条；出现新红条就重新计数。</li></ul><h3>每条未锁定属性的基础品质概率</h3><div class="tier-table"><div style="color:#807364">普通<b>35%</b></div><div style="color:#367da8">精良<b>30%</b></div><div style="color:#8560a4">稀有<b>22%</b></div><div style="color:#b57a27">史诗<b>10%</b></div><div style="color:#c94f43">传说<b>3%</b></div></div><p class="fine-print">保底触发时有一个未锁定位置强制为红色，其余位置按基础概率生成。上表不含保底加成。词条评分只用于试玩比较，不等同于实际战斗力。</p><p class="fine-print">本页是独立玩法模拟，使用自设数值和原创界面，不代表原游戏的实际规则或概率。白玉是免费试玩资源。存档保存在当前浏览器，清除浏览器数据会清除进度。</p><button class="action-button primary wide" data-close>知道了，开洗</button></div></dialog>
+<dialog id="supply-dialog"><div class="dialog-head"><h2>铁匠铺补给</h2><button class="icon-button" data-close aria-label="关闭补给"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><div class="supply-card"><svg aria-hidden="true"><use href="#i-stone"/></svg><strong>+50,000</strong><span>白玉 · 免费试玩补给</span></div><p style="text-align:center;color:#8c7a5e">随时领取，放开手脚洗一洗。</p><button class="action-button accept wide" id="refill-button">领取白玉</button></div></dialog>
+<dialog id="history-dialog"><div class="dialog-head"><h2>洗练记录</h2><button class="icon-button" data-close aria-label="关闭记录"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p class="fine-print">显示最近 30 次洗练，包含连续洗练中的每次结果。</p><div id="history-list"></div></div></dialog>
+<dialog id="reset-dialog"><div class="dialog-head"><h2>重新开始？</h2><button class="icon-button" data-close aria-label="取消重置"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div><div class="dialog-body"><p>这会清空本试玩的装备属性、洗练记录和统计，并恢复 50,000 白玉。</p><div class="modal-actions"><button class="action-button" data-close>继续试玩</button><button class="action-button primary" id="reset-confirm">确认重置</button></div></div></dialog>
+<script>
+/* Original offline refinement simulation. Rates and values are demo settings. */
+(function (factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (typeof window !== 'undefined') window.RefineEngine = api;
+})(function () {
+  'use strict';
+
+  const MAX_STONES = 9999999;
+  const MAX_COUNTER = 1000000000000;
+  const tierRanges = [[0.08, 0.24], [0.25, 0.44], [0.45, 0.64], [0.65, 0.84], [0.85, 1]];
+  const constants = {
+    tiers: [
+      { id: 0, name: '普通', color: '#94a3b8', probability: 0.35 },
+      { id: 1, name: '精良', color: '#438bdb', probability: 0.30 },
+      { id: 2, name: '稀有', color: '#9a62d6', probability: 0.22 },
+      { id: 3, name: '史诗', color: '#db8a25', probability: 0.10 },
+      { id: 4, name: '传说', color: '#e54f53', probability: 0.03 }
+    ],
+    attributes: [
+      { id: 'attack', name: '攻击', max: 15, suffix: '%' },
+      { id: 'hp', name: '生命', max: 15, suffix: '%' },
+      { id: 'crit', name: '暴击', max: 12, suffix: '%' },
+      { id: 'critdmg', name: '暴击伤害', max: 24, suffix: '%' },
+      { id: 'defense', name: '防御', max: 15, suffix: '%' },
+      { id: 'damage', name: '技能伤害', max: 12, suffix: '%' },
+      { id: 'reduce', name: '伤害减免', max: 12, suffix: '%' },
+      { id: 'speed', name: '速度', max: 15, suffix: '%' }
+    ],
+    equipment: [
+      { id: 'weapon', name: '破浪长戟', label: '武器' },
+      { id: 'helmet', name: '赤鳞战盔', label: '头盔' },
+      { id: 'armor', name: '玄铁战甲', label: '铠甲' },
+      { id: 'boots', name: '踏浪战靴', label: '战靴' }
+    ],
+    costs: [20, 50, 100, 200],
+    pityLimit: 30,
+    maxStones: MAX_STONES
+  };
+  const attributesById = Object.fromEntries(constants.attributes.map(a => [a.id, a]));
+  const equipmentById = Object.fromEntries(constants.equipment.map(e => [e.id, e]));
+  const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+  const isInt = (n, max = MAX_COUNTER) => Number.isSafeInteger(n) && n >= 0 && n <= max;
+  const copyAttr = a => ({ type: a.type, tier: a.tier, value: a.value });
+  const copyAttrs = attrs => attrs.map(copyAttr);
+  const sameAttr = (a, b) => a.type === b.type && a.tier === b.tier && a.value === b.value;
+  const fail = reason => ({ ok: false, reason });
+
+  function deepFreeze(object) {
+    Object.values(object).forEach(v => { if (v && typeof v === 'object') deepFreeze(v); });
+    return Object.freeze(object);
+  }
+
+  function createState() {
+    const make = attrs => ({ attrs: attrs.map(a => ({ type: a[0], tier: a[1], value: a[2] })), locks: [false, false, false, false], pending: null, pity: 0 });
+    return {
+      version: 1,
+      stones: 50000,
+      selected: 'weapon',
+      equipment: {
+        weapon: make([['crit', 2, 6.8], ['attack', 1, 6.2], ['critdmg', 0, 4.2], ['hp', 1, 4.8]]),
+        helmet: make([['hp', 1, 5.8], ['defense', 0, 3.2], ['reduce', 2, 6.3], ['speed', 0, 2.6]]),
+        armor: make([['hp', 2, 8.4], ['defense', 1, 5.2], ['reduce', 1, 4.2], ['attack', 0, 2.8]]),
+        boots: make([['speed', 2, 8.9], ['crit', 0, 2.3], ['hp', 1, 6.2], ['damage', 0, 2.1]])
+      },
+      stats: { rolls: 0, spent: 0, reds: 0 },
+      history: [],
+      settings: { fast: false }
+    };
+  }
+
+  function current(state) {
+    return state && own(equipmentById, state.selected) && state.equipment ? state.equipment[state.selected] : null;
+  }
+
+  // A normalized demo score; not an estimate of the original game's combat power.
+  function score(attrs) {
+    return attrs.reduce((sum, attr) => sum + Math.round(attr.value / attributesById[attr.type].max * 1000), 0);
+  }
+
+  function format(attr) { return '+' + Number(attr.value).toFixed(1) + '%'; }
+
+  function cost(state) {
+    const eq = current(state);
+    return eq ? constants.costs[eq.locks.filter(Boolean).length] : 0;
+  }
+
+  function select(state, id) {
+    if (!own(equipmentById, id)) return fail('这件装备不存在');
+    state.selected = id;
+    return { ok: true };
+  }
+
+  function toggleLock(state, index) {
+    const eq = current(state);
+    if (!eq || !Number.isInteger(index) || index < 0 || index > 3) return fail('属性位置无效');
+    if (eq.pending) return fail('请先替换属性或保留原属性');
+    if (!eq.locks[index] && eq.locks.filter(Boolean).length >= 3) return fail('最多锁定 3 条，至少留 1 条用于洗练');
+    eq.locks[index] = !eq.locks[index];
+    return { ok: true, locked: eq.locks[index] };
+  }
+
+  function unit(rng) {
+    const value = rng();
+    if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError('Invalid random value');
+    return Math.max(0, Math.min(1 - Number.EPSILON, value));
+  }
+
+  function rollAttr(rng, forcedTier) {
+    const type = constants.attributes[Math.floor(unit(rng) * constants.attributes.length)];
+    let tier = forcedTier;
+    if (tier === undefined) {
+      const chance = unit(rng);
+      let cumulative = 0;
+      tier = 4;
+      for (const entry of constants.tiers) {
+        cumulative += entry.probability;
+        if (chance < cumulative) { tier = entry.id; break; }
+      }
+    }
+    const range = tierRanges[tier];
+    const value = Math.round((range[0] + unit(rng) * (range[1] - range[0])) * type.max * 10) / 10;
+    return { type: type.id, tier, value };
+  }
+
+  function roll(state, rng = Math.random) {
+    const eq = current(state);
+    if (!eq) return fail('请先选择装备');
+    if (eq.pending) return fail('请先替换属性或保留原属性');
+    const payment = cost(state);
+    if (!Number.isFinite(payment)) return fail('至少留 1 条属性用于洗练');
+    if (state.stones < payment) return fail('白玉不足，点上方加号免费补充');
+    if (state.stats.rolls >= MAX_COUNTER || state.stats.spent > MAX_COUNTER - payment || state.stats.reds > MAX_COUNTER - 4) return fail('试玩计数已达上限');
+    let attrs;
+    try {
+      attrs = eq.attrs.map((attr, i) => eq.locks[i] ? copyAttr(attr) : rollAttr(rng));
+      if (eq.pity >= 29 && !attrs.some((attr, i) => !eq.locks[i] && attr.tier === 4)) {
+        const openSlots = eq.locks.map((locked, i) => locked ? -1 : i).filter(i => i >= 0);
+        attrs[openSlots[Math.floor(unit(rng) * openSlots.length)]] = rollAttr(rng, 4);
+      }
+    } catch (_) {
+      return fail('本次洗练未完成，请重试');
+    }
+    const redCount = attrs.filter((a, i) => !eq.locks[i] && a.tier === 4).length;
+    const result = {
+      attrs,
+      cost: payment,
+      score: score(attrs),
+      beforeScore: score(eq.attrs),
+      red: redCount > 0,
+      rollNumber: state.stats.rolls + 1
+    };
+    state.stones -= payment;
+    state.stats.rolls++;
+    state.stats.spent += payment;
+    state.stats.reds += redCount;
+    eq.pity = redCount > 0 ? 0 : eq.pity + 1;
+    eq.pending = result;
+    state.history.unshift({
+      equipment: state.selected,
+      equipmentName: equipmentById[state.selected].name,
+      rollNumber: result.rollNumber,
+      beforeScore: result.beforeScore,
+      score: result.score,
+      red: result.red,
+      redCount,
+      cost: payment,
+      accepted: null,
+      status: 'pending',
+      attrs: copyAttrs(attrs),
+      at: Date.now()
+    });
+    state.history.length = Math.min(state.history.length, 30);
+    return { ok: true, result };
+  }
+
+  function finish(state, accepted) {
+    const eq = current(state);
+    if (!eq || !eq.pending) return fail('还没有需要处理的洗练结果');
+    const result = eq.pending;
+    if (accepted) eq.attrs = copyAttrs(result.attrs);
+    const entry = state.history.find(item => item.rollNumber === result.rollNumber);
+    if (entry) { entry.accepted = accepted; entry.status = accepted ? 'accepted' : 'discarded'; }
+    eq.pending = null;
+    return { ok: true, result };
+  }
+
+  function accept(state) { return finish(state, true); }
+  function discard(state) { return finish(state, false); }
+
+  function rollBatch(state, count = 10, rng = Math.random) {
+    const empty = { performed: 0, spent: 0, stoppedOnRed: false };
+    const eq = current(state);
+    if (!eq) return Object.assign(fail('请先选择装备'), empty);
+    if (eq.pending) return Object.assign(fail('请先替换属性或保留原属性'), empty);
+    if (!Number.isInteger(count) || count < 1 || count > 10) return Object.assign(fail('连续洗练次数须为 1 至 10 次'), empty);
+    const previousStones = state.stones;
+    let best = null;
+    let performed = 0;
+    let stoppedOnRed = false;
+    let reason;
+    for (let i = 0; i < count; i++) {
+      const next = roll(state, rng);
+      if (!next.ok) { reason = next.reason; break; }
+      performed++;
+      if (next.result.red) {
+        best = next.result;
+        stoppedOnRed = true;
+        break;
+      }
+      if (!best || next.result.score > best.score) best = next.result;
+      discard(state);
+    }
+    if (!best) return Object.assign(fail(reason || '本次未进行洗练'), empty);
+    eq.pending = {
+      attrs: copyAttrs(best.attrs), cost: best.cost, score: best.score,
+      beforeScore: best.beforeScore, red: best.red, rollNumber: best.rollNumber
+    };
+    const chosen = state.history.find(item => item.rollNumber === best.rollNumber);
+    if (chosen) { chosen.accepted = null; chosen.status = 'pending'; }
+    const output = { ok: true, result: eq.pending, pending: eq.pending, performed, spent: previousStones - state.stones, stoppedOnRed };
+    if (reason) output.reason = reason;
+    return output;
+  }
+
+  function refill(state) {
+    const previous = state.stones;
+    state.stones = Math.min(MAX_STONES, previous + 50000);
+    return { ok: true, added: state.stones - previous, stones: state.stones };
+  }
+
+  function validAttr(attr) {
+    if (!isObject(attr) || !own(attributesById, attr.type) || !isInt(attr.tier, 4) || typeof attr.value !== 'number' || !Number.isFinite(attr.value)) return false;
+    const maximum = attributesById[attr.type].max;
+    const [low, high] = tierRanges[attr.tier];
+    return attr.value > 0 && attr.value <= maximum &&
+      Math.abs(attr.value * 10 - Math.round(attr.value * 10)) < 0.000001 &&
+      attr.value >= low * maximum - 0.051 && attr.value <= high * maximum + 0.051;
+  }
+
+  function validAttrs(attrs) { return Array.isArray(attrs) && attrs.length === 4 && attrs.every(validAttr); }
+
+  function cleanPending(pending, eq, stats) {
+    if (pending === null) return null;
+    if (!isObject(pending) || !validAttrs(pending.attrs) || pending.cost !== constants.costs[eq.locks.filter(Boolean).length] ||
+      pending.beforeScore !== score(eq.attrs) || pending.score !== score(pending.attrs) ||
+      typeof pending.red !== 'boolean' || !isInt(pending.rollNumber, stats.rolls) || pending.rollNumber < 1) throw new Error('Invalid pending result');
+    if (!eq.locks.every((locked, i) => !locked || sameAttr(eq.attrs[i], pending.attrs[i]))) throw new Error('Changed locked attribute');
+    const red = pending.attrs.some((a, i) => !eq.locks[i] && a.tier === 4);
+    if (pending.red !== red || (red && eq.pity !== 0) || (!red && eq.pity === 0)) throw new Error('Invalid pending pity');
+    return { attrs: copyAttrs(pending.attrs), cost: pending.cost, score: pending.score, beforeScore: pending.beforeScore, red, rollNumber: pending.rollNumber };
+  }
+
+  // Parse only known fields into fresh objects. A corrupt save falls back to a clean demo.
+  function sanitize(raw) {
+    try {
+      if (typeof raw === 'string') raw = JSON.parse(raw);
+      if (!isObject(raw) || raw.version !== 1 || !isInt(raw.stones, MAX_STONES) || !own(equipmentById, raw.selected) || !isObject(raw.equipment) ||
+        !isObject(raw.stats) || !isInt(raw.stats.rolls) || !isInt(raw.stats.spent) || !isInt(raw.stats.reds) || raw.stats.reds > raw.stats.rolls * 4 ||
+        !Array.isArray(raw.history) || !isObject(raw.settings) || typeof raw.settings.fast !== 'boolean') return createState();
+      const state = createState();
+      state.stones = raw.stones;
+      state.selected = raw.selected;
+      state.stats = { rolls: raw.stats.rolls, spent: raw.stats.spent, reds: raw.stats.reds };
+      state.settings.fast = raw.settings.fast;
+      const pendingNumbers = new Set();
+      for (const id of Object.keys(equipmentById)) {
+        const eq = raw.equipment[id];
+        if (!isObject(eq) || !validAttrs(eq.attrs) || !Array.isArray(eq.locks) || eq.locks.length !== 4 || !eq.locks.every(b => typeof b === 'boolean') ||
+          eq.locks.filter(Boolean).length > 3 || !isInt(eq.pity, 29) || eq.pity > state.stats.rolls || !own(eq, 'pending')) throw new Error('Invalid equipment');
+        const clean = { attrs: copyAttrs(eq.attrs), locks: eq.locks.slice(), pending: null, pity: eq.pity };
+        clean.pending = cleanPending(eq.pending, clean, state.stats);
+        if (clean.pending) {
+          if (pendingNumbers.has(clean.pending.rollNumber)) throw new Error('Duplicate pending roll');
+          pendingNumbers.add(clean.pending.rollNumber);
+        }
+        state.equipment[id] = clean;
+      }
+      const seen = new Set();
+      let lastRoll = Infinity;
+      state.history = raw.history.slice(0, 30).map(item => {
+        if (!isObject(item) || !own(equipmentById, item.equipment) || !isInt(item.rollNumber, state.stats.rolls) || item.rollNumber < 1 ||
+          seen.has(item.rollNumber) || item.rollNumber >= lastRoll || !isInt(item.beforeScore, 4000) || !validAttrs(item.attrs) || item.score !== score(item.attrs) ||
+          typeof item.red !== 'boolean' || !isInt(item.redCount, 4) || item.red !== (item.redCount > 0) ||
+          !constants.costs.includes(item.cost) || ![null, true, false].includes(item.accepted) ||
+          item.status !== (item.accepted === null ? 'pending' : item.accepted ? 'accepted' : 'discarded') || !isInt(item.at, Number.MAX_SAFE_INTEGER)) throw new Error('Invalid history');
+        if (item.status === 'pending' && (!state.equipment[item.equipment].pending || state.equipment[item.equipment].pending.rollNumber !== item.rollNumber)) throw new Error('Orphan pending history');
+        lastRoll = item.rollNumber;
+        seen.add(item.rollNumber);
+        return {
+          equipment: item.equipment, equipmentName: equipmentById[item.equipment].name,
+          rollNumber: item.rollNumber, beforeScore: item.beforeScore, score: item.score,
+          red: item.red, redCount: item.redCount, cost: item.cost,
+          accepted: item.accepted, status: item.status, attrs: copyAttrs(item.attrs), at: item.at
+        };
+      });
+      return state;
+    } catch (_) {
+      return createState();
+    }
+  }
+
+  deepFreeze(constants);
+  return Object.freeze({ constants, createState, score, format, cost, toggleLock, select, roll, rollBatch, accept, discard, refill, sanitize });
+});
+
+</script>
+<script>
+(function () {
+  'use strict';
+  const E = window.RefineEngine;
+  const KEY = 'salty-refine-demo-v1';
+  const $ = id => document.getElementById(id);
+  const nf = new Intl.NumberFormat('zh-CN');
+  const attributes = Object.fromEntries(E.constants.attributes.map(a => [a.id, a]));
+  const equipment = Object.fromEntries(E.constants.equipment.map(e => [e.id, e]));
+  const tones = ['#817464', '#317ba2', '#8256a1', '#a97424', '#c44e42'];
+  const batchInfo = {};
+  let state = E.createState();
+  let busy = false;
+  let saved = true;
+  let toastTimer;
+  let animationTimer;
+  let lastFocus;
+  try { const raw = localStorage.getItem(KEY); if (raw) state = E.sanitize(raw); }
+  catch (_) { saved = false; }
+
+  function icon(name) { return '<svg aria-hidden="true"><use href="#i-' + name + '"/></svg>'; }
+  function current() { return state.equipment[state.selected]; }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); saved = true; }
+    catch (_) { saved = false; }
+    $('save-status').innerHTML = icon(saved ? 'check' : 'help') + (saved ? '进度自动保存在此浏览器' : '此浏览器无法保存，关闭页面将丢失进度');
+  }
+  function toast(message) {
+    clearTimeout(toastTimer);
+    $('toast').textContent = message;
+    $('toast').classList.add('show');
+    toastTimer = setTimeout(() => $('toast').classList.remove('show'), 2800);
+  }
+  function openDialog(id) {
+    lastFocus = document.activeElement;
+    const dialog = $(id);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+  function closeDialog(dialog) {
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+    if (lastFocus && lastFocus.isConnected) lastFocus.focus({ preventScroll: true });
+  }
+  function attrHTML(attr, extraClass) {
+    return '<div class="attr-info ' + (extraClass || '') + '" style="--tone:' + tones[attr.tier] + '"><span class="attr-name">' + attributes[attr.type].name + '</span><span class="attr-value">' + E.format(attr) + '</span></div>';
+  }
+  function render() {
+    const eq = current();
+    const pending = eq.pending;
+    const lockCount = eq.locks.filter(Boolean).length;
+    $('stones').textContent = nf.format(state.stones);
+    $('equipment-name').textContent = equipment[state.selected].name;
+    $('equipment-score').textContent = nf.format(E.score(eq.attrs));
+    $('hero-gear').setAttribute('href', '#gear-' + state.selected);
+    $('equipment-tabs').innerHTML = E.constants.equipment.map(item => '<button class="equipment-button" role="tab" aria-selected="' + (item.id === state.selected) + '" aria-label="' + item.label + '，' + item.name + (state.equipment[item.id].pending ? '，有待确认结果' : '') + '" data-equipment="' + item.id + '" ' + (busy ? 'disabled' : '') + '><svg aria-hidden="true"><use href="#gear-' + item.id + '"/></svg><span>' + item.label + '</span>' + (state.equipment[item.id].pending ? '<i class="pending-dot" aria-hidden="true"></i>' : '') + '</button>').join('');
+    $('attribute-list').innerHTML = eq.attrs.map((attr, index) => {
+      const locked = eq.locks[index];
+      const next = pending ? pending.attrs[index] : null;
+      const nextHTML = next ? attrHTML(next, 'attr-new') : '<div class="attr-new ' + (locked ? 'same-candidate' : 'empty-candidate') + '">' + (locked ? '已锁定保留' : busy ? '洗练中…' : '等待洗练') + '</div>';
+      const label = (locked ? '解锁' : '锁定') + '第' + (index + 1) + '条' + attributes[attr.type].name + E.format(attr);
+      return '<div class="attr-row ' + (locked ? 'is-locked ' : '') + (next && next.tier === 4 && !locked ? 'is-red' : '') + '">' + attrHTML(attr) + nextHTML + '<button class="lock-button" data-lock="' + index + '" aria-pressed="' + locked + '" aria-label="' + label + '" ' + (pending || busy ? 'disabled' : '') + '>' + icon(locked ? 'lock' : 'unlock') + '</button></div>';
+    }).join('');
+    $('lock-summary').textContent = '已锁定 ' + lockCount + ' / 3 条';
+    $('lock-instruction').textContent = pending ? '处理结果后可继续调整锁定' : '点击小锁，保留心仪属性';
+    $('candidate-heading').textContent = pending ? '新属性 · 待确认' : '洗练结果';
+    $('cost').textContent = nf.format(E.cost(state));
+    $('fast-mode').checked = state.settings.fast;
+    $('fast-mode').disabled = busy;
+    $('roll-actions').hidden = !!pending;
+    $('result-actions').hidden = !pending;
+    ['roll-button', 'batch-button', 'accept-button', 'discard-button', 'reset-open', 'history-open'].forEach(id => { $(id).disabled = busy; });
+    $('roll-button').querySelector('span').textContent = busy ? '洗练中…' : '洗练一次';
+    $('batch-button').textContent = busy ? '稍等一下' : '连洗 10 次';
+    $('game').classList.toggle('busy', busy);
+    $('pity-count').textContent = '还差 ' + (30 - eq.pity) + ' 次必出红色词条';
+    $('pity-label').textContent = eq.pity >= 29 ? '下一次必出红色' : '极品保底';
+    $('pity-fill').style.width = eq.pity / 30 * 100 + '%';
+    $('pity-meter').setAttribute('aria-valuenow', String(eq.pity));
+    $('stats-rolls').textContent = nf.format(state.stats.rolls);
+    $('stats-reds').textContent = nf.format(state.stats.reds);
+    $('stats-spent').textContent = nf.format(state.stats.spent);
+    const banner = $('result-banner');
+    banner.className = 'result-banner';
+    if (pending) {
+      const delta = pending.score - pending.beforeScore;
+      const deltaText = delta > 0 ? '提升 ' + nf.format(delta) : delta < 0 ? '降低 ' + nf.format(-delta) : '保持不变';
+      banner.classList.add(pending.red ? 'legend' : delta > 0 ? 'good' : 'neutral');
+      $('result-icon').textContent = pending.red ? '♛' : delta > 0 ? '✓' : '☕';
+      $('result-message').innerHTML = '<strong>' + (pending.red ? '出红啦！' : delta > 0 ? '这次有提升。' : '别着急，选择权在你。') + '</strong> 词条评分' + deltaText + '。';
+      $('speech').textContent = pending.red ? '好家伙，这次敲出红了！' : delta > 0 ? '有点东西，看看喜不喜欢。' : '旧的也不错，要不再想想？';
+      const batch = batchInfo[state.selected];
+      $('batch-caption').textContent = batch && batch.rollNumber === pending.rollNumber ? '本轮洗练 ' + batch.performed + ' 次，消耗 ' + nf.format(batch.spent) + ' 白玉' + (batch.stoppedOnRed ? ' · 遇红已停' : ' · 展示最高评分') : '确认后才会替换 · 保留原属性不返还已用白玉';
+    } else {
+      $('result-icon').textContent = busy ? '⚒' : '☕';
+      $('result-message').textContent = busy ? '阿咸正在敲敲打打，好属性马上来。' : state.stats.rolls ? '准备好了，下一锤继续碰运气。' : '先洗一次，试试今天的手气。';
+      $('speech').textContent = busy ? '敲敲打打，好事快来。' : '再敲一下，说不定就红了。';
+      $('batch-caption').textContent = '连洗遇红即停 · 否则展示本轮评分最高结果';
+    }
+    $('save-status').innerHTML = icon(saved ? 'check' : 'help') + (saved ? '进度自动保存在此浏览器' : '此浏览器无法保存，关闭页面将丢失进度');
+  }
+
+  function celebrate() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const palette = ['#d8533f', '#e9b95b', '#66886d', '#d7a04f', '#fff4cc'];
+    $('burst').innerHTML = Array.from({ length: 24 }, (_, i) => '<i style="--c:' + palette[i % palette.length] + ';--x:' + (Math.random() * 600 - 300) + 'px;--y:' + (Math.random() * 350 + 70) + 'px;--r:' + (Math.random() * 720) + 'deg;animation-delay:' + Math.random() * .15 + 's"></i>').join('');
+    setTimeout(() => { $('burst').innerHTML = ''; }, 1500);
+  }
+  function runRoll(batch) {
+    if (busy || current().pending) return;
+    if (state.stones < E.cost(state)) { toast('白玉不足，先免费领一份补给吧'); openDialog('supply-dialog'); return; }
+    busy = true;
+    render();
+    animationTimer = setTimeout(() => {
+      const result = batch ? E.rollBatch(state, 10) : E.roll(state);
+      busy = false;
+      delete batchInfo[state.selected];
+      if (result.ok && batch) batchInfo[state.selected] = { rollNumber: result.result.rollNumber, performed: result.performed, spent: result.spent, stoppedOnRed: result.stoppedOnRed };
+      save();
+      render();
+      if (!result.ok) { toast(result.reason || '这次没有洗练成功，再试一次吧'); return; }
+      $('attribute-list').classList.remove('new-result');
+      void $('attribute-list').offsetWidth;
+      $('attribute-list').classList.add('new-result');
+      if (result.result.red) celebrate();
+      if (result.reason) toast(result.reason + '，已保留本轮结果');
+    }, state.settings.fast || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 60 : batch ? 850 : 580);
+  }
+  function finish(accept) {
+    if (busy) return;
+    const result = accept ? E.accept(state) : E.discard(state);
+    if (!result.ok) { toast(result.reason); return; }
+    delete batchInfo[state.selected];
+    save();
+    render();
+    toast(accept ? (saved ? '新属性已替换，进度已保存' : '新属性已替换，此浏览器暂时无法保存') : '已保留原来的属性');
+  }
+  function renderHistory() {
+    $('history-list').innerHTML = state.history.length ? state.history.map(entry => '<div class="history-item"><div class="history-title"><b>第 ' + entry.rollNumber + ' 次 · ' + equipment[entry.equipment].label + '</b><span>' + (entry.accepted === true ? '已替换' : entry.accepted === false ? '已保留原属性' : '待确认') + ' · ' + entry.cost + ' 白玉</span></div><div class="history-attrs">' + entry.attrs.map(attr => '<span style="--tone:' + tones[attr.tier] + '">' + attributes[attr.type].name + E.format(attr) + '</span>').join('') + '</div></div>').join('') : '<div class="empty-history">铁砧还很安静，先去洗练一次吧。</div>';
+  }
+
+  $('equipment-tabs').addEventListener('click', event => {
+    const button = event.target.closest('[data-equipment]');
+    if (!button || busy) return;
+    E.select(state, button.dataset.equipment);
+    save();
+    render();
+  });
+  $('equipment-tabs').addEventListener('keydown', event => {
+    if (busy || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const ids = E.constants.equipment.map(item => item.id);
+    const index = ids.indexOf(state.selected);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? 3 : (index + (event.key === 'ArrowRight' ? 1 : 3)) % 4;
+    E.select(state, ids[next]); save(); render();
+    $('equipment-tabs').querySelector('[data-equipment="' + ids[next] + '"]').focus();
+  });
+  $('attribute-list').addEventListener('click', event => {
+    const button = event.target.closest('[data-lock]');
+    if (!button || busy) return;
+    const result = E.toggleLock(state, Number(button.dataset.lock));
+    if (!result.ok) { toast(result.reason); return; }
+    save(); render();
+  });
+  $('roll-button').addEventListener('click', () => runRoll(false));
+  $('batch-button').addEventListener('click', () => runRoll(true));
+  $('accept-button').addEventListener('click', () => finish(true));
+  $('discard-button').addEventListener('click', () => finish(false));
+  $('fast-mode').addEventListener('change', event => { state.settings.fast = event.target.checked; save(); });
+  $('help-open').addEventListener('click', () => openDialog('help-dialog'));
+  $('supply-open').addEventListener('click', () => openDialog('supply-dialog'));
+  $('history-open').addEventListener('click', () => { renderHistory(); openDialog('history-dialog'); });
+  $('reset-open').addEventListener('click', () => { if (!busy) openDialog('reset-dialog'); });
+  $('refill-button').addEventListener('click', () => { const result = E.refill(state); save(); render(); closeDialog($('supply-dialog')); toast(result.added ? '已领取 ' + nf.format(result.added) + ' 白玉，继续开洗' : '白玉已经装满啦'); });
+  $('reset-confirm').addEventListener('click', () => {
+    if (busy) return;
+    clearTimeout(animationTimer);
+    state = E.createState();
+    Object.keys(batchInfo).forEach(key => delete batchInfo[key]);
+    save(); render(); closeDialog($('reset-dialog')); toast('已经重新开始，祝你一发出红');
+  });
+  document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => closeDialog(button.closest('dialog'))));
+  document.querySelectorAll('dialog').forEach(dialog => dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) closeDialog(dialog);
+  }));
+  window.addEventListener('pagehide', save);
+  render();
+  save();
+})();
+
+</script>
+</body>
+</html>

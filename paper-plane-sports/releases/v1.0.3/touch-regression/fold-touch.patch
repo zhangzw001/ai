@@ -1,0 +1,57 @@
+--- a/app/src/main/assets/fold.js
++++ b/app/src/main/assets/fold.js
+@@ -257,6 +257,12 @@
+  pts.sort((a,b)=>(a[1]-b[1])*u-(a[0]-b[0])*v);
+  return pts.length>=2?[pts[0],pts.at(-1)]:null
+ }
++function cancelFoldDrag(){
++ if(!foldDrag)return;
++ foldDrag=null;$('weightText').innerHTML=weightText(plan?.m||measureNow)
++}
++// A drag uses the coordinate system of the mat at pointerdown.
++window.addEventListener('resize',cancelFoldDrag);
+ function bindMat(canvas,n,guide){
+  const dist=(a,b)=>gapXY(a,b)*foldScale.s;
+  function updateDrag(e){
+@@ -278,7 +284,7 @@
+    $('weightText').innerHTML=weightText(d.m||measureNow)
+  }
+  canvas.onpointerdown=e=>{
+-   if(foldAnim||foldDrag||e.button!==0)return;
++   if(foldAnim||foldDrag||e.button!==0||e.isPrimary===false)return;
+    if(n>=16)return toast('已达 16 折，可以撤销或完成折纸');
+    if(!foldScale)renderFold(performance.now());
+    const pt=foldXY(e);let a=firstPin||snapPoint(pt,true),second=!!firstPin;
+@@ -289,7 +295,11 @@
+        const d0=dist(pt,handles[0]),d1=dist(pt,handles[1]);
+        if(Math.min(d0,d1)>36)return toast('拖动折线两端的蓝点微调');
+        a=handles[d0<d1?1:0].slice(0,2)
+-     }else{a=plan.step.slice(0,2);second=true}
++     }else{
++       // Keep tap-to-adjust on paper and let an off-paper blue handle stay draggable.
++       if(dist(pt,a)>35&&dist(pt,plan.step.slice(2,4))>36)return;
++       a=plan.step.slice(0,2);second=true
++     }
+    }
+    if(!modeFree&&dist(pt,guide)<34)a=guide.slice(0,2);
+    if(!byLine&&!second&&dist(pt,a)>35)return toast('点一下纸角的黄点，或从纸面开始');
+@@ -318,8 +328,7 @@
+    quickChoice=null;foldPage(true,d.step)
+  };
+  canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+-   if(foldDrag?.id!==e.pointerId)return;
+-   foldDrag=null;$('weightText').innerHTML=weightText(plan?.m||measureNow)
++   if(foldDrag?.id===e.pointerId)cancelFoldDrag()
+  }
+ }
+ function crease(step,rest=[],followup=false){
+--- a/app/src/main/assets/style.css
++++ b/app/src/main/assets/style.css
+@@ -635,6 +635,7 @@
+  .inkAction{padding:5px 8px;gap:3px;font-size:.82rem}
+ }
+ @media(max-width:350px){
++ .easyFold .cgRead{flex-direction:column;align-items:flex-start;gap:0}
+  .easyFold .toolrack button{padding-inline:6px}
+  .easyFold .foldOps button:is([data-do=undo],[data-do=redo],[data-do=foldMenu]){width:31px}
+  .easyFold .labActs svg,.foldPhoto svg,.shortcuts button svg{display:none}

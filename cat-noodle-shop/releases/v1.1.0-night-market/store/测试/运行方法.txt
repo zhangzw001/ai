@@ -1,0 +1,1 @@
+将内层游戏 ZIP 中的 meow-ramen 文件夹解压到本测试目录，重命名为 tap-build，使用 Node.js 22 或更新版本执行 node tests.cjs。此脚本使用模拟触摸和广告回调，无需联网或账号。
